@@ -84,6 +84,7 @@ Node SETTINGS[] = {
     app("Wi-Fi Setup", wifiIcon, runWifiSetup),
     app("Wi-Fi Transfer", transferIcon, [] { if (ensureWifi()) runTransfer(); }),
     app("USB Drive", usbIcon, runUsbDrive),
+    app("Charge", chargeIcon, runCharge),
 };
 Node SERVICE[] = {
     app("Weather", weatherIcon, [] { if (ensureWifi()) runWeather(); }),
@@ -94,7 +95,7 @@ Node TOP[] = {
     folder("Tools", toolsFolderIcon, TOOLS),
     folder("Clock", clockFolderIcon, CLOCK),
     folder("Game", gameFolderIcon, GAME),
-    folder("Settings", settingsFolderIcon, SETTINGS),
+    folder("System", settingsFolderIcon, SETTINGS),
     folder("Service", serviceFolderIcon, SERVICE),
 };
 Node ROOT = folder("ZAB-OS", nullptr, TOP);

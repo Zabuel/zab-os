@@ -157,6 +157,14 @@ void wifiIcon(lgfx::LGFXBase& g, int x, int y, uint16_t ink, uint16_t paper) {
     g.fillCircle(x, y + 16, 5, ink);
 }
 
+// Pile et eclair
+void chargeIcon(lgfx::LGFXBase& g, int x, int y, uint16_t ink, uint16_t paper) {
+    g.fillRect(x - 6, y - 23, 12, 5, ink);
+    g.fillRoundRect(x - 14, y - 19, 28, 42, 5, ink);
+    g.fillTriangle(x + 5, y - 13, x - 8, y + 5, x + 1, y + 5, paper);
+    g.fillTriangle(x - 5, y + 17, x + 8, y - 1, x - 1, y - 1, paper);
+}
+
 // Cle USB
 void usbIcon(lgfx::LGFXBase& g, int x, int y, uint16_t ink, uint16_t paper) {
     g.fillRect(x - 9, y - 23, 18, 14, ink);  // prise

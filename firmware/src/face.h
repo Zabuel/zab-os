@@ -21,6 +21,7 @@ struct Pose {
     float lookX = 0, lookY = 0;  // regard, de -1 a 1
     float level = 0;             // voix entendue ou dite, de 0 a 1
     uint32_t ms = 0;
+    float wink = 0;              // 1 : l'oeil droit seul se ferme
 };
 
 // Ce qui est dessine ; chaque valeur rejoint en douceur celle de l'expression
@@ -97,7 +98,7 @@ void draw(G& g, const Pose& p, const Shape& s, uint16_t ink, uint16_t paper) {
     g.fillRect(0, 0, WIDTH, HEIGHT, paper);
 
     const float open = 1 - p.blink;
-    int left = int(s.left * open), right = int(s.right * open);
+    int left = int(s.left * open), right = int(s.right * open * (1 - p.wink));
     if (left < 4) left = 4;
     if (right < 4) right = 4;
     const int dx = int(p.lookX * 14), dy = int(p.lookY * 8);

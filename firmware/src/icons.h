@@ -24,6 +24,7 @@ void soundboxIcon(lgfx::LGFXBase& g, int x, int y, uint16_t ink, uint16_t paper)
 void alarmIcon(lgfx::LGFXBase& g, int x, int y, uint16_t ink, uint16_t paper);
 void transferIcon(lgfx::LGFXBase& g, int x, int y, uint16_t ink, uint16_t paper);
 void wifiIcon(lgfx::LGFXBase& g, int x, int y, uint16_t ink, uint16_t paper);
+void chargeIcon(lgfx::LGFXBase& g, int x, int y, uint16_t ink, uint16_t paper);
 void usbIcon(lgfx::LGFXBase& g, int x, int y, uint16_t ink, uint16_t paper);
 void carIcon(lgfx::LGFXBase& g, int x, int y, uint16_t ink, uint16_t paper);
 void relaxIcon(lgfx::LGFXBase& g, int x, int y, uint16_t ink, uint16_t paper);

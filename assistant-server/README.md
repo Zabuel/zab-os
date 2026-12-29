@@ -29,6 +29,11 @@ Python sur le réseau privé. Le port est le 8737 (UDP et TCP).
 
 Redémarrer le serveur après un changement.
 
+## Skills
+
+Chaque fichier de `skills/` est une capacité, chargée au démarrage : voir `skills/__init__.py` pour ce
+qu'il peut définir, et `skills/minuteur.py` comme exemple.
+
 ## Ce qui sort du réseau local
 
 La météo (Open-Meteo), Wikipédia et, si `web` est actif, la recherche (DuckDuckGo) reçoivent la question

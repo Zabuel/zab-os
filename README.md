@@ -26,7 +26,7 @@ besoin.
 | Tools > PC | Keyboard, Air Mouse, ShortCut, Gamepad |
 | Clock | Alarm, Countdown, Stopwatch, Pomodoro, World Clock, Days Left |
 | Game | Dice |
-| Settings | Wi-Fi Setup, Wi-Fi Transfer, USB Drive |
+| System | Wi-Fi Setup, Wi-Fi Transfer, USB Drive, Charge |
 | Service | Weather |
 
 Dans les lecteurs, Esc revient au menu. Pour accéder à la carte SD depuis le PC, utilise le mode USB de M5Launcher,
@@ -225,6 +225,20 @@ bureau), PC et Cardputer sur le même réseau.
 « Oui ? », puis la question suit. Tout ce qui se dit près du Cardputer part alors vers le PC, qui
 oublie ce qui ne commence pas par « Hey Pixel ». Après trois minutes sans échange, l'écran s'éteint.
 
+« Minuteur 25 minutes », « combien reste-t-il ? », « annule le minuteur » : le Cardputer décompte
+lui-même et annonce quand il reste 10, 5 et 1 minutes, puis sonne. Il ne sonne que dans l'application
+Assistant (le décompte continue si on la quitte, et elle annonce la fin au retour).
+
+Le visage joue aussi des animations à la demande (« fais un clin d'œil », « danse », « sois triste »,
+« montre-moi tes animations ») : une touche les arrête.
+
+Il joue aussi : pierre feuille ciseaux, devine le nombre, boule magique (« est-ce que je devrais… »),
+dé, pile ou face, blague du jour et horoscope. Quand il pose une question en mode écoute, on répond
+sans redire « Hey Pixel ».
+
+Au repos il vit sa vie : petites surprises, ennui si on l'oublie, joie au retour, un mot sur l'heure
+après 23 h, et le tournis si on le secoue.
+
 L'assistant connaît la date et peut consulter la météo, Wikipédia et le web (DuckDuckGo) : ces
 questions-là sortent du réseau local.
 
@@ -269,6 +283,9 @@ LED sont actifs à chaque lancement. La LED partageant l'alimentation du rétro�
 
 Le niveau est en haut à droite, près du Wi-Fi (rouge sous 15 %), avec le pourcentage dans le menu. Il
 est estimé d'après la tension : il reste approximatif, surtout câble branché.
+
+`System > Charge` sert à recharger : Wi-Fi coupé, processeur ralenti, grande pile à cinq crans, écran
+éteint après 30 secondes (une touche le rallume). Le câble USB doit être branché et l'interrupteur sur ON.
 
 ## Notepad
 

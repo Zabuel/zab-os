@@ -20,6 +20,7 @@ void runSoundBox();
 void runAlarm();
 void runTransfer();
 void runWifiSetup();
+void runCharge();
 void runUsbDrive();
 void runKeyboard();
 void runAirMouse();

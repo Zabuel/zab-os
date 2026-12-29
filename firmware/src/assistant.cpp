@@ -16,6 +16,7 @@
 #include "apps.h"
 #include "config.h"
 #include "face.h"
+#include "faceacts.h"
 #include "player.h"
 #include "storage.h"
 #include "wav.h"
@@ -43,11 +44,61 @@ int16_t* audio = nullptr;
 char pendingKey = 0;  // touche frappee pendant l'ecoute, traitee ensuite ('\b' : Del)
 String token;
 
+// Minuteur demande a la voix : le Cardputer decompte lui-meme et annonce les
+// rappels, dont la voix a ete recue d'avance. Il survit a la sortie de l'appli.
+constexpr int MARKS = 6;
+struct Countdown {
+    bool active = false;
+    uint32_t end = 0;       // en millis()
+    uint32_t at[MARKS];     // secondes restantes a chaque annonce, la derniere a 0
+    bool said[MARKS];
+    int count = 0;
+
+    uint32_t left() const {
+        const int32_t ms = int32_t(end - millis());
+        return active && ms > 0 ? (ms + 999) / 1000 : 0;
+    }
+
+    // Annonce a faire maintenant, -1 sinon. Les rappels manques sont sautes.
+    int due() {
+        int found = -1;
+        for (int i = 0; active && i < count; i++) {
+            if (!said[i] && left() <= at[i]) {
+                said[i] = true;
+                found = i;
+            }
+        }
+        return found;
+    }
+};
+Countdown countdown;
+
+String reminderPath(int index) { return String(ZAB_ASSISTANT "/_remind") + index + ".wav"; }
+
+// « total;rappel,rappel,0 » : lance ; « 0; » : annule
+void readTimer(const String& spec, uint32_t from, Countdown& out) {
+    const int split = spec.indexOf(';');
+    const uint32_t total = split > 0 ? spec.substring(0, split).toInt() : 0;
+    out = Countdown();
+    if (!total) return;
+    out.active = true;
+    out.end = from + total * 1000;
+    for (int start = split + 1; start < int(spec.length()) && out.count < MARKS;) {
+        int comma = spec.indexOf(',', start);
+        if (comma < 0) comma = spec.length();
+        out.at[out.count] = spec.substring(start, comma).toInt();
+        out.said[out.count++] = false;
+        start = comma + 1;
+    }
+}
+
 // La demande au PC part dans une autre tache : le visage reste anime
 struct Request {
     bool wake = false;      // a traiter seulement si elle commence par « Hey Pixel »
     bool ignored = false;   // ce n'etait pas le cas
     bool follow = false;    // « Hey Pixel » seul : la question vient ensuite
+    String timer;           // ordre de minuteur, vide si aucun
+    String play;            // numeros a jouer apres la reponse : « clin,danse »
     volatile bool done = false;
     const char* error = nullptr;
     face::Emotion emotion = face::NEUTRAL;
@@ -125,6 +176,30 @@ face::Emotion emotionFrom(const String& name) {
     return face::NEUTRAL;
 }
 
+// Demande au PC la voix de chaque rappel et la garde sur la carte
+void fetchReminders(const String& spec) {
+    Countdown planned;
+    readTimer(spec, 0, planned);
+    const String total = spec.substring(0, spec.indexOf(';'));
+    for (int i = 0; i < planned.count; i++) {
+        SD.remove(reminderPath(i));  // jamais la voix d'un ancien minuteur
+        const String body = total + ":" + planned.at[i];
+        HTTPClient http;
+        http.setConnectTimeout(3000);
+        http.setTimeout(10000);
+        if (!http.begin(server.toString(), PORT, "/say")) continue;
+        http.addHeader("X-Sign", sign(body));
+        if (http.POST(body) == HTTP_CODE_OK) {
+            File file = SD.open(reminderPath(i), FILE_WRITE);
+            if (file) {
+                http.writeToStream(&file);
+                file.close();
+            }
+        }
+        http.end();
+    }
+}
+
 void send(Request& request) {
     if (!found) found = findServer();
     if (!found) {
@@ -140,11 +215,12 @@ void send(Request& request) {
     HTTPClient http;
     http.setConnectTimeout(5000);
     http.setTimeout(60000);
-    const char* wanted[] = {"X-Emotion", "X-Follow"};
-    http.collectHeaders(wanted, 2);
+    const char* wanted[] = {"X-Emotion", "X-Follow", "X-Set-Timer", "X-Play"};
+    http.collectHeaders(wanted, 4);
     int code = 0;
     if (http.begin(server.toString(), PORT, "/ask")) {
         http.addHeader("X-Sign", signature);
+        http.addHeader("X-Timer", String(countdown.left()));
         if (request.wake) http.addHeader("X-Wake", "1");
         code = http.sendRequest("POST", &question, question.size());
     }
@@ -155,6 +231,12 @@ void send(Request& request) {
         if (answer) answer.close();
         request.emotion = emotionFrom(http.header("X-Emotion"));
         request.follow = http.header("X-Follow") == "1";
+        request.timer = http.header("X-Set-Timer");
+        request.play = http.header("X-Play");
+        if (request.timer.length()) {
+            http.end();
+            fetchReminders(request.timer);
+        }
     } else if (code == 204) {
         request.ignored = true;
     } else if (code == 403) {
@@ -219,6 +301,24 @@ struct Screen {
         }
         pose.lookX += (aimX - pose.lookX) * 0.3f;
         pose.lookY += (aimY - pose.lookY) * 0.3f;
+        draw();
+    }
+
+    // Une image d'un numero : la pose est imposee, les formes glissent toujours
+    void show(const face::Pose& wanted) {
+        const uint32_t now = millis();
+        if (now - pose.ms < 40) return;
+        const float x = pose.lookX, y = pose.lookY;
+        pose = wanted;
+        pose.ms = now;
+        pose.lookX = x + (wanted.lookX - x) * 0.5f;
+        pose.lookY = y + (wanted.lookY - y) * 0.5f;
+        face::ease(shape, face::shapeFor(pose), 0.35f);
+        draw();
+        pose.wink = 0;
+    }
+
+    void draw() {
         if (buffered) {
             face::draw(canvas, pose, shape, color(), uint16_t(BLACK));
             canvas.pushSprite(0, FACE_Y);
@@ -237,7 +337,15 @@ void footer(const String& text, uint16_t ink = DARKGREY) {
 
 bool listening = false;  // « Hey Pixel » active (P) ; choix garde d'une fois a l'autre
 
-const char* hint() { return listening ? "Say : Hey Pixel    H : Help" : "Hold R : Talk    H : Help"; }
+const char* hint() {
+    static char text[40];
+    const uint32_t left = countdown.left();
+    if (left) {
+        snprintf(text, sizeof(text), "Timer : %u:%02u    H : Help", unsigned(left / 60), unsigned(left % 60));
+        return text;
+    }
+    return listening ? "Say : Hey Pixel    H : Help" : "Hold R : Talk    H : Help";
+}
 
 void drawScreen(Screen& screen) {
     auto& lcd = M5Cardputer.Display;
@@ -253,6 +361,11 @@ int drawHelpScreen(int first) {
         "P : Hey Pixel listening",
         "Say : Hey Pixel, then ask",
         "Left / Right : Sensitivity",
+        "Say : Minuteur 5 minutes",
+        "Timer rings in this app only",
+        "Say : Fais tes animations",
+        "Say : Que sais-tu faire",
+        "Shake it : see what happens",
         "R : Stop the answer",
         "C : Change the color",
         "Up / Down : Volume",
@@ -444,8 +557,8 @@ struct Ear {
 enum class Next { Home, Menu, Back };
 
 // La bouche suit le son en train de sortir
-Next speak(Screen& screen, face::Emotion emotion) {
-    File file = SD.open(ANSWER_PATH, FILE_READ);
+Next speak(Screen& screen, face::Emotion emotion, const String& path = ANSWER_PATH) {
+    File file = SD.open(path, FILE_READ);
     Wave wave;
     if (!file || !readWave(file, wave) || wave.stereo) {
         if (file) file.close();
@@ -501,6 +614,116 @@ Next speak(Screen& screen, face::Emotion emotion) {
     return next;
 }
 
+// Joue les numeros demandes, l'un apres l'autre. Une touche les arrete.
+Next perform(Screen& screen, const String& names) {
+    footer("Any key : Stop", color());
+    for (int start = 0; start < int(names.length());) {
+        int comma = names.indexOf(',', start);
+        if (comma < 0) comma = names.length();
+        const int act = face::actIndex(names.substring(start, comma).c_str());
+        start = comma + 1;
+        if (act < 0) continue;  // numero inconnu de cette version
+        const uint32_t from = millis();
+        while (millis() - from < face::ACTS[act].ms) {
+            const CardputerWifi::Keys keys = CardputerWifi::readKeys();
+            for (char c : keys.word) return isEscape(c) ? Next::Menu : Next::Home;
+            if (keys.del) return Next::Home;
+            screen.show(face::actPose(act, millis() - from));
+            delay(5);
+        }
+    }
+    return Next::Home;
+}
+
+// Secousse : plusieurs a-coups forts en moins d'une seconde
+struct Shake {
+    uint32_t first = 0, last = 0;
+    int hits = 0;
+
+    bool felt() {
+        float x, y, z;
+        if (!M5.Imu.isEnabled()) return false;
+        M5.Imu.update();
+        if (!M5.Imu.getAccel(&x, &y, &z)) return false;
+        const uint32_t now = millis();
+        if (fabsf(sqrtf(x * x + y * y + z * z) - 1) < 0.8f || now - last < 80) return false;
+        last = now;
+        if (now - first > 900) {
+            first = now;
+            hits = 0;
+        }
+        if (++hits < 4) return false;
+        hits = 0;
+        return true;
+    }
+};
+
+// Sa vie au repos : surprises, ennui quand on l'oublie, joie au retour. Sans
+// bloquer la boucle : le micro continue d'ecouter pendant ce temps.
+struct Life {
+    int act = -1;
+    uint32_t from = 0, next = 0, met = 0;
+    bool bored = false;
+
+    static constexpr uint32_t BORED_AFTER = 100000;
+
+    void start(const char* name) {
+        act = face::actIndex(name);
+        from = millis();
+    }
+
+    void schedule() { next = millis() + 25000 + esp_random() % 35000; }
+
+    // On s'occupe de lui : fin de l'ennui
+    void attention() {
+        if (bored) start("joie");
+        bored = false;
+        met = millis();
+        schedule();
+    }
+
+    void tick(Screen& screen) {
+        const uint32_t now = millis();
+        if (!bored && now - met > BORED_AFTER) {
+            bored = true;
+            start("baille");
+            schedule();
+        } else if (act < 0 && int32_t(now - next) > 0) {
+            static const char* const CALM[] = {"clin", "regarde", "baille"}, * const BORED[] = {"baille", "triste", "regarde"};
+            start((bored ? BORED : CALM)[esp_random() % 3]);
+            schedule();
+        }
+        if (act >= 0 && now - from >= face::ACTS[act].ms) {  // retour au calme
+            act = -1;
+            screen.pose.state = face::IDLE;
+            screen.pose.emotion = face::NEUTRAL;
+            screen.pose.level = screen.pose.blink = 0;
+        }
+        if (act >= 0) screen.show(face::actPose(act, now - from));
+    }
+};
+
+// Tard le soir, le PC fournit la phrase ; sinon il ne renvoie rien
+bool fetchLate(const String& path) {
+    if (!found) return false;
+    HTTPClient http;
+    http.setConnectTimeout(1500);
+    http.setTimeout(8000);
+    bool ready = false;
+    if (http.begin(server.toString(), PORT, "/say")) {
+        http.addHeader("X-Sign", sign("tard"));
+        if (http.POST("tard") == HTTP_CODE_OK) {
+            File file = SD.open(path, FILE_WRITE);
+            if (file) {
+                ready = http.writeToStream(&file) > 0;
+                file.close();
+            }
+        }
+        http.end();
+    }
+    return ready;
+}
+
 // Envoie la question enregistree et dit la reponse. Le micro est allume a
 // l'entree comme a la sortie.
 Next exchange(Screen& screen, Request& request, const char*& problem, face::Emotion& mood) {
@@ -517,7 +740,7 @@ Next exchange(Screen& screen, Request& request, const char*& problem, face::Emot
         think();
     }
 
-    if (xTaskCreatePinnedToCore(requestTask, "ask", 8192, &request, 1, nullptr, 0) != pdPASS) {
+    if (xTaskCreatePinnedToCore(requestTask, "ask", 10240, &request, 1, nullptr, 0) != pdPASS) {
         problem = "Not enough memory";
         return Next::Home;
     }
@@ -548,10 +771,16 @@ Next exchange(Screen& screen, Request& request, const char*& problem, face::Emot
         return Next::Home;
     }
     if (request.ignored) return Next::Home;
+    // Le decompte part de la question, pas de la fin du telechargement des rappels
+    if (request.timer.length()) readTimer(request.timer, asked, countdown);
     CardputerWifi::wakeScreen();
     mood = request.emotion;
     startSpeaker();
-    const Next next = speak(screen, request.emotion);
+    // « avant|apres » : par exemple le suspense avant d'annoncer le de
+    const int bar = request.play.indexOf('|');
+    Next next = bar < 0 ? Next::Home : perform(screen, request.play.substring(0, bar));
+    if (next == Next::Home) next = speak(screen, request.emotion);
+    if (next == Next::Home && request.play.length()) next = perform(screen, request.play.substring(bar + 1));
     startMic();
     return next;
 }
@@ -588,11 +817,30 @@ Next overheard(Screen& screen, Ear& ear, const char*& problem, face::Emotion& mo
                 pendingKey = c;
                 return Next::Home;
             }
-            if (millis() - since > 6000) return Next::Home;
+            if (millis() - since > 10000) return Next::Home;
             screen.animate();
             delay(2);
         }
     } while (true);
+}
+
+// Rappel ou sonnerie : ecran rallume, bips, puis la voix. Micro allume avant et apres.
+Next announce(Screen& screen, int index) {
+    const bool last = countdown.at[index] == 0;
+    CardputerWifi::wakeScreen();
+    screen.pose.emotion = face::SURPRISE;
+    startSpeaker();
+    for (int i = 0; i < (last ? 6 : 1); i++) {
+        M5Cardputer.Speaker.tone(i % 2 ? 1320 : 1760, 150);
+        for (int wait = 0; wait < 22; wait++) {
+            screen.animate();
+            delay(10);
+        }
+    }
+    const Next next = speak(screen, face::JOY, reminderPath(index));
+    if (last) countdown.active = false;
+    startMic();
+    return next;
 }
 
 }  // namespace
@@ -639,11 +887,59 @@ void runAssistant() {
     if (!found) footer("PC not found : start the server", RED);
     uint32_t used = millis();  // dernier echange : sans rien, l'ecran s'eteint
     bool dozed = false, hearing = false;
+    uint32_t shownLeft = 0;
     uint32_t moodEnd = 0, overlayEnd = 0;
+    const String latePath = ZAB_ASSISTANT "/_late.wav";
+    uint32_t lateCheck = millis() + 20000;
+    bool lateSaid = false;
+    Shake shake;
+    Life life;
+    life.attention();
     bool help = false, running = true;
     int helpLine = 0;
     while (running) {
         CardputerWifi::Keys keys = CardputerWifi::readKeys();
+        const int due = countdown.due();
+        if (due >= 0) {
+            help = false;
+            drawScreen(screen);
+            if (announce(screen, due) == Next::Menu) break;
+            hearing = false;
+            used = millis();
+            screen.pose.state = face::IDLE;
+            moodEnd = millis() + 4000;
+            footer(hint());
+            continue;
+        }
+        // Secoue : il a le tournis, meme s'il dormait
+        if (!help && shake.felt()) {
+            CardputerWifi::wakeScreen();
+            dozed = false;
+            used = millis();
+            life.attention();
+            screen.active = millis();
+            life.start("tournis");
+        }
+        // Une fois par soiree, il dit qu'il a sommeil
+        if (!help && !dozed && !lateSaid && int32_t(millis() - lateCheck) > 0 && !countdown.active) {
+            lateCheck = millis() + 600000;
+            if (fetchLate(latePath)) {
+                lateSaid = true;
+                startSpeaker();
+                const Next next = speak(screen, face::SLEEPY, latePath);
+                startMic();
+                if (next == Next::Menu) break;
+                life.start("baille");
+                screen.pose.state = face::IDLE;
+                footer(hint());
+            }
+            hearing = false;
+        }
+        // Le temps restant, a chaque seconde
+        if (!help && !overlayEnd && countdown.left() != shownLeft) {
+            shownLeft = countdown.left();
+            footer(hint());
+        }
         if (listening && !help) {
             if (!hearing) ear.reset();  // le micro tournait a vide : on repart de zero
             hearing = true;
@@ -660,6 +956,7 @@ void runAssistant() {
                 moodEnd = felt == face::NEUTRAL ? 0 : millis() + 4000;
                 footer(problem ? problem : hint(), problem ? RED : DARKGREY);
                 if (answered) used = millis();
+                if (answered) life.attention();
                 if (!answered && pendingKey == '\b') keys.del = true;
                 else if (!answered && pendingKey) keys.word.push_back(pendingKey);
                 pendingKey = 0;
@@ -671,12 +968,16 @@ void runAssistant() {
         if (listening && dozed && !CardputerWifi::screenAsleep()) {
             dozed = false;
             used = millis();
+            life.attention();
         }
         if (listening && !dozed && millis() - used > SLEEP_AFTER) {
             dozed = true;
             CardputerWifi::sleepScreen();
         }
-        if (keys.word.size() || keys.del) used = millis();
+        if (keys.word.size() || keys.del) {
+            used = millis();
+            life.attention();
+        }
         if (keys.del) {
             if (!help) break;
             help = false;
@@ -696,7 +997,9 @@ void runAssistant() {
                 screen.active = millis();  // il se reveille
                 const char* problem = nullptr;
                 ear.reset();
+                life.act = -1;
                 const Next next = converse(screen, problem, mood);
+                life.attention();
                 ear.reset();
                 used = millis();
                 moodEnd = millis() + 4000;
@@ -733,11 +1036,15 @@ void runAssistant() {
             overlayEnd = 0;
             drawScreen(screen);
         }
-        if (!help && !overlayEnd) screen.animate();
+        if (!help && !overlayEnd) {
+            if (!dozed && !moodEnd) life.tick(screen);
+            if (life.act < 0 || moodEnd) screen.animate();
+        }
         delay(5);
     }
     startSpeaker();
     SD.remove(QUESTION_PATH);
     SD.remove(ANSWER_PATH);
+    SD.remove(ZAB_ASSISTANT "/_late.wav");
     token = "";
 }
