@@ -287,7 +287,7 @@ class Assistant:
         return reply, emotion
 
     def remember(self, question, reply, emotion):
-        self.history += [{'role': 'user', 'content': question}, {'role': 'assistant', 'content': f'[{emotion}] {reply}'}]
+        self.history += [{'role': 'user', 'content': question}, {'role': 'assistant', 'content': f'[{emotion}] {reply[:600]}'}]
         del self.history[:-8]
 
     def act(self, question, result):
@@ -523,7 +523,7 @@ def serve(assistant, host='0.0.0.0'):
             self.send_header('Content-Type', 'audio/wav')
             self.send_header('Content-Length', str(len(sound)))
             self.send_header('X-Heard', urllib.parse.quote(heard))
-            self.send_header('X-Reply', urllib.parse.quote(reply))
+            self.send_header('X-Reply', urllib.parse.quote(reply[:300]))
             self.send_header('X-Emotion', emotion)
             if assistant.more:
                 self.send_header('X-More', assistant.more)
