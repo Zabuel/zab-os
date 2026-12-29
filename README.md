@@ -2,7 +2,7 @@
 
 - `firmware/` : le firmware zab-os (ESP32-S3, PlatformIO).
 - `assistant-server/` : le serveur de l'assistant vocal, à lancer sur le PC ([mode d'emploi](assistant-server/README.md)).
-- `documentation/` : les aide-mémoire, dont les [mots clés de l'assistant](documentation/mots-cles.md).
+- `documentation/` : les aide-mémoire, dont les [mots clés de l'assistant](documentation/mots-cles.md) et l'[arbre du menu](documentation/menu-zab-os.md).
 - `sdcard/` : le contenu à copier sur la carte SD pour bien démarrer ([détails](sdcard/README.md)).
 - `tools/` : les scripts qui fabriquent les sons.
 - `firmware/lib/CardputerWifi/` : réseaux Wi-Fi enregistrés sur la carte SD.
