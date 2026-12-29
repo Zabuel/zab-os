@@ -255,7 +255,8 @@ rendort.
 
 Il prend aussi des notes (« note que… », dans la note `notes` du Notepad), retient où sont les choses
 (« retiens que la voiture est au niveau 2 », puis « où est la voiture ? »), fait un briefing (météo de la
-ville choisie dans l'application Weather, sinon il la demande à la fin, rappels du jour, actualités, puis le planning des sept prochains jours), calcule et convertit, raconte des histoires
+ville choisie dans l'application Weather, sinon il la demande à la fin, rappels du jour, actualités, puis le planning des sept prochains jours), calcule et convertit, donne le programme télé
+(« il y a quoi à la télé ce soir sur TF1 ? »), raconte des histoires
 (celle du soir l'endort) et règle son volume ou sa luminosité (« parle moins fort »).
 
 « Ouvre le métronome », « mets la radio » : il ouvre l'application, n'importe laquelle du menu ([mots exacts](documentation/mots-cles.md)). `Esc` en sortant ramène à l'assistant,

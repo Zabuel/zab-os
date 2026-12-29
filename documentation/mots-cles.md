@@ -39,6 +39,7 @@ La même page avec un champ de filtre : [mots-cles-pixel.html](mots-cles-pixel.h
 
 | Skill | Mots clés | Exemples | À savoir |
 |---|---|---|---|
+| Programme télé | programme tv / télé ; à la télé ; sur + chaîne de la TNT + ce soir, demain soir ou en ce moment | « Donne-moi le programme TV de ce soir »<br>« Il y a quoi à la télé ce soir sur TF1 ? »<br>« Qu'est-ce qu'il y a sur M6 en ce moment ? » | Sans chaîne : TF1, France 2, France 3, Canal+, France 5, M6 et Arte. Il faut Internet (guide xmltvfr.fr). |
 | Calculs et conversions | combien font, calcule, plus, moins, fois, divisé par ; pour cent de ; … en … (unités) | « Combien font 12 fois 8 ? »<br>« 15 pour cent de 80 »<br>« 10 miles en kilomètres » |  |
 | Traduction | comment dit-on … en …, traduis … en …, ça se dit comment en … | « Comment dit-on merci en japonais ? »<br>« Traduis bonne journée en anglais » |  |
 | Interprète | fais l'interprète, mode interprète, mode traduction, sois mon interprète + langue ; stop pour sortir | « Fais l'interprète en japonais »<br>« Mode interprète anglais » | La voix de la langue doit être installée (install.bat --langues). |

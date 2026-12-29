@@ -51,4 +51,4 @@ qu'il peut définir, et `skills/minuteur.py` comme exemple.
 ## Ce qui sort du réseau local
 
 La météo (Open-Meteo), Wikipédia et, si `web` est actif, la recherche (DuckDuckGo) reçoivent la question
-ou son sujet. Le son reste sur le PC, mais circule en clair entre le Cardputer et lui.
+ou son sujet. Le programme télé est un guide téléchargé sur xmltvfr.fr au plus deux fois par jour, sans rien envoyer de la question. Le son reste sur le PC, mais circule en clair entre le Cardputer et lui.
