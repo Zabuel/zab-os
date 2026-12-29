@@ -17,6 +17,9 @@ X-Calendar : les évènements à venir du calendrier du Cardputer.
 POST /say : corps signé « total:restant » (minuteur), « tard », « notes » suivi de la note ou « due » (ce qu'il a à dire de
 lui-même : rappels, pomodoro ; 204 s'il n'a rien). Réponse = la voix.
 X-Courses : la liste de courses du Cardputer, renvoyée quand elle change.
+Longues réponses : avec X-Stream: 1, /ask (ou /say « notes ») ne renvoie que les premières phrases et X-More: <id> ;
+la suite se demande par /say « next <id> 1 », puis 2… tant que X-More revient. Sans X-Stream, tout d'un coup.
+POST /calendar : « start » puis « poll », lecture de Google Agenda (JSON).
 Réponse   : WAV de la voix ; en-têtes X-Heard, X-Reply (UTF-8 encodé URL) et X-Emotion.
 """
 import hmac
@@ -53,6 +56,7 @@ import numpy as np
 from faster_whisper import WhisperModel
 from piper import PiperVoice, SynthesisConfig
 
+import google_agenda
 import settings
 import skills
 import tools
@@ -162,7 +166,51 @@ def pack(sound, rate):
     return out.getvalue()
 
 
+def pieces(text):
+    """Une longue réponse en morceaux de quelques phrases ; le premier est court, pour parler vite."""
+    if len(text) <= 160:
+        return [text]
+    parts = []
+    for part in re.split(r'(?<=[.!?…])\s+|(?<=\s;)\s+', text):
+        parts += re.split(r'(?<=,)\s+', part) if len(part) > 220 else [part]
+    found, current = [], ''
+    for part in parts:
+        current = f'{current} {part}'.strip()
+        if len(current) >= (100 if found else 30):
+            found.append(current)
+            current = ''
+    if current:
+        if found and len(current) < 25:
+            found[-1] += f' {current}'
+        else:
+            found.append(current)
+    return found
+
+
 class Assistant:
+    stream = None  # (identifiant, morceaux, sons déjà faits) de la réponse en cours
+
+    def start_stream(self, text):
+        """Le son du premier morceau et l'identifiant pour demander la suite, vide s'il n'y en a pas."""
+        parts = pieces(text)
+        if len(parts) == 1:
+            return self.speak(text), ''
+        sound = self.speak(parts[0])
+        self.stream = (secrets.token_hex(4), parts, {0: sound})
+        return sound, self.stream[0]
+
+    def piece(self, wanted):
+        """« id n » : (son, s'il reste une suite), ou None si on ne le connaît pas."""
+        words = wanted.split()
+        if not self.stream or len(words) != 2 or words[0] != self.stream[0] or not words[1].isdigit():
+            return None
+        number, (_, parts, made) = int(words[1]), self.stream
+        if number >= len(parts):
+            return None
+        if number not in made:  # le même numéro redonne le même son : on peut redemander
+            made[number] = self.speak(parts[number])
+        return made[number], number + 1 < len(parts)
+
     def __init__(self):
         self.ear = WhisperModel(str(ROOT / 'models' / 'whisper'), device=CONFIG['device'],
                                 compute_type='int8_float16' if CONFIG['device'] == 'cuda' else 'int8')
@@ -321,11 +369,11 @@ class Assistant:
         high = effects(np.interp(np.arange(0, len(sound), pitch), np.arange(len(sound)), sound), rate, effect)
         return pack(high, rate)
 
-    def ask(self, pcm, wake=False, state={'timer': 0}):
+    def ask(self, pcm, wake=False, state={'timer': 0}, stream=False):
         """Renvoie None si on attendait « Pixel » et qu'il n'y est pas."""
         with self.lock:
             self.timer, self.play, self.follow, self.sound, self.courses = '', '', False, '', ''
-            self.order, self.paced = '', ()
+            self.order, self.paced, self.more = '', (), ''
             mode = skills.interprete.active()
             if mode and wake:  # l'écoute a repris : la conversation à traduire est finie
                 skills.interprete.stop()
@@ -349,8 +397,14 @@ class Assistant:
                 self.follow = skills.waiting()  # la partie continue
             else:
                 reply, emotion = self.think(heard, state)
-            sound = (Path(self.sound).read_bytes() if self.sound else
-                     self.paced_sound(self.paced) if self.paced else self.speak(reply))
+            if self.sound:
+                sound = Path(self.sound).read_bytes()
+            elif self.paced:
+                sound = self.paced_sound(self.paced)
+            elif stream and not self.play.startswith('='):  # « = » : le son doit durer autant que le numéro
+                sound, self.more = self.start_stream(reply)
+            else:
+                sound = self.speak(reply)
             return heard, reply, emotion, sound, self.timer, self.play, self.play != 'sommeil' and (self.follow or reply.rstrip(' "»').endswith('?'))
 
 
@@ -388,12 +442,35 @@ def serve(assistant, host='0.0.0.0'):
 
         def do_POST(self):
             length = self.headers.get('Content-Length', '')
-            if self.path not in ('/ask', '/say') or not length.isdigit() or not 0 < int(length) <= MAX_BYTES:
+            if self.path not in ('/ask', '/say', '/calendar') or not length.isdigit() or not 0 < int(length) <= MAX_BYTES:
                 return self.send_error(400)
             body = self.rfile.read(int(length))
             if not hmac.compare_digest(self.headers.get('X-Sign', '').encode(), sign(secret, body).encode()):
                 return self.send_error(403)
             try:
+                if self.path == '/calendar':  # synchronisation : où en est la lecture de Google
+                    what = body.decode('utf-8', 'replace')
+                    if what not in ('start', 'poll'):
+                        return self.send_error(400)
+                    answer = json.dumps(google_agenda.request(what), ensure_ascii=False,
+                                        separators=(',', ':')).encode('utf-8')
+                    self.send_response(200)
+                    self.send_header('Content-Type', 'application/json')
+                    self.send_header('Content-Length', str(len(answer)))
+                    self.end_headers()
+                    return self.wfile.write(answer)
+                if self.path == '/say' and body.startswith(b'next '):  # la suite d'une réponse
+                    with assistant.lock:
+                        found = assistant.piece(body[5:].decode('ascii', 'replace'))
+                    if not found:
+                        return self.send_error(404)
+                    self.send_response(200)
+                    if found[1]:
+                        self.send_header('X-More', assistant.stream[0])
+                    self.send_header('Content-Type', 'audio/wav')
+                    self.send_header('Content-Length', str(len(found[0])))
+                    self.end_headers()
+                    return self.wfile.write(found[0])
                 if self.path == '/say':
                     wanted = body.decode('utf-8', 'replace')
                     said = skills.due() if wanted == 'due' else None
@@ -403,9 +480,15 @@ def serve(assistant, host='0.0.0.0'):
                         return self.end_headers()
                     if not text:
                         return self.send_error(400)
+                    more = ''
                     with assistant.lock:
-                        sound = assistant.speak(text)
+                        if self.headers.get('X-Stream') == '1' and wanted.startswith('notes'):
+                            sound, more = assistant.start_stream(text)
+                        else:
+                            sound = assistant.speak(text)
                     self.send_response(200)
+                    if more:
+                        self.send_header('X-More', more)
                     if said:
                         print(f'annonce : {text}', flush=True)
                         self.send_header('X-Emotion', said.emotion)
@@ -426,7 +509,8 @@ def serve(assistant, host='0.0.0.0'):
                 if calendar is not None:
                     calendar = skills.agenda.parse(urllib.parse.unquote(calendar))
                 result = assistant.ask(body, wake, {'timer': int(left) if left.isdigit() else 0, 'courses': courses,
-                                                    'city': city, 'calendar': calendar})
+                                                    'city': city, 'calendar': calendar},
+                                       self.headers.get('X-Stream') == '1')
                 if result is None:  # rien n'est gardé ni affiché
                     self.send_response(204)
                     return self.end_headers()
@@ -441,6 +525,8 @@ def serve(assistant, host='0.0.0.0'):
             self.send_header('X-Heard', urllib.parse.quote(heard))
             self.send_header('X-Reply', urllib.parse.quote(reply))
             self.send_header('X-Emotion', emotion)
+            if assistant.more:
+                self.send_header('X-More', assistant.more)
             if timer:
                 self.send_header('X-Set-Timer', timer)
             if play:
@@ -453,8 +539,11 @@ def serve(assistant, host='0.0.0.0'):
                 self.send_header('X-Do', urllib.parse.quote(assistant.order))
             self.end_headers()
             # Par morceaux : le délai vaut pour chacun, pas pour les trois mégaoctets d'un long son
+            began = time.time()
             for start in range(0, len(sound), 65536):
                 self.wfile.write(sound[start:start + 65536])
+            print(f'voix : {len(sound) // 1024} Ko envoyés en {time.time() - began:.1f} s' +
+                  (' (suite à la demande)' if assistant.more else ''), flush=True)
 
     print(f'assistant prêt sur le port {PORT}')
     ThreadingHTTPServer((host, PORT), Handler).serve_forever()

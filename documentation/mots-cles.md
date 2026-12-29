@@ -16,6 +16,7 @@ La même page avec un champ de filtre : [mots-cles-pixel.html](mots-cles-pixel.h
 | Liste de courses | ajoute / mets / note … à la liste ; enlève / raye … de la liste ; vide la liste ; lis ma liste | « Ajoute du lait à la liste »<br>« Raye le lait de la liste »<br>« Lis ma liste de courses »<br>« Vide la liste » |  |
 | Notes | note que, prends note ; lis / relis mes notes | « Note que la réunion est jeudi »<br>« Lis-moi mes notes » |  |
 | Mémoire des objets | retiens que, souviens-toi que, mémorise que ; où est / où sont ; qu'as-tu retenu ; oublie | « Retiens que la voiture est au niveau 2 »<br>« Où est la voiture ? »<br>« Qu'est-ce que tu as retenu ? »<br>« Oublie la voiture » |  |
+| Google Agenda | synchronise / importe / mets à jour / actualise + le calendrier, l'agenda ou Google | « Synchronise le calendrier Google »<br>« Mets à jour mon agenda » | La première fois, colle sur le PC l'adresse secrète de ton agenda. Le serveur doit tourner. |
 | Briefing du matin | briefing ; résumé du matin, de la journée ; le point du jour | « Fais-moi le briefing »<br>« Fais le point du matin » | Météo, rappels, calendrier, anniversaires proches, actualités. |
 
 ## Ambiance et bien-être

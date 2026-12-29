@@ -8,6 +8,7 @@ struct Wave {
     uint32_t rate = 0;
     bool stereo = false;
     uint32_t start = 0, size = 0;  // les echantillons dans le fichier
+    uint32_t missing = 0;          // octets annonces mais absents : fichier coupe
 };
 
 // Seul le PCM 16 bits est lu

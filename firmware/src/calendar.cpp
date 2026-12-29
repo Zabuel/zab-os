@@ -233,7 +233,7 @@ bool typeDetails(Entry& e, bool& leave) {
 // Nouvel evenement a la date choisie. Vrai : retour au menu demande
 bool create(const Date& date) {
     bool leave = false;
-    Entry e{0, "", date.year, date.month, date.day, -1, false};
+    Entry e{0, "", date.year, date.month, date.day, -1, false, false};
     while (typeName(e.name, leave)) {
         if (typeDetails(e, leave)) {
             e.name.trim();

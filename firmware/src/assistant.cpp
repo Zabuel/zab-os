@@ -32,6 +32,7 @@ using namespace Player;
 const char* TOKEN_PATH = ZAB_ASSISTANT "/token.txt";
 const char* QUESTION_PATH = ZAB_ASSISTANT "/_question.raw";
 const char* ANSWER_PATH = ZAB_ASSISTANT "/_answer.wav";
+const char* PART_PATH = ZAB_ASSISTANT "/_part.wav";  // la suite d'une longue reponse
 constexpr uint16_t PORT = 8737;
 constexpr uint32_t RATE = 16000;
 constexpr int CHUNK = 1024, CHUNKS = 4;  // micro : blocs de 64 ms
@@ -107,6 +108,7 @@ struct Request {
     String timer;           // ordre de minuteur, vide si aucun
     String play;            // numeros a jouer apres la reponse : « clin,danse »
     String order;           // « app=Nom », « volume=+15 », « brightness=50 », « note=texte »
+    String more;            // longue reponse : de quoi demander la suite, vide si tout est la
     volatile bool done = false;
     const char* error = nullptr;
     face::Emotion emotion = face::NEUTRAL;
@@ -240,7 +242,7 @@ String urlDecode(const String& text) {
 }
 
 // La fin de la note « notes », que le PC lit a voix haute (dans ANSWER_PATH)
-bool fetchNotes() {
+bool fetchNotes(String& more) {
     String body = "notes\n";
     File file = SD.open(ZAB_NOTEPAD "/notes.txt", FILE_READ);
     if (file) {
@@ -255,14 +257,18 @@ bool fetchNotes() {
     http.setConnectTimeout(3000);
     http.setTimeout(30000);
     bool ready = false;
+    const char* wanted[] = {"X-More"};
+    http.collectHeaders(wanted, 1);
     if (http.begin(server.toString(), PORT, "/say")) {
         http.addHeader("X-Sign", sign(body));
+        http.addHeader("X-Stream", "1");
         if (http.POST(body) == HTTP_CODE_OK) {
             File answer = SD.open(ANSWER_PATH, FILE_WRITE);
             if (answer) {
                 ready = http.writeToStream(&answer) > 0;
                 answer.close();
             }
+            more = http.header("X-More");
         }
         http.end();
     }
@@ -284,8 +290,8 @@ void send(Request& request) {
     HTTPClient http;
     http.setConnectTimeout(5000);
     http.setTimeout(60000);
-    const char* wanted[] = {"X-Emotion", "X-Follow", "X-Set-Timer", "X-Play", "X-Courses", "X-Do"};
-    http.collectHeaders(wanted, 6);
+    const char* wanted[] = {"X-Emotion", "X-Follow", "X-Set-Timer", "X-Play", "X-Courses", "X-Do", "X-More"};
+    http.collectHeaders(wanted, 7);
     String courses;
     File list = SD.open(COURSES_PATH, FILE_READ);
     const bool fits = !list || list.size() <= COURSES_MAX;
@@ -301,12 +307,17 @@ void send(Request& request) {
     if (http.begin(server.toString(), PORT, "/ask")) {
         http.addHeader("X-Sign", signature);
         http.addHeader("X-Timer", String(countdown.left()));
+        http.addHeader("X-Stream", "1");  // les longues reponses arrivent par morceaux
         if (request.wake) http.addHeader("X-Wake", "1");
         if (fits) http.addHeader("X-Courses", urlEncode(courses));
         const String city = Config::getString("weatherCity", "");  // choisie dans l'appli Weather
         if (city.length()) http.addHeader("X-City", urlEncode(city));
         // Sans l'heure, on ne sait pas ce qui est a venir
-        if (time(nullptr) > 1700000000) http.addHeader("X-Calendar", urlEncode(Agenda::forAssistant(1500)));
+        if (time(nullptr) > 1700000000) {
+            bool readable;
+            const String events = Agenda::forAssistant(3000, &readable);
+            if (readable) http.addHeader("X-Calendar", urlEncode(events));  // sinon le PC dit qu'il ne peut pas lire
+        }
         code = http.sendRequest("POST", &question, question.size());
     }
     question.close();
@@ -316,6 +327,7 @@ void send(Request& request) {
         if (answer) answer.close();
         request.emotion = emotionFrom(http.header("X-Emotion"));
         request.follow = http.header("X-Follow") == "1";
+        request.more = http.header("X-More");
         request.timer = http.header("X-Set-Timer");
         request.play = http.header("X-Play");
         request.order = urlDecode(http.header("X-Do"));
@@ -334,7 +346,8 @@ void send(Request& request) {
         }
         if (request.order == "read=notes") {
             http.end();
-            if (!fetchNotes()) request.error = "Cannot read the notes";
+            request.more = "";
+            if (!fetchNotes(request.more)) request.error = "Cannot read the notes";
         }
     } else if (code == 204) {
         request.ignored = true;
@@ -747,7 +760,10 @@ enum class Next { Home, Menu, Back };
 
 // La bouche suit le son en train de sortir
 // "act" : une tete imposee pendant le son (rot, pet), gardee au moins sa duree
+bool halted = false;  // la derniere voix a ete coupee au clavier
+
 Next speak(Screen& screen, face::Emotion emotion, const String& path = ANSWER_PATH, int act = -1) {
+    halted = false;
     File file = SD.open(path, FILE_READ);
     Wave wave;
     if (!file || !readWave(file, wave) || wave.stereo) {
@@ -763,6 +779,8 @@ Next speak(Screen& screen, face::Emotion emotion, const String& path = ANSWER_PA
     int slot = 0;
     Next next = Next::Home;
     bool stop = false;
+    const char* cut = wave.missing ? "Voice cut : incomplete file" : nullptr;  // pourquoi il s'arrete
+    int failures = 0;
     const uint32_t begin = millis();
     while (!stop && (sent < wave.size || M5Cardputer.Speaker.isPlaying(CHANNEL) ||
                      (act >= 0 && millis() - begin < face::ACTS[act].ms))) {
@@ -771,8 +789,18 @@ Next speak(Screen& screen, face::Emotion emotion, const String& path = ANSWER_PA
             const int bytes = file.read(reinterpret_cast<uint8_t*>(block),
                                         min(uint32_t(BLOCK * 2), wave.size - sent));
             if (bytes < 2) {
-                sent = wave.size;
+                // La carte a parfois un rate : on revient au meme endroit avant d'abandonner
+                if (++failures > 5) {
+                    cut = "Voice cut : card read";
+                    sent = wave.size;
+                } else {
+                    delay(5);
+                    file.close();  // FatFs garde l'erreur sur le fichier ouvert : on le rouvre
+                    file = SD.open(path, FILE_READ);
+                    if (file) file.seek(wave.start + sent);
+                }
             } else {
+                failures = 0;
                 M5Cardputer.Speaker.playRaw(block, bytes / 2, wave.rate, false, 1, CHANNEL);
                 if (!sent) start = millis();
                 sent += bytes;
@@ -780,11 +808,11 @@ Next speak(Screen& screen, face::Emotion emotion, const String& path = ANSWER_PA
             }
         }
         const CardputerWifi::Keys keys = CardputerWifi::readKeys();
-        if (keys.del) stop = true;
+        if (keys.del) stop = halted = true;
         for (char c : keys.word) {
-            if (c == 'r' || c == 'R') stop = true;
+            if (c == 'r' || c == 'R') stop = halted = true;
             if (isEscape(c)) {
-                stop = true;
+                stop = halted = true;
                 next = Next::Menu;
             }
             if (c == ';' || c == '.') handleCommonKey(c);
@@ -804,6 +832,11 @@ Next speak(Screen& screen, face::Emotion emotion, const String& path = ANSWER_PA
     while (M5Cardputer.Speaker.isPlaying(CHANNEL)) delay(1);
     file.close();
     screen.pose.level = 0;
+    if (cut) {
+        Serial.printf("voix : %s, %u / %u octets\n", cut, unsigned(sent), unsigned(wave.size + wave.missing));
+        footer(cut, WHITE);
+        delay(1500);
+    }
     return next;
 }
 
@@ -976,6 +1009,199 @@ struct Flat {
     }
 };
 
+// ------------------------------------------------- longues reponses par morceaux
+
+// Le morceau suivant, cherche pendant que le precedent est dit
+struct Part {
+    String id;
+    int number = 0;
+    const char* path = nullptr;
+    String more;  // vide : c'etait le dernier
+    bool follow = false, ok = false;
+    volatile bool done = false, cancel = false;
+};
+
+void fetchPart(Part& part) {
+    const String body = "next " + part.id + " " + part.number;
+    // Le meme numero redonne le meme son : un envoi rate se redemande
+    for (int attempt = 0; attempt < 3 && !part.ok && !part.cancel; attempt++) {
+        HTTPClient http;
+        http.setConnectTimeout(3000);
+        http.setTimeout(15000);
+        const char* wanted[] = {"X-More", "X-Follow"};
+        http.collectHeaders(wanted, 2);
+        if (!http.begin(server.toString(), PORT, "/say")) continue;
+        http.addHeader("X-Sign", sign(body));
+        const int code = http.POST(body);
+        if (code == HTTP_CODE_OK) {
+            File file = SD.open(part.path, FILE_WRITE);
+            if (file) {
+                part.ok = http.writeToStream(&file) > 0;
+                file.close();
+            }
+            part.more = http.header("X-More");
+            part.follow = http.header("X-Follow") == "1";
+        }
+        http.end();
+        if (code == 404) break;  // le PC l'a oublie
+    }
+}
+
+void partTask(void* argument) {
+    Part& part = *static_cast<Part*>(argument);
+    fetchPart(part);
+    part.done = true;
+    vTaskDelete(nullptr);
+}
+
+// Dit la reponse deja recue, puis ses suites. Le haut-parleur est allume
+Next speakAll(Screen& screen, face::Emotion emotion, String more, bool& follow) {
+    const char* playing = ANSWER_PATH;
+    const char* coming = PART_PATH;  // jamais celui qu'on est en train de lire
+    for (int number = 1;; number++) {
+        const bool again = more.length();
+        Part part;
+        part.id = more;
+        part.number = number;
+        part.path = coming;
+        if (again && xTaskCreatePinnedToCore(partTask, "part", 8192, &part, 1, nullptr, 0) != pdPASS) {
+            fetchPart(part);
+            part.done = true;
+        }
+        Next next = speak(screen, emotion, playing);
+        bool stopped = halted || next != Next::Home;
+        while (again && !part.done) {  // la tache ecrit encore : on l'attend avant de sortir
+            const CardputerWifi::Keys keys = CardputerWifi::readKeys();
+            if (keys.del) stopped = true;
+            for (char c : keys.word) {
+                if (c == 'r' || c == 'R') stopped = true;
+                if (isEscape(c)) {
+                    stopped = true;
+                    next = Next::Menu;
+                }
+            }
+            part.cancel = stopped;
+            screen.animate();
+            delay(5);
+        }
+        if (!again || stopped) return next;
+        if (!part.ok) {
+            footer("Voice cut : download", WHITE);
+            delay(1500);
+            return next;
+        }
+        more = part.more;
+        follow = follow || part.follow;
+        std::swap(playing, coming);
+    }
+}
+
+// ------------------------------------------- synchronisation de Google Agenda
+
+const char* SYNC_PATH = ZAB_ASSISTANT "/_sync.json";
+
+// Envoie "body" au PC et range sa reponse dans "path"
+bool fetchFile(const char* route, const String& body, const char* path) {
+    HTTPClient http;
+    http.setConnectTimeout(3000);
+    http.setTimeout(20000);
+    bool ready = false;
+    if (http.begin(server.toString(), PORT, route)) {
+        http.addHeader("X-Sign", sign(body));
+        if (http.POST(body) == HTTP_CODE_OK) {
+            File file = SD.open(path, FILE_WRITE);
+            if (file) {
+                ready = http.writeToStream(&file) > 0;
+                file.close();
+            }
+        }
+        http.end();
+    }
+    return ready;
+}
+
+// Une phrase du PC, dite pendant la synchronisation
+Next tell(Screen& screen, const String& what, face::Emotion emotion) {
+    if (!fetchFile("/say", "sync " + what, ANSWER_PATH)) return Next::Home;
+    startSpeaker();
+    const Next next = speak(screen, emotion);
+    startMic();
+    return next;
+}
+
+void showImport(int done, int total) {
+    if (done % 5 == 0 || done == total) footer("Import : " + String(done) + " / " + String(total), color());
+}
+
+// Attend que le PC ait lu l'agenda (2 minutes au plus), puis le fusionne
+Next syncCalendar(Screen& screen, const char*& problem, face::Emotion& mood) {
+    auto fail = [&](const char* what, const char* shown) {
+        problem = shown;
+        mood = face::SAD;
+        return tell(screen, String("error ") + what, face::SAD);
+    };
+    screen.pose.state = face::WAITING;
+    screen.pose.emotion = face::FOCUS;
+    footer("Reading Google...  Esc : Stop", color());
+    const uint32_t began = millis();
+    const char* body = "start";
+    bool told = false;
+    String head;
+    while (true) {
+        if (!fetchFile("/calendar", body, SYNC_PATH)) return fail("pc", "No answer from the PC");
+        body = "poll";
+        File file = SD.open(SYNC_PATH, FILE_READ);
+        char start[64] = "";
+        if (file) {
+            file.read(reinterpret_cast<uint8_t*>(start), sizeof(start) - 1);
+            file.close();
+        }
+        head = start;
+        if (head.indexOf("\"state\":\"ok\"") >= 0) break;
+        if (head.indexOf("\"state\":\"error\"") >= 0) {
+            const char* what = head.indexOf("address") >= 0   ? "address"
+                               : head.indexOf("refused") >= 0 ? "refused"
+                               : head.indexOf("library") >= 0 ? "library"
+                                                              : "internet";
+            return fail(what, "Sync failed");
+        }
+        if (!told && head.indexOf("\"state\":\"address\"") >= 0) {
+            told = true;
+            const Next next = tell(screen, "address x", face::NEUTRAL);
+            if (next == Next::Menu) return next;
+            screen.pose.state = face::WAITING;
+            footer("Paste the address on the PC", color());
+        }
+        if (millis() - began > 120000) return fail("internet", "Sync : too long");
+        const uint32_t asked = millis();
+        while (millis() - asked < 2500) {
+            for (char c : CardputerWifi::readKeys().word) {
+                if (isEscape(c)) return Next::Home;
+            }
+            screen.animate();
+            delay(5);
+        }
+    }
+
+    File file = SD.open(SYNC_PATH, FILE_READ);
+    const int count = file && file.find("\"count\":") ? file.parseInt() : 0;
+    if (file) file.close();
+    const Next next = tell(screen, "import " + String(count), face::JOY);
+    if (next == Next::Menu) return next;
+
+    screen.pose.state = face::WAITING;
+    screen.pose.emotion = face::FOCUS;
+    screen.animate();
+    footer("Import...", color());
+    int omitted = 0;
+    const int added = Agenda::importGoogle(SYNC_PATH, omitted, showImport);
+    SD.remove(SYNC_PATH);
+    if (added == -1) return fail("pc", "Sync : incomplete answer");
+    if (added < 0) return fail("card", "Calendar not saved");
+    mood = face::JOY;
+    return tell(screen, "done " + String(added) + " " + String(omitted), face::JOY);
+}
+
 // Envoie la question enregistree et dit la reponse. Le micro est allume a
 // l'entree comme a la sortie.
 Next exchange(Screen& screen, Request& request, const char*& problem, face::Emotion& mood) {
@@ -1060,10 +1286,11 @@ Next exchange(Screen& screen, Request& request, const char*& problem, face::Emot
     }
     const int bar = request.play.indexOf('|');
     Next next = bar < 0 ? Next::Home : perform(screen, request.play.substring(0, bar));
-    if (next == Next::Home) next = speak(screen, request.emotion);
+    if (next == Next::Home) next = speakAll(screen, request.emotion, request.more, request.follow);
     if (next == Next::Home && request.play.length()) next = perform(screen, request.play.substring(bar + 1));
     startMic();
     asleep = toSleep;
+    if (order == "sync" && next == Next::Home) return syncCalendar(screen, problem, mood);  // apres l'annonce
     if (order == "app" && next == Next::Home) {  // il l'annonce, puis l'ouvre
         wantedApp = value;
         return Next::Menu;

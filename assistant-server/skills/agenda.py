@@ -154,10 +154,16 @@ def planning(events, start, end, label):
         if start <= day <= end:
             found.append((day, event['time'], event))
     found.sort(key=lambda f: f[:2])
+    until = getattr(events, 'until', None)
+    partial = until is not None and end >= until
     if not found:
+        if partial:
+            return Result(f"Je ne vois ton calendrier que jusqu'au {spelled(until)} : regarde dans l'application.", 'pensif')
         return Result(f'Rien de prévu {label}.', 'neutre')
     lines = [f'{DAYS[day.weekday()]} {spelled(day)} : {said(event)}' for day, _, event in found[:10]]
     more = f' Et {len(found) - 10} autres.' if len(found) > 10 else ''
+    if partial:
+        more += f" Je ne vois pas au-delà du {spelled(until)}."
     return Result(f"Ton planning {label} : " + ' ; '.join(lines) + '.' + more, 'joie')
 
 
@@ -171,11 +177,17 @@ def upcoming(events, today):
 
 
 
+class Events(list):
+    until = None  # dernier jour connu quand le Cardputer n'a pas tout envoyé
+
+
 def parse(header):
-    """« id;AAAA-MM-JJ;HH:MM;0 ou 1;nom » par ligne."""
-    events = []
+    """« id;AAAA-MM-JJ;HH:MM;0 ou 1;nom » par ligne. « #cut;AAAA-MM-JJ » : la liste s'arrête là."""
+    events = Events()
     for line in header.splitlines():
         parts = line.split(';', 4)
+        if parts[0] == '#cut' and len(parts) == 2:
+            events.until = date.fromisoformat(parts[1])
         if len(parts) == 5 and parts[0].isdigit():
             events.append({'id': int(parts[0]), 'date': parts[1], 'time': parts[2], 'yearly': parts[3] == '1',
                            'name': parts[4]})
@@ -207,13 +219,15 @@ def handle(question, state):
     time = TIME.search(text)
     keyword = KEYWORD.search(text)
 
+    until = getattr(events, 'until', None)  # au-delà, la liste reçue est incomplète
+    beyond = f"Je ne vois ton calendrier que jusqu'au {spelled(until)} : regarde dans l'application." if until else ''
     asked = WHEN.search(text)
     if asked and events is not None:
         wanted = words(asked[1])
         matches = sorted((e for e in events if wanted and wanted <= words(e['name'])), key=lambda e: next_date(e, today))
         if matches:
             return Result(f"{matches[0]['name']} : le {spelled(next_date(matches[0], today))}.", 'joie')
-        return Result("Je ne trouve pas ça dans le calendrier.", 'pensif') if keyword else None
+        return Result(beyond or "Je ne trouve pas ça dans le calendrier.", 'pensif') if keyword else None
 
     # « qu'est-ce que j'ai » seul ne suffit pas : il faut parler du calendrier, d'un jour ou de la semaine
     wanted_period = period(text, today)
@@ -237,13 +251,15 @@ def handle(question, state):
             day = when(found, today)
             here = on(events, day) if day else []
             label = f'le {spelled(day)}' if day else 'ce jour-là'
+            if not here and day and until and day >= until:
+                return Result(beyond, 'pensif')
             return Result(f"{label.capitalize()} : {', '.join(map(said, here))}." if here else f'Rien de prévu {label}.', 'joie')
         coming = sorted((e for e in events if 0 <= (next_date(e, today) - today).days <= 60),
                         key=lambda e: next_date(e, today))
         if re.search(r'anniversaires', text, re.I):
             coming = sorted((e for e in events if e['yearly']), key=lambda e: next_date(e, today))
         if not coming:
-            return Result("Rien de prévu dans le calendrier.", 'neutre')
+            return Result(beyond or "Rien de prévu dans le calendrier.", 'neutre')
         return Result('Voici : ' + ' ; '.join(f"le {spelled(next_date(e, today))}, {said(e)}" for e in coming[:5]) + '.', 'joie')
 
     if DELETE.search(text) and keyword:

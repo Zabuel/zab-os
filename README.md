@@ -263,6 +263,8 @@ ville choisie dans l'application Weather, sinon il la demande à la fin, rappels
 puis `Esc` au menu. Une application ouverte depuis le menu revient au menu. Les minuteries de l'assistant
 sont annoncées au retour.
 
+Une longue réponse est dite dès les premières phrases : la suite arrive pendant qu'il parle. `R` l'arrête.
+
 Il sait aussi :
 
 - **réveil** : « réveille-moi à 7 h » ouvre l'application Alarm déjà armée. Tant qu'elle est armée, il n'entend
@@ -270,6 +272,10 @@ Il sait aussi :
 - **ambiances** : « mets la pluie pendant 20 minutes » ouvre Relax sur ce son, qui s'arrête seul et éteint
   l'écran (« que peux-tu mettre pour dormir ? » donne la liste) ;
 - **respiration** : « exercice de respiration », une minute, le visage suit le rythme ;
+- **Google Agenda** : « synchronise le calendrier Google » copie dans Calendar les rendez-vous des 12 prochains
+  mois (250 évènements au plus venant de Google, 300 au total). Ceux saisis sur le Cardputer restent ; ceux venus de Google sont remplacés
+  à chaque synchronisation, donc se modifient et se suppriment dans Google Agenda
+  ([mise en place](assistant-server/README.md#google-agenda)) ;
 - **calendrier** : « retiens que l'anniversaire de Marie est le 3 mars », « qu'est-ce que j'ai demain ? », « mon planning » (de la semaine, de la semaine prochaine, de janvier) ;
 - **notes** : « lis-moi mes notes » ;
 - **interprète** : « fais l'interprète en anglais », puis chacun parle à son tour, jusqu'à « stop ». Il faut

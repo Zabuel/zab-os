@@ -20,6 +20,7 @@ bool readWave(File& file, Wave& wave) {
         } else if (!memcmp(h, "data", 4)) {
             wave.start = at + 8;
             wave.size = min(length, uint32_t(file.size()) - wave.start);
+            wave.missing = length - wave.size;
             return wave.rate >= 4000 && wave.rate <= 48000;
         }
         at += 8 + length + (length & 1);

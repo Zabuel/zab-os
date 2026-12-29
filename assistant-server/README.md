@@ -48,7 +48,17 @@ Redémarrer le serveur après un changement.
 Chaque fichier de `skills/` est une capacité, chargée au démarrage : voir `skills/__init__.py` pour ce
 qu'il peut définir, et `skills/minuteur.py` comme exemple.
 
+## Google Agenda
+
+Dire « Pixel, synchronise le calendrier Google ». La première fois, le PC ouvre une fenêtre : elle explique où trouver
+l'« Adresse secrète au format iCal » dans Google Agenda ; la coller et cliquer sur « Enregistrer », dans les deux
+minutes (sinon, redemander). Une ligne par agenda.
+
+La lecture se fait dans un seul sens, de Google vers le Cardputer. L'adresse donne accès à tout l'agenda : elle
+est gardée chiffrée dans `google_key.txt` (chiffrement de Windows, lisible seulement par ce compte sur ce PC),
+ignorée par git. Pour en changer, supprimer ce fichier. Pour la révoquer, la réinitialiser dans Google Agenda.
+
 ## Ce qui sort du réseau local
 
 La météo (Open-Meteo), Wikipédia et, si `web` est actif, la recherche (DuckDuckGo) reçoivent la question
-ou son sujet. Le programme télé est un guide téléchargé sur xmltvfr.fr au plus deux fois par jour, sans rien envoyer de la question. Le son reste sur le PC, mais circule en clair entre le Cardputer et lui.
+ou son sujet. Le programme télé est un guide téléchargé sur xmltvfr.fr au plus deux fois par jour, sans rien envoyer de la question. La synchronisation lit l'agenda chez Google ; les rendez-vous passent ensuite en clair du PC au Cardputer. Le son reste sur le PC, mais circule en clair entre le Cardputer et lui.
