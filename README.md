@@ -214,6 +214,10 @@ Un assistant vocal à visage expressif. Tout ce qui est écoute, réflexion et v
 (`assistant-server/`) : le lancer avec `assistant-server/start.bat` (raccourci « Serveur Assistant Cardputer » sur le
 bureau), PC et Cardputer sur le même réseau.
 
+**La première fois**, lancer `assistant-server/install.bat`, carte SD du Cardputer branchée : il installe tout ce qu'il
+faut sur le PC, dont Ollama et le modèle `gemma4:e4b` (plusieurs Go). Détails et options dans le
+[mode d'emploi du serveur](assistant-server/README.md).
+
 | Touche | Action |
 |---|---|
 | `R` (maintenue) | parler |
