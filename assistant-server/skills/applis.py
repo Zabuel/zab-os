@@ -10,33 +10,34 @@ APPS = [('Web Radio', r'web ?radio|radio', 'la radio'),
         ('Music Player', r'lecteur (?:de )?musique|lecteur mp3|musique', 'le lecteur de musique'),
         ('Voice Memo', r'dictaphone|mémos? vocaux|mémo vocal|voice memo', 'le dictaphone'),
         ('Sound Meter', r'sonomètre', 'le sonomètre'), ('Morse', r'morse', 'le morse'),
-        ('Sound Box', r'boîte à sons?|sound ?box', 'la boîte à sons'),
+        ('Sound Box', r'boîte à (?:sons?|bruits?)|sound ?box', 'la boîte à sons'),
         ('Guitar Tuner', r'accordeur(?: de guitare)?', "l'accordeur"), ('Metronome', r'métronome', 'le métronome'),
-        ('Relax', r'relax(?:ation)?', 'la relaxation'), ('Car Travel', r'car travel|voyage en voiture', 'le voyage en voiture'),
-        ('Keyboard', r'clavier', 'le clavier'), ('Air Mouse', r'air mouse|souris', 'la souris'),
+        ('Relax', r'relax(?:ation)?', 'la relaxation'), ('Car Travel', r'car travel|voyage en voiture|trajet en voiture|simulation de voiture|voiture', 'le voyage en voiture'),
+        ('Keyboard', r'clavier|keyboard', 'le clavier'), ('Air Mouse', r'air mouse|souris', 'la souris'),
         ('ShortCut', r'raccourcis|shortcuts?', 'les raccourcis'), ('Gamepad', r'manette|game ?pad', 'la manette'),
-        ('Spirit Level', r'niveau(?: à bulle)?', 'le niveau'), ('TV Remote', r'télécommande(?: télé| tv)?', 'la télécommande'),
+        ('Spirit Level', r'niveau(?: à bulles?)?', 'le niveau'), ('TV Remote', r'télécommande(?: télé| tv)?', 'la télécommande'),
         ('QR Code', r'qr ?code|code qr', 'le QR code'), ('Notepad', r'note ?pad|bloc[- ]notes?|notes', 'le bloc-notes'),
-        ('Calculator', r'calculatrice', 'la calculatrice'), ('Converter', r'convertisseur', 'le convertisseur'),
+        ('Calculator', r'calculatrice|calculette', 'la calculatrice'), ('Converter', r'convertisseur', 'le convertisseur'),
         ('Dice', r'dés', 'les dés'), ('Alarm', r'alarme|réveil', "l'alarme"),
         ('Countdown', r'minuteur|compte à rebours', 'le minuteur'), ('Stopwatch', r'chrono(?:mètre)?', 'le chronomètre'),
-        ('Pomodoro', r'pomodoro', 'le pomodoro'), ('World Clock', r'horloge(?: mondiale)?', "l'horloge mondiale"),
-        ('Days Left', r'days left|compte des jours', 'le compte des jours'),
+        ('Pomodoro', r'pomodoro', 'le pomodoro'), ('World Clock', r'horloge(?: mondiale)?|heure dans le monde', "l'horloge mondiale"),
+        ('Days Left', r'days left|compte des jours|jours restants|décompte des jours', 'le compte des jours'),
         ('Calendar', r'calendrier|agenda', 'le calendrier'),
-        ('Wi-Fi Setup', r'réglages? (?:du )?wi-?fi', 'les réglages wifi'),
-        ('Wi-Fi Transfer', r'transfert(?: wi-?fi)?', 'le transfert'), ('USB Drive', r'usb drive|clé usb', 'la clé USB'),
-        ('Charge', r'(?:mode )?charge', 'le mode charge'), ('Weather', r'météo', 'la météo')]
-# Ces mots ont déjà un autre sens à la voix : il faut « ouvre » ou « l'appli »
-STRICT = {'Dice', 'Countdown', 'Pomodoro', 'Weather'}
+        ('Wi-Fi Setup', r'réglages? (?:du )?wi-?fi|configuration (?:du )?wi-?fi', 'les réglages wifi'),
+        ('Wi-Fi Transfer', r'transfert(?: de fichiers?)?(?: wi-?fi)?', 'le transfert'), ('USB Drive', r'usb drive|clé usb', 'la clé USB'),
+        ('Charge', r'(?:mode |mode de )?(?:re)?charge', 'le mode charge'), ('Weather', r'météo', 'la météo')]
+# « lance les dés » joue et « lance un pomodoro » le démarre : pour l'application, « ouvre » ou « l'appli »
+STRICT = {'Dice', 'Pomodoro'}
 START = (r"^\W*(?:(?:ok|allez|pixel|peux[- ]tu|tu peux)\W+)*(?P<verb>ouvre[rsz]?|ouvrir|lance[rsz]?|démarre[rsz]?|affiche[rsz]?|allume[rsz]?|"
-         r"mets|met|mais|va (?:dans|sur))(?:[- ]moi)?\s+(?P<app>(?:l'appli(?:cation)?|l'app)\s+(?:de |du |d')?)?(?:de la |du |le |la |les |l'|une? )?")
+         r"mets|met|mais|va (?:dans|sur))(?:[- ]moi)?\s+(?P<app>(?:l'appli(?:cation)?|l'app)\s+(?:de |du |d')?)?(?:de la |du |le |la |les |l'|mes |mon |ma |une? )?")
 END = r"(?:\W+s'il te pla[iî]t)?\W*$"
 
 
 def handle(question, state):
     text = question.lower().replace('’', "'")
     for name, said, answer in APPS:
-        found = re.search(f'{START}(?:{said}){END}', text)
+        written = '[ -]?'.join(map(re.escape, re.split(r'[ -]', name.lower())))
+        found = re.search(f'{START}(?:{said}|{written}){END}', text)
         if not found:
             continue
         verb, app = found['verb'], found['app']

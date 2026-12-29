@@ -1,6 +1,6 @@
 # Pixel : les mots clés
 
-Dis « Hey Pixel » puis la phrase, ou maintiens `R`. Après une question de Pixel, réponds directement.
+Dis « Pixel » puis la phrase, ou maintiens `R`. Après une question de Pixel, réponds directement.
 
 La même page avec un champ de filtre : [mots-cles-pixel.html](mots-cles-pixel.html) (à télécharger puis ouvrir dans un navigateur).
 
@@ -8,7 +8,7 @@ La même page avec un champ de filtre : [mots-cles-pixel.html](mots-cles-pixel.h
 
 | Skill | Mots clés | Exemples | À savoir |
 |---|---|---|---|
-| Calendrier | anniversaire, rendez-vous, rdv, agenda, calendrier ; qu'est-ce que j'ai / qu'ai-je (+ jour ou semaine) ; c'est quand | « Retiens que l'anniversaire de Marie est le 3 mars »<br>« Ajoute un rendez-vous chez le coiffeur le 12 janvier à 14 h 30 »<br>« Qu'est-ce que j'ai demain ? »<br>« C'est quand l'anniversaire de Marie ? »<br>« Supprime le rendez-vous dentiste » | Il faut une date. Les évènements ne sonnent pas : ils sont dits au briefing. |
+| Calendrier | mon planning, le planning (+ de la semaine prochaine, du mois prochain, de janvier) ; anniversaire, rendez-vous, rdv, agenda, calendrier ; qu'est-ce que j'ai (+ jour, semaine ou mois) ; c'est quand | « Mon planning »<br>« Le planning de la semaine prochaine »<br>« Mon planning de janvier »<br>« Retiens que l'anniversaire de Marie est le 3 mars »<br>« Ajoute un rendez-vous chez le coiffeur le 12 janvier à 14 h 30 »<br>« Qu'est-ce que j'ai demain ? »<br>« C'est quand l'anniversaire de Marie ? »<br>« Supprime le rendez-vous dentiste » | Sans précision, le planning va jusqu'à dimanche. Pour ajouter : un jour (« le 31 » suffit). Les évènements ne sonnent pas : le briefing dit ceux des 7 prochains jours. |
 | Rappels | rappelle-moi, préviens-moi + une heure ; mes rappels ; annule les rappels | « Rappelle-moi à 19 h d'appeler Paul »<br>« Quels sont mes rappels ? »<br>« Annule les rappels » | Avec une date plutôt qu'une heure, c'est le calendrier qui prend. |
 | Réveil | réveille-moi ; mets / règle / programme un réveil, une alarme + une heure | « Réveille-moi à 7 h »<br>« Mets un réveil à 6 h 30 » | 24 h au plus. Alarme armée : Pixel n'entend plus, Esc annule. |
 | Minuteur | minuteur, minuterie, timer, compte à rebours, chrono + durée ; préviens-moi dans ; combien de temps reste ; annule | « Minuteur dix minutes »<br>« Préviens-moi dans 20 minutes »<br>« Combien de temps reste-t-il au minuteur ? »<br>« Annule le minuteur » |  |
@@ -30,8 +30,8 @@ La même page avec un champ de filtre : [mots-cles-pixel.html](mots-cles-pixel.h
 
 | Skill | Mots clés | Exemples | À savoir |
 |---|---|---|---|
-| Sommeil | dors, bonne nuit, endors-toi, va dormir, fais dodo, mets-toi en veille | « Dors »<br>« Bonne nuit » | La phrase doit commencer par l'ordre. « Hey Pixel » ou une demande le réveille. |
-| Ouvrir une application | ouvre, lance, démarre, affiche, va dans + nom de l'application | « Ouvre le métronome »<br>« Mets la radio »<br>« Ouvre le calendrier »<br>« Lance la calculatrice » | Esc dans l'application ramène à l'assistant. |
+| Sommeil | dors, bonne nuit, endors-toi, va dormir, fais dodo, mets-toi en veille | « Dors »<br>« Bonne nuit » | La phrase doit commencer par l'ordre. « Pixel » ou une demande le réveille. |
+| Ouvrir une application | ouvre, lance, démarre, affiche, allume, va dans + un mot de la liste « Les applications » | « Ouvre le métronome »<br>« Mets la radio »<br>« Ouvre le calendrier »<br>« Lance la calculatrice » | Esc dans l'application ramène à l'assistant. |
 | Volume et luminosité | plus fort, moins fort, parle doucement, monte / baisse le volume, la luminosité ; volume à … | « Parle moins fort »<br>« Monte le volume »<br>« Volume à 50 »<br>« Baisse la luminosité » |  |
 | Voix rigolotes | parle comme / voix de robot, géant, ogre, souris, lutin, hélium, fantôme ; voix normale | « Parle comme un robot »<br>« Prends une voix de fantôme »<br>« Reprends ta voix normale » |  |
 
@@ -59,6 +59,48 @@ La même page avec un champ de filtre : [mots-cles-pixel.html](mots-cles-pixel.h
 | Skill | Mots clés | Exemples | À savoir |
 |---|---|---|---|
 | Que sais-tu faire ? | que sais-tu faire, que peux-tu faire, tes capacités, à quoi tu sers | « Que sais-tu faire ? » |  |
+
+## Les applications
+
+Dis « Pixel, ouvre » puis l'un de ces mots (ou le nom affiché dans le menu). « lance », « démarre », « affiche », « allume » et « va dans » marchent aussi ; « mets » seulement pour la radio et la musique. Esc ramène à l'assistant.
+
+« Lance les dés » lance un dé et « Lance un pomodoro » démarre 25 minutes : pour ces deux applications, dis « ouvre ».
+
+| Application | Mots exacts |
+|---|---|
+| Web Radio | radio, web radio |
+| Music Player | musique, lecteur de musique, lecteur mp3 |
+| Voice Memo | dictaphone, mémo vocal |
+| Sound Meter | sonomètre |
+| Morse | morse |
+| Sound Box | boîte à sons, boîte à bruits |
+| Guitar Tuner | accordeur, accordeur de guitare |
+| Metronome | métronome |
+| Relax | relax, relaxation |
+| Car Travel | voiture, voyage en voiture, trajet en voiture, simulation de voiture |
+| Spirit Level | niveau, niveau à bulle |
+| TV Remote | télécommande, télécommande télé |
+| Keyboard | clavier, keyboard |
+| Air Mouse | souris, air mouse |
+| ShortCut | raccourcis, shortcut |
+| Gamepad | manette, gamepad |
+| QR Code | QR code, code QR |
+| Notepad | bloc-notes, notes, notepad |
+| Calculator | calculatrice, calculette |
+| Converter | convertisseur |
+| Alarm | alarme, réveil |
+| Countdown | minuteur, compte à rebours |
+| Stopwatch | chrono, chronomètre |
+| Pomodoro | pomodoro |
+| World Clock | horloge, horloge mondiale, heure dans le monde |
+| Days Left | compte des jours, jours restants, décompte des jours |
+| Calendar | calendrier, agenda |
+| Dice | dés |
+| Wi-Fi Setup | réglages wifi, réglages du wifi, configuration wifi |
+| Wi-Fi Transfer | transfert, transfert de fichiers |
+| USB Drive | clé USB, USB drive |
+| Charge | charge, recharge, mode charge |
+| Weather | météo |
 
 ## Sans mot clé fixe
 

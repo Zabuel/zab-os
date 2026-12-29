@@ -1,7 +1,7 @@
 // Assistant vocal au visage expressif. On maintient R pour parler, ou on dit
-// « Hey Pixel » quand l'ecoute est activee (P) ; le PC de la maison
+// « Pixel » quand l'ecoute est activee (P) ; le PC de la maison
 // (assistant/server.py) ecoute, reflechit et renvoie la voix.
-// « Dors » : yeux fermes jusqu'a ce qu'on l'appelle (« Hey Pixel ») ou qu'on
+// « Dors » : yeux fermes jusqu'a ce qu'on l'appelle (« Pixel ») ou qu'on
 // appuie sur R ; les annonces (minuteur, rappels) passent quand meme.
 // Le code secret de /zab/assistant/token.txt ne circule jamais sur le reseau :
 // il signe la question, et le PC doit prouver qu'il le connait.
@@ -101,9 +101,9 @@ void readTimer(const String& spec, uint32_t from, Countdown& out) {
 
 // La demande au PC part dans une autre tache : le visage reste anime
 struct Request {
-    bool wake = false;      // a traiter seulement si elle commence par « Hey Pixel »
+    bool wake = false;      // a traiter seulement si elle commence par « Pixel »
     bool ignored = false;   // ce n'etait pas le cas
-    bool follow = false;    // « Hey Pixel » seul : la question vient ensuite
+    bool follow = false;    // « Pixel » seul : la question vient ensuite
     String timer;           // ordre de minuteur, vide si aucun
     String play;            // numeros a jouer apres la reponse : « clin,danse »
     String order;           // « app=Nom », « volume=+15 », « brightness=50 », « note=texte »
@@ -470,17 +470,17 @@ void footer(const String& text, uint16_t ink = DARKGREY) {
     lcd.drawCentreString(text, 120, 119);
 }
 
-bool listening = false;  // « Hey Pixel » active (P) ; choix garde d'une fois a l'autre
+bool listening = false;  // « Pixel » active (P) ; choix garde d'une fois a l'autre
 
 const char* hint() {
     static char text[40];
     const uint32_t left = countdown.left();
-    if (asleep && !left) return listening ? "Zzz...    Say : Hey Pixel" : "Zzz...    Hold R : Talk";
+    if (asleep && !left) return listening ? "Zzz...    Say : Pixel" : "Zzz...    Hold R : Talk";
     if (left) {
         snprintf(text, sizeof(text), "Timer : %u:%02u    H : Help", unsigned(left / 60), unsigned(left % 60));
         return text;
     }
-    return listening ? "Say : Hey Pixel    H : Help" : "Hold R : Talk    H : Help";
+    return listening ? "Say : Pixel    H : Help" : "Hold R : Talk    H : Help";
 }
 
 void drawScreen(Screen& screen) {
@@ -494,8 +494,8 @@ void drawScreen(Screen& screen) {
 int drawHelpScreen(int first) {
     static const char* const LINES[] = {
         "R (hold) : Talk",
-        "P : Hey Pixel listening",
-        "Say : Hey Pixel, then ask",
+        "P : Pixel listening",
+        "Say : Pixel, then ask",
         "Left / Right : Sensitivity",
         "Say : Minuteur 5 minutes",
         "Timer speaks in this app only",
@@ -979,7 +979,7 @@ struct Flat {
 // Envoie la question enregistree et dit la reponse. Le micro est allume a
 // l'entree comme a la sortie.
 Next exchange(Screen& screen, Request& request, const char*& problem, face::Emotion& mood) {
-    // Avec « Hey Pixel », on ne sait pas encore si on nous parle : visage discret
+    // Avec « Pixel », on ne sait pas encore si on nous parle : visage discret
     auto think = [&screen]() {
         screen.pose.state = face::WAITING;
         screen.pose.emotion = face::FOCUS;
@@ -1084,7 +1084,7 @@ Next converse(Screen& screen, const char*& problem, face::Emotion& mood, bool& f
 }
 
 // Phrase entendue par l'ecoute. Quand l'assistant attend une reponse ("follow"),
-// elle est ecoutee aussitot, sans « Hey Pixel », et ainsi de suite.
+// elle est ecoutee aussitot, sans « Pixel », et ainsi de suite.
 Next overheard(Screen& screen, Ear& ear, const char*& problem, face::Emotion& mood, bool& answered,
                bool follow = false) {
     bool leave = false;

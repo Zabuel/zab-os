@@ -10,7 +10,7 @@ int monthDays(int year, int month);
 // Numero du jour depuis une origine fixe : deux dates se soustraient
 long dayNumber(int year, int month, int day);
 tm today();
-// L'heure reste apres un redemarrage ; sinon elle est prise sur Internet.
+// L'heure est prise sur Internet une fois par demarrage ; sans reseau, celle gardee en memoire.
 // "title" : nom de l'appli pour le message d'echec
 bool readClock(const char* title);
 

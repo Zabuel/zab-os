@@ -11,6 +11,7 @@
 
 #include "apps.h"
 #include "config.h"
+#include "dates.h"
 #include "player.h"
 #include "widgets.h"
 
@@ -336,7 +337,7 @@ void runAlarm() {
     useZone();
     const int wanted = appArgs.length() ? appArgs.toInt() : -1;
     appArgs = "";
-    if (!synced() && !syncTime()) return;
+    if (!Dates::readClock("Alarm")) return;
     M5Cardputer.Display.fillScreen(BLACK);
     loopUi(wanted);
     M5Cardputer.Speaker.stop();

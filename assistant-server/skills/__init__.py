@@ -20,7 +20,7 @@ class Result:
     emotion: str = 'joie'
     timer: str = ''         # ordre au Cardputer : « total;rappel,rappel,0 », « 0; » pour annuler
     play: str = ''          # numéros du visage : « après » ou « avant|après » la réponse
-    follow: bool = False    # une réponse est attendue : écoutée sans « Hey Pixel »
+    follow: bool = False    # une réponse est attendue : écoutée sans « Pixel »
     think: str = ''         # consigne pour le modèle, qui rédige alors la réponse
     sound: str = ''         # fichier WAV joué à la place de la voix
     courses: str = ''       # nouvelle liste de courses, à écrire sur la carte
@@ -61,7 +61,7 @@ def voice():
 
 
 def expects(question):
-    """Une skill attend-elle cette réponse, même sans « Hey Pixel » ?"""
+    """Une skill attend-elle cette réponse, même sans « Pixel » ?"""
     return any(skill.expects(question) for skill in ALL if hasattr(skill, 'expects'))
 
 

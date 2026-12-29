@@ -68,7 +68,7 @@ def playing():
 
 
 def expects(question):
-    """Une réponse courte à la partie en cours est acceptée même sans « Hey Pixel »."""
+    """Une réponse courte à la partie en cours est acceptée même sans « Pixel »."""
     if not playing() or len(question.split()) > 5:
         return False
     return (number(question) if game == 'nombre' else choice(question.lower())) is not None

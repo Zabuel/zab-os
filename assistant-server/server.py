@@ -7,8 +7,8 @@ Le code secret (token.txt, copié sur la carte du Cardputer) ne circule jamais s
 il sert à signer (HMAC-SHA256).
 UDP  : « ZABAI? <aléa> » diffusé ; réponse « ZABAI! <signature de l'aléa> ».
 POST /ask : corps = son PCM 16 bits mono 16 kHz, en-tête X-Sign = signature du corps.
-Avec l'en-tête X-Wake, la phrase n'est traitée que si elle commence par « Hey Pixel » (sinon 204).
-« Hey Pixel » seul répond « Oui ? » avec l'en-tête X-Follow : la phrase suivante est la question.
+Avec l'en-tête X-Wake, la phrase n'est traitée que si elle commence par « Pixel » (sinon 204).
+« Pixel » seul répond « Oui ? » avec l'en-tête X-Follow : la phrase suivante est la question.
 X-City : la ville de l'appli Météo.
 X-Do : appli à ouvrir, volume, luminosité ou note à écrire.
 En-tête X-Timer de la demande : secondes restantes au minuteur du Cardputer. En réponse,
@@ -117,11 +117,11 @@ def like(word, wanted, least):
 
 
 def after_wake(heard):
-    """Ce qui suit « Hey Pixel », ou None si la phrase ne commence pas ainsi."""
+    """Ce qui suit « Pixel », ou None si la phrase ne commence pas ainsi."""
     words = re.findall(r"[^\s,.!?;:«»\"]+", heard)
     keys = [plain(w) for w in words]
     used = 0
-    if keys and like(keys[0], 'heypixel', 0.75):
+    if keys and (like(keys[0], 'pixel', 0.8) or like(keys[0], 'heypixel', 0.75)):
         used = 1
     elif len(keys) > 1 and keys[0] in GREETINGS:
         if like(keys[1], 'pixel', 0.7):
@@ -322,7 +322,7 @@ class Assistant:
         return pack(high, rate)
 
     def ask(self, pcm, wake=False, state={'timer': 0}):
-        """Renvoie None si on attendait « Hey Pixel » et qu'il n'y est pas."""
+        """Renvoie None si on attendait « Pixel » et qu'il n'y est pas."""
         with self.lock:
             self.timer, self.play, self.follow, self.sound, self.courses = '', '', False, '', ''
             self.order, self.paced = '', ()
@@ -334,7 +334,7 @@ class Assistant:
                 if result:
                     return result
             words = skills.hint() or ''
-            heard = self.listen(pcm, f'Hey Pixel {words}'.strip() if wake else words or None)
+            heard = self.listen(pcm, f'Pixel {words}'.strip() if wake else words or None)
             if wake:
                 said, heard = heard, after_wake(heard)
                 if heard is None and skills.expects(said):  # la réponse à un jeu

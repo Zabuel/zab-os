@@ -218,13 +218,13 @@ bureau), PC et Cardputer sur le même réseau.
 |---|---|
 | `R` (maintenue) | parler |
 | `R` | interrompre la réponse |
-| `P` | activer ou couper l'écoute de « Hey Pixel » (choix enregistré) |
+| `P` | activer ou couper l'écoute de « Pixel » (choix enregistré) |
 | `,` `/` | sensibilité de l'écoute, de 1 à 5 (enregistrée) |
 | `C` | couleur du visage |
 
-Écoute activée, dire d'une traite « Hey Pixel, on est quel jour ? ». « Hey Pixel » seul fait répondre
+Écoute activée, dire d'une traite « Pixel, on est quel jour ? ». « Pixel » seul fait répondre
 « Oui ? », puis la question suit. Tout ce qui se dit près du Cardputer part alors vers le PC, qui
-oublie ce qui ne commence pas par « Hey Pixel ». Après trois minutes sans échange, l'écran s'éteint.
+oublie ce qui ne commence pas par « Pixel ». Après trois minutes sans échange, l'écran s'éteint.
 
 « Minuteur 25 minutes », « combien reste-t-il ? », « annule le minuteur » : le Cardputer décompte
 lui-même et annonce quand il reste 10, 5 et 1 minutes, puis dit que la minuterie est terminée, sans
@@ -238,7 +238,7 @@ Le visage joue aussi des animations à la demande (« fais un clin d'œil », «
 
 Il joue aussi : pierre feuille ciseaux, devine le nombre, boule magique (« est-ce que je devrais… »),
 dé, pile ou face, blague du jour et horoscope. Quand il pose une question en mode écoute, on répond
-sans redire « Hey Pixel ».
+sans redire « Pixel ».
 
 Il gère aussi des rappels à heure fixe, un pomodoro, une liste de courses (note `courses` du Notepad),
 des traductions, des compliments ou des clashs, et change de voix (robot, géant, souris, fantôme) jusqu'à
@@ -246,15 +246,15 @@ des traductions, des compliments ou des clashs, et change de voix (robot, géant
 sur le dos, il s'endort ; reprends-le ou appuie sur une touche pour le réveiller.
 
 « Dors » (ou « va te coucher », « fais dodo ») : il ferme les yeux et ne se réveille que si on l'appelle
-(« Hey Pixel », écoute activée avec P) ou qu'on appuie sur R. Ses annonces passent quand même, puis il se
+(« Pixel », écoute activée avec P) ou qu'on appuie sur R. Ses annonces passent quand même, puis il se
 rendort.
 
 Il prend aussi des notes (« note que… », dans la note `notes` du Notepad), retient où sont les choses
 (« retiens que la voiture est au niveau 2 », puis « où est la voiture ? »), fait un briefing (météo de la
-ville choisie dans l'application Weather, sinon il la demande à la fin, rappels du jour, actualités), calcule et convertit, raconte des histoires
+ville choisie dans l'application Weather, sinon il la demande à la fin, rappels du jour, actualités, puis le planning des sept prochains jours), calcule et convertit, raconte des histoires
 (celle du soir l'endort) et règle son volume ou sa luminosité (« parle moins fort »).
 
-« Ouvre le métronome », « mets la radio » : il ouvre l'application. `Esc` en sortant ramène à l'assistant,
+« Ouvre le métronome », « mets la radio » : il ouvre l'application, n'importe laquelle du menu ([mots exacts](documentation/mots-cles.md)). `Esc` en sortant ramène à l'assistant,
 puis `Esc` au menu. Une application ouverte depuis le menu revient au menu. Les minuteries de l'assistant
 sont annoncées au retour.
 
@@ -265,7 +265,7 @@ Il sait aussi :
 - **ambiances** : « mets la pluie pendant 20 minutes » ouvre Relax sur ce son, qui s'arrête seul et éteint
   l'écran (« que peux-tu mettre pour dormir ? » donne la liste) ;
 - **respiration** : « exercice de respiration », une minute, le visage suit le rythme ;
-- **calendrier** : « retiens que l'anniversaire de Marie est le 3 mars », « qu'est-ce que j'ai demain ? » ;
+- **calendrier** : « retiens que l'anniversaire de Marie est le 3 mars », « qu'est-ce que j'ai demain ? », « mon planning » (de la semaine, de la semaine prochaine, de janvier) ;
 - **notes** : « lis-moi mes notes » ;
 - **interprète** : « fais l'interprète en anglais », puis chacun parle à son tour, jusqu'à « stop ». Il faut
   la langue à l'installation :

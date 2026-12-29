@@ -6,12 +6,12 @@ from datetime import date, timedelta
 
 from . import Result, jeux
 
-ABOUT = "Calendrier : retiens l'anniversaire de Marie le 3 mars ; qu'ai-je demain ?"
+ABOUT = "Calendrier : mon planning, ou retiens l'anniversaire de Marie le 3 mars."
 PRIORITY = 2  # avant la mémoire et les notes
 MONTHS = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre',
           'décembre']
 DAYS = ['lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi', 'dimanche']
-KEYWORD = re.compile(r"\b(anniversaires?|rendez[- ]vous|rdv|agenda|calendrier)\b", re.I)
+KEYWORD = re.compile(r"\b(anniversaires?|rendez[- ]vous|rdv|agenda|calendrier|planning)\b", re.I)
 DATE = re.compile(r"\b(?:le |au |pour le )?(1er|\d{1,2}) (" + '|'.join(MONTHS) + r")(?: (\d{4}))?|"
                   r"\b(?:le )?(\d{1,2})/(\d{1,2})(?:/(\d{4}))?\b|"
                   r"\b(après[- ]demain|demain|aujourd'hui|ce soir)\b|"
@@ -33,6 +33,26 @@ IN_WORDS = re.compile(r"\b(" + '|'.join(sorted(SPELLED, key=len, reverse=True)).
 
 def digits(text):
     return IN_WORDS.sub(lambda m: SPELLED[m[1].lower().replace('-', ' ')], text)
+
+
+# « le 31 » sans mois : le prochain 31, seulement quand il est clair qu'on parle du calendrier
+DAY_ONLY = re.compile(r"\ble (1er|premier|[12]\d|3[01]|[2-9]|1\d?)(?![\d/%]|\s*(?:h\b|h\d|heures?|:|pour ?cent|" +
+                      '|'.join(MONTHS) + r"))\b", re.I)
+
+
+def with_month(text, today):
+    found = DAY_ONLY.search(text)
+    if not found:
+        return text
+    number = 1 if found[1].lower() in ('1er', 'premier') else int(found[1])
+    for ahead in range(3):  # tous les mois n'ont pas de 31
+        year, month = divmod(today.year * 12 + today.month - 1 + ahead, 12)
+        try:
+            if date(year, month + 1, number) >= today:
+                return f'{text[:found.end()]} {MONTHS[month]}{text[found.end():]}'
+        except ValueError:
+            pass
+    return text
 
 
 SMALL = {'le', 'la', 'les', 'l', 'un', 'une', 'de', 'd', 'du', 'des', 'mon', 'ma', 'mes', 'chez', 'a', 'au', 'rendez', 'vous',
@@ -91,7 +111,64 @@ def next_date(event, today):
 
 
 def said(event):
-    return event['name'] + (f" à {event['time'].replace(':', ' heures ').replace(' 00', '')}" if event['time'] else '')
+    if not event['time']:
+        return event['name']
+    hour, minutes = map(int, event['time'].split(':'))
+    return f"{event['name']} à {hour} heures" + (f' {minutes:02d}' if minutes else '')
+
+
+PLANNING = re.compile(r"\bplan(?:n?ing|n?igne|inning)\b", re.I)  # et ce que la transcription en fait
+MONTH = re.compile(r"(?<!\d )(?<!1er )\b(?:de |d'|en |au mois de |au mois d'|pour )(" + '|'.join(MONTHS) + r")\b", re.I)
+
+
+def period(text, today):
+    """(début, fin, comment le dire) de la semaine ou du mois demandé, ou None."""
+    monday = today - timedelta(days=today.weekday())
+    if re.search(r'\bsemaine prochaine\b|\bprochaine semaine\b', text, re.I):
+        return monday + timedelta(days=7), monday + timedelta(days=13), 'la semaine prochaine'
+    if re.search(r'\bsemaine\b', text, re.I):
+        return today, monday + timedelta(days=6), 'cette semaine'
+    year, month, start = today.year, today.month, today
+    named = MONTH.search(text)
+    if re.search(r'\bmois prochain\b|\bprochain mois\b', text, re.I):
+        year, month = (year + 1, 1) if month == 12 else (year, month + 1)
+        label = 'le mois prochain'
+    elif named:
+        month = MONTHS.index(named[1].lower()) + 1
+        year += month < today.month
+        label = f'en {named[1].lower()}'
+    elif re.search(r'\bce mois\b|\bdu mois\b', text, re.I):
+        label = 'ce mois-ci'
+    else:
+        return None
+    first = date(year, month, 1)
+    start = max(today, first)
+    end = (first + timedelta(days=32)).replace(day=1) - timedelta(days=1)
+    return start, end, label
+
+
+def planning(events, start, end, label):
+    found = []
+    for event in events:
+        day = next_date(event, start)
+        if start <= day <= end:
+            found.append((day, event['time'], event))
+    found.sort(key=lambda f: f[:2])
+    if not found:
+        return Result(f'Rien de prévu {label}.', 'neutre')
+    lines = [f'{DAYS[day.weekday()]} {spelled(day)} : {said(event)}' for day, _, event in found[:10]]
+    more = f' Et {len(found) - 10} autres.' if len(found) > 10 else ''
+    return Result(f"Ton planning {label} : " + ' ; '.join(lines) + '.' + more, 'joie')
+
+
+def upcoming(events, today):
+    """La phrase du briefing : les sept prochains jours, dite telle quelle."""
+    end = today + timedelta(days=7)
+    if not any(today <= next_date(e, today) <= end for e in events):
+        return 'Rien au calendrier dans les sept prochains jours.'
+    return planning(events, today, end, 'des sept prochains jours').reply
+
+
 
 
 def parse(header):
@@ -109,7 +186,7 @@ def name_of(text, found, time):
     """Ce qui reste une fois retirés l'ordre, la date et l'heure."""
     for part in sorted([p for p in (found, time) if p], key=lambda p: -p.start()):
         text = text[:part.start()] + ' ' + text[part.end():]
-    text = re.sub(r"\b(?:dans|sur|à) (?:mon |l'|le )?(?:agenda|calendrier)\b", ' ', text, flags=re.I)
+    text = re.sub(r"\b(?:dans|sur|à|au) (?:mon |l'|le )?(?:agenda|calendrier|planning)\b", ' ', text, flags=re.I)
     text = re.sub(r'\bdu (?:matin|soir)\b', ' ', text, flags=re.I)
     text = re.sub(r"^.*?\b(?:retiens|retient|souviens[- ]toi|note[rsz]?|ajoute[rsz]?|mets|met|enregistre[rsz]?|rappelle[rsz]?|"
                   r"rappeler|préviens)\b(?:[- ]moi)?", ' ', text, flags=re.I)
@@ -124,6 +201,8 @@ def handle(question, state):
     text = digits(question.replace('’', "'"))
     events = state.get('calendar')
     today = date.today()
+    if KEYWORD.search(text) or REMINDS.search(text) or ASKS.search(text):
+        text = digits(with_month(text, today))  # « le premier » devient « le 1er »
     found = DATE.search(text)
     time = TIME.search(text)
     keyword = KEYWORD.search(text)
@@ -137,18 +216,29 @@ def handle(question, state):
         return Result("Je ne trouve pas ça dans le calendrier.", 'pensif') if keyword else None
 
     # « qu'est-ce que j'ai » seul ne suffit pas : il faut parler du calendrier, d'un jour ou de la semaine
-    ours = (keyword or found or re.search(r'\b(semaine|prévu\w*)\b', text, re.I)) \
+    wanted_period = period(text, today)
+    ours = (keyword or found or wanted_period or re.search(r'\bprévu\w*\b', text, re.I)) \
         and not re.search(r'\b(rappels?|liste|notes?|courses)\b', text, re.I)
+    # « mon planning », « le planning de mars » : la semaine en cours si rien n'est précisé
+    if PLANNING.search(text) and not (ADD.search(text) and not ASKS.search(text)) and not DELETE.search(text):
+        if events is None:
+            return Result("Je n'arrive pas à lire ton calendrier.", 'triste')
+        if found and not wanted_period:
+            day = when(found, today)
+            return planning(events, day, day, f'le {spelled(day)}') if day else Result("Cette date n'existe pas.", 'pensif')
+        monday = today - timedelta(days=today.weekday())
+        return planning(events, *(wanted_period or (today, monday + timedelta(days=6), 'cette semaine')))
     if ASKS.search(text) and ours and not ADD.search(text):
         if events is None:
             return Result("Je n'arrive pas à lire ton calendrier.", 'triste')
+        if wanted_period and not found and not re.search(r'anniversaires', text, re.I):
+            return planning(events, *wanted_period)
         if found:
             day = when(found, today)
             here = on(events, day) if day else []
             label = f'le {spelled(day)}' if day else 'ce jour-là'
             return Result(f"{label.capitalize()} : {', '.join(map(said, here))}." if here else f'Rien de prévu {label}.', 'joie')
-        span = 7 if re.search(r'semaine', text, re.I) else 60
-        coming = sorted((e for e in events if 0 <= (next_date(e, today) - today).days <= span),
+        coming = sorted((e for e in events if 0 <= (next_date(e, today) - today).days <= 60),
                         key=lambda e: next_date(e, today))
         if re.search(r'anniversaires', text, re.I):
             coming = sorted((e for e in events if e['yearly']), key=lambda e: next_date(e, today))
@@ -171,8 +261,8 @@ def handle(question, state):
     if remind and (not found or soon.lower() in ('demain', "aujourd'hui", 'ce soir')) and not keyword:
         return None
     if not found:  # pas de date reconnue : on le dit, plutôt que de le ranger dans la mémoire des objets
-        return Result("Je n'ai pas compris la date. Redis-la avec le mois.", 'pensif') \
-            if re.search(r'\banniversaire\b', text, re.I) else None
+        return Result("Je n'ai pas compris la date. Redis-moi tout avec le jour, par exemple : le 31 à 8 h 15.", 'pensif') \
+            if keyword else None
     if not (keyword or found[2] or found[5] or remind):
         return None  # « note que la réunion est jeudi » reste une note
     birthday = bool(re.search(r'\banniversaire\b', text, re.I))
