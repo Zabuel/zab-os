@@ -1,0 +1,10 @@
+[package]
+name = "cardputer-flasher"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+eframe = "0.38.1"
+espflash = { version = "4.7.0", default-features = false, features = ["serialport"] }
+rfd = "0.18.0"
+serialport = "4.10.1"

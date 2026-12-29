@@ -1,0 +1,17 @@
+[
+  {"name": "Chérie FM (Lyon)", "url": "http://streaming.nrjaudio.fm/ougocfrb92oc", "format": "aac"},
+  {"name": "FIP", "url": "http://icecast.radiofrance.fr/fip-lofi.aac", "format": "aac"},
+  {"name": "France Culture", "url": "http://icecast.radiofrance.fr/franceculture-lofi.aac", "format": "aac"},
+  {"name": "France Info", "url": "http://icecast.radiofrance.fr/franceinfo-lofi.aac", "format": "aac"},
+  {"name": "France Inter", "url": "http://icecast.radiofrance.fr/franceinter-lofi.aac", "format": "aac"},
+  {"name": "France Musique", "url": "http://icecast.radiofrance.fr/francemusique-lofi.aac", "format": "aac"},
+  {"name": "Générations 90", "url": "http://generations-90.ice.infomaniak.ch/generations-90.aac", "format": "aac"},
+  {"name": "Jazz Radio", "url": "http://jazzradio.ice.infomaniak.ch/jazzradio-high.aac", "format": "aac"},
+  {"name": "M Radio", "url": "http://mfm.ice.infomaniak.ch/mfm-64.aac", "format": "aac"},
+  {"name": "Mouv'", "url": "http://icecast.radiofrance.fr/mouv-lofi.aac", "format": "aac"},
+  {"name": "Nostalgie (Lyon)", "url": "http://streaming.nrjaudio.fm/oun3vzqn5eyc", "format": "aac"},
+  {"name": "NRJ (Lyon)", "url": "http://streaming.nrjaudio.fm/ou8v5agk7oiu", "format": "aac"},
+  {"name": "Radio Classique", "url": "http://radioclassique.ice.infomaniak.ch/radioclassique-high.aac", "format": "aac"},
+  {"name": "Virgin Radio", "url": "http://virginradio.ice.infomaniak.ch/virgin-radio.aac", "format": "aac"},
+  {"name": "Voltage", "url": "http://start-voltage.ice.infomaniak.ch/start-voltage-32.aac", "format": "aac"}
+]

@@ -1,0 +1,25 @@
+{
+  "name": "TCL",
+  "protocol": "rca",
+  "address": "0F",
+  "keys": {
+    "power": "54",
+    "mute": "FC",
+    "vol_up": "F4",
+    "vol_down": "74",
+    "ch_next": "B4",
+    "ch_prev": "34",
+    "play_pause": "A8",
+    "ok": "2F",
+    "0": "0C",
+    "1": "8C",
+    "2": "4C",
+    "3": "CC",
+    "4": "2C",
+    "5": "AC",
+    "6": "6C",
+    "7": "EC",
+    "8": "1C",
+    "9": "9C"
+  }
+}

@@ -1,0 +1,22 @@
+# Compilations
+.pio/
+flasher/target/
+zab-os.bin
+__pycache__/
+
+# Serveur de l'assistant : propre à chaque installation
+assistant-server/.venv/
+assistant-server/models/
+assistant-server/essais/
+assistant-server/config.json
+assistant-server/token.txt
+*_key.txt
+
+# Banques de sons : chacune a sa licence, à télécharger soi-même
+*.sf2
+
+# Fichiers créés par l'utilisation de la carte SD
+sdcard/zab/config/
+sdcard/zab/assistant/
+sdcard/zab/notes/
+sdcard/zab/notepad/

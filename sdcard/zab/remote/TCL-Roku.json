@@ -1,0 +1,15 @@
+{
+  "name": "TCL Roku",
+  "protocol": "nec",
+  "address": "EAC7",
+  "keys": {
+    "power": "17E8",
+    "mute": "20DF",
+    "vol_up": "0FF0",
+    "vol_down": "10EF",
+    "ch_next": "19E6",
+    "ch_prev": "33CC",
+    "play_pause": "4CB3",
+    "ok": "2AD5"
+  }
+}

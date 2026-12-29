@@ -1,0 +1,476 @@
+# Firmwares Cardputer
+
+- `firmware/` : le firmware zab-os (ESP32-S3, PlatformIO).
+- `assistant-server/` : le serveur de l'assistant vocal, à lancer sur le PC ([mode d'emploi](assistant-server/README.md)).
+- `sdcard/` : le contenu à copier sur la carte SD pour bien démarrer ([détails](sdcard/README.md)).
+- `tools/` : les scripts qui fabriquent les sons.
+- `firmware/lib/CardputerWifi/` : réseaux Wi-Fi enregistrés sur la carte SD.
+- `flasher/` : application Windows qui écrit un `.bin` par le port COM.
+
+## zab-os (`firmware/`)
+
+Un seul firmware avec tout : au démarrage, un menu en tuiles (sans connexion), rangé en dossiers.
+`←→` choisit, Entrée ouvre un dossier ou lance une appli, `↓` ouvre aussi un dossier (marqué d'une
+petite flèche), `↑` ou Del remonte d'un niveau, Esc revient au premier niveau. `-` / `=` règlent la
+luminosité, `C` change la couleur, `H` affiche l'aide. Le Wi-Fi n'est connecté que quand une appli en a
+besoin.
+
+| Dossier | Applis |
+|---|---|
+| Audio > Player | Web Radio, Music Player |
+| Audio > Tools | Voice Memo, Sound Meter, Morse |
+| Audio > Fun | Sound Box |
+| Audio > Guitar | Guitar Tuner, Metronome |
+| Audio | Relax, Car Travel |
+| Tools | Spirit Level, TV Remote, QR Code, Notepad, Calculator, Converter |
+| Tools > PC | Keyboard, Air Mouse, ShortCut, Gamepad |
+| Clock | Alarm, Countdown, Stopwatch, Pomodoro, World Clock, Days Left |
+| Game | Dice |
+| Settings | Wi-Fi Setup, Wi-Fi Transfer, USB Drive |
+| Service | Weather |
+
+Dans les lecteurs, Esc revient au menu. Pour accéder à la carte SD depuis le PC, utilise le mode USB de M5Launcher,
+qui la présente à Windows comme un lecteur.
+
+```powershell
+pio run -d firmware
+```
+
+Pour ajouter une appli : son fichier `.cpp` dans `firmware/src`, sa déclaration dans `apps.h`
+et une ligne dans le tableau de `main.cpp` avec son icône (`icons.cpp`).
+
+### Listes de radios
+
+La touche `L` affiche les listes, c'est-à-dire les fichiers `/zab/radio/zab-radio-<liste>.json` de
+la carte SD : ajouter un fichier suffit pour avoir une liste de plus (80 stations au plus) :
+
+```json
+[
+  {"name": "FIP", "url": "http://icecast.radiofrance.fr/fip-lofi.aac", "format": "aac"}
+]
+```
+
+`url` est un flux en `http://`, 64 kb/s au maximum. `format` vaut `aac` ou `mp3` ; sans lui, le
+format est reconnu dans les données reçues. Les stations sont triées par ordre alphabétique et
+la dernière liste choisie est retenue. Si un fichier contient une erreur de syntaxe, une liste
+intégrée est jouée à sa place (le fichier n'est pas modifié).
+
+Sans aucune liste sur la carte, `zab-radio-france.json` et `zab-radio-nova.json` sont créées.
+NRJ, Nostalgie et Chérie FM utilisent le flux de Lyon (le flux national est à 128 kb/s).
+
+Dans `zab-os`, la web radio se pilote avec `;` `.` (volume), `,` `/` (station), `=` `-`
+(luminosité), `I` (état), `L` (listes), `P` ou espace (pause, puis retour au direct), `H` (aide), Del (retour au lecteur depuis l'aide ou les listes)
+et Esc (menu).
+
+### Lecteur de musique
+
+**Music Player** lit les fichiers `.mp3`, `.flac` et `.mid` d'un dossier de la carte SD (sans les sous-dossiers),
+dans l'ordre alphabétique (FLAC en 44,1 ou 48 kHz de préférence). `,` `/` morceau précédent / suivant, `;` `.` volume, `P` ou espace pause, `[` `]` recul et avance de
+10 s, `R` répétition
+(tout le dossier, le morceau seul, ou aucune ; une icône en bas de l'écran l'indique), `L` choix du dossier, `H` aide, Esc menu. Le
+dossier et le mode de répétition sont retenus.
+
+Les fichiers MIDI (`.mid`, `.midi`) sont joués avec la soundfont General MIDI choisie avec `S`
+(retenue dans les réglages ; à défaut, le premier `.sf2` de `/zab/soundfont/` ; environ 3 Mo conviennent, plus petit sollicite
+moins la carte). Le synthétiseur joue 24 notes à la fois au plus, en mono à 22 kHz ; les
+réverbérations et chorus ne sont pas rendus. Code : `firmware/src/midi.h`, `synth.*` et `tsf.h`.
+
+### Visualiseur (radio et musique)
+
+`C` (dans la radio ou le lecteur) change la couleur des barres et du volume, reprise par
+l'accordeur et le métronome (vert, bleu clair, bleu, rouge, rose, violet, orange, jaune, blanc) et `V` le
+style : barres, onde, ou colonnes de couleurs selon la fréquence et la force (`C` n'agit pas sur
+ce dernier). Les deux choix sont retenus au démarrage suivant.
+
+### Réglages
+
+`/zab/config/zab-os.json` sur la carte SD retient la couleur, le style du visualiseur, la liste de
+radios, le dossier de musique et le mode de répétition. Il reste quand le firmware est réinstallé.
+
+Tout est rangé sous `/zab` : `config/` (réglages et Wi-Fi), `radio/` (listes), `notes/`
+(mémos), `soundfont/`. Les anciens emplacements ne sont plus lus.
+
+### Code commun aux applis
+
+`firmware/src/player.*` : sortie audio, visualiseur, volume, luminosité, aide.
+`firmware/src/browser.*` : choix d'un dossier de la carte SD (`pickFolder`).
+`firmware/src/config.*` : réglages conservés (`Config::getString`, `Config::set`).
+
+### Accordeur
+
+**Guitar Tuner** écoute le micro et affiche la note jouée (C à B, avec l'octave), sa fréquence
+et un curseur : à gauche la corde est trop basse, à droite trop haute, au centre, avec le cartouche
+`IN TUNE`, elle est juste (à 5 centièmes de demi-ton près). Il reconnaît toute note de 55 à 1000 Hz, donc tout
+accordage, avec La = 440 Hz. Joue une corde à la fois.
+
+`;` `.` règlent le gain du micro, de 0 à +30 dB par pas de 6 (+18 dB par défaut). Le réglage est
+retenu et commun à l'accordeur et aux mémos (mêmes touches sur l'écran d'accueil de Voice Memo).
+Monte-le si le son est faible, baisse-le s'il sature.
+
+### Métronome
+
+`,` `/` tempo (30 à 260 BPM, maintenir pour aller vite), `;` `.` volume, `P` ou espace
+arrêt / reprise. Le tempo est retenu.
+
+### Mémos vocaux
+
+**Voice Memo** : `R` enregistre (`R` ou Entrée pour arrêter), puis demande le nom ; Esc abandonne
+après confirmation. `L` affiche la liste : `P` écoute, `D` supprime après confirmation. Les
+fichiers sont des WAV 16 kHz mono dans `/zab/notes/`, environ 2 Mo par minute.
+
+## Écran éteint
+
+La touche `Opt` éteint l'écran pour économiser la batterie, sur tous les écrans, sans arrêter la
+lecture, le décompte, l'enregistrement ou le serveur. N'importe quelle touche le rallume, sans autre
+effet. L'alarme d'un décompte le rallume aussi.
+
+## Stopwatch, Countdown et Pomodoro
+
+Affichage en pixels (`MM:SS.CC` pour le chrono, `HH:MM:SS` après une heure et pour le compte à rebours, `MM:SS` pour le Pomodoro) dans la couleur de `zab-os`. `H` affiche l'aide, Esc revient au menu
+(ce qui arrête le décompte : il ne continue pas en arrière-plan).
+
+| Appli | Touches |
+|---|---|
+| Stopwatch | Entrée : démarrer / arrêter. Espace : enregistrer le temps et repartir de zéro (le dernier s'affiche en bas). `L` : tous les temps sur deux colonnes, flèches haut / bas pour défiler, Del pour revenir. Del sur le chrono : remettre à zéro le temps et la liste |
+| Countdown | Flèches gauche / droite : choisir un chiffre ; haut / bas : le changer. Entrée : démarrer / pause. Del : revenir à la durée réglée, une seconde fois pour la mettre à zéro |
+| Pomodoro | `1` `2` `3` `4` : 50, 25, 10 ou 5 minutes. Entrée : démarrer / pause. Del : recommencer |
+
+À la fin d'un décompte, l'alarme sonne trois fois et les zéros clignotent ; n'importe quelle touche
+l'arrête. La durée du compte à rebours et le choix du Pomodoro sont retenus.
+
+## World Clock, Weather, Spirit Level et Sound Meter
+
+| Appli | Touches |
+|---|---|
+| World Clock | Flèches gauche / droite : pays ; haut / bas : continent. `W` : choisir le Wi-Fi. La dernière ville vue sur chaque continent est retenue |
+| Weather | `S` : chercher une ville, ajoutée à `/zab/config/zab-weather.json`. Flèches haut / bas : passer d'une ville enregistrée à l'autre. Flèches gauche / droite : maintenant / 3 jours suivants. `R` : actualiser (automatique toutes les 15 min). `W` : Wi-Fi |
+| Spirit Level | La bulle monte du côté le plus haut. Entrée : prendre la position actuelle comme niveau. `R` : effacer ce calage |
+| Sound Meter | Flèches haut / bas : gain du micro ; gauche / droite : étalonnage. `R` : remettre min et max à zéro. `V` / `C` : style et couleur |
+
+L'heure vient d'un serveur NTP et la météo d'[open-meteo.com](https://open-meteo.com), qui reçoit le
+nom cherché et les coordonnées de la ville. Le sonomètre n'est pas étalonné : ses décibels sont
+indicatifs.
+
+## TV Remote
+
+Télécommande infrarouge. Vise la TV avec la tranche supérieure du Cardputer.
+
+| Touche | Action |
+|---|---|
+| Flèches haut / bas | Volume (maintenir pour répéter) |
+| Flèches droite / gauche | Chaîne suivante / précédente |
+| `0`-`9` puis Entrée | Aller à une chaîne (Del efface un chiffre) |
+| Entrée seule | OK |
+| `M` / `O` | Muet / marche-arrêt |
+| `P` ou Espace | Lecture / pause |
+| `L` | Choisir la TV |
+
+Chaque TV est un fichier de `/zab/remote/`. `TCL.json` (protocole RCA) et `TCL-Roku.json` (NEC) sont
+créés si le dossier n'en contient aucun. Pour ajouter une TV, copie un fichier et change ses codes :
+
+```json
+{"name": "TCL", "protocol": "rca", "address": "0F", "keys": {"power": "54", "vol_up": "F4"}}
+```
+
+`protocol` vaut `rca` (adresse et codes sur un octet, en hexadécimal) ou `nec` (deux octets, dans
+l'ordre d'envoi). Les noms des touches sont ceux de `TCL.json`. Codes tirés de
+[Flipper-IRDB](https://github.com/Lucaslhm/Flipper-IRDB/tree/main/TVs/TCL).
+
+## Days Left (Clock)
+
+Le nombre de jours avant chaque événement (gauche / droite pour changer). `L` ouvre la liste : `N` ajoute
+(nom, puis date JJ/MM/AAAA aux flèches ou aux chiffres), `D` supprime. `H` l'aide, `C` la couleur. Les
+événements sont dans `/zab/config/zab-days.json` ; la date est prise sur Internet si l'horloge n'est pas
+à l'heure.
+
+## Relax (Audio)
+
+Des sons calmes calculés en direct : bruits blanc, rose et brun, pluie, orage, vagues, vent, feu de camp,
+chauffage de voiture (Fan). Gauche / droite pour changer, `P` ou Espace pour la pause, haut / bas pour le
+volume, `T` pour l'arrêt automatique (15, 30, 60 ou 90 min), `C` / `V` pour le visualiseur, `H` l'aide.
+
+## Car Travel (Audio)
+
+Un trajet en voiture à écouter, tiré au hasard : ville, campagne, route, autoroute (tunnels, péage) puis
+retour en ville, environ trois quarts d'heure, et un nouveau départ à l'arrivée. Boîte 6 rapports,
+clignotant, voitures croisées, pluie, orage, vent, essuie-glaces. L'écran, façon GPS, montre la route et son décor
+(maisons en ville, arbres et carrefours à la campagne, panneaux sur l'autoroute, tunnels, rond-point vu
+de dessus), la prochaine manœuvre, la limite, la vitesse, le rapport et la distance restante. `O` les options (véhicule : berline, break, moto ou camion ; trafic de 0 à 15 voitures par km,
+météo, autoroute, route, campagne, ville), `L` le trajet prévu en frise, `S` les sons d'ambiance à cocher, `V` les volumes
+(0 à 20 par groupe de sons, chauffage compris ; `D` y remet les valeurs par défaut, ainsi que dans les options), `N` nouveau trajet, droite pour
+sauter au prochain événement, `P` pause, `M` arrêt automatique, `W` vent, `R` pluie, `T` orage
+et `X` ciel clair sur la prochaine étape, `fn` allume ou coupe le chauffage, `H` l'aide.
+
+De temps en temps un son d'ambiance passe, choisi selon le lieu (pompiers, travaux, passants, tramway,
+cloches, oiseaux, tracteur…) : jamais en tunnel, ni d'oiseaux sous la pluie. Ces sons sont lus dans
+`/zab/car/` sur la carte SD ; sans eux, le trajet reste silencieux de ce côté. Pour les régénérer
+(`python tools/car_sounds.py`, fichiers dans `sdcard/zab/car`) puis les copier avec
+`zab.py sd put <fichier> /zab/car/<fichier>`.
+
+## Assistant
+
+Un assistant vocal à visage expressif. Tout ce qui est écoute, réflexion et voix tourne sur le PC
+(`assistant-server/`) : le lancer avec `assistant-server/start.bat` (raccourci « Serveur Assistant Cardputer » sur le
+bureau), PC et Cardputer sur le même réseau.
+
+| Touche | Action |
+|---|---|
+| `R` (maintenue) | parler |
+| `R` | interrompre la réponse |
+| `P` | activer ou couper l'écoute de « Hey Pixel » (choix enregistré) |
+| `,` `/` | sensibilité de l'écoute, de 1 à 5 (enregistrée) |
+| `C` | couleur du visage |
+
+Écoute activée, dire d'une traite « Hey Pixel, on est quel jour ? ». « Hey Pixel » seul fait répondre
+« Oui ? », puis la question suit. Tout ce qui se dit près du Cardputer part alors vers le PC, qui
+oublie ce qui ne commence pas par « Hey Pixel ». Après trois minutes sans échange, l'écran s'éteint.
+
+L'assistant connaît la date et peut consulter la météo, Wikipédia et le web (DuckDuckGo) : ces
+questions-là sortent du réseau local.
+
+## Alarm
+
+Règle l'heure avec les chiffres ou les flèches, puis Entrée arme le réveil. Après quelques secondes le
+Cardputer passe en veille légère (écran, son et Wi-Fi coupés) et repart à l'heure dite. Une touche
+montre l'alarme réglée, Del la désarme, Esc quitte. Quand il sonne, Espace reporte de 9 minutes, toute
+autre touche arrête.
+
+L'application doit rester ouverte, et le Cardputer allumé. L'heure vient d'Internet (`W` pour la
+reprendre) ; le fuseau est celui de la France, ou la règle POSIX de la clé `timezone` de
+`zab-os.json`. L'horloge de veille n'est pas un quartz précis : vérifie l'écart sur une nuit avant de
+t'y fier.
+
+## Calculator et Converter
+
+**Calculator** : tape le calcul, Entrée le résout, avec priorités et parenthèses. `=` ou `+`
+additionne, `x` ou `*` multiplie, `[ ]` ou `( )` parenthèses, `^` puissance, `r` racine, `%` divise
+par 100 (`200*10%` = 20), `a` dernier résultat, `c` efface. `H` ouvre
+l'historique (haut / bas, Entrée reprend le calcul), `Fn + H` l'aide.
+
+**Converter** : longueurs, masses, températures, volumes, vitesses, surfaces, données, durées et monnaies. La
+valeur tapée est montrée dans toutes les unités ; haut / bas choisit son unité, Entrée l'y fixe pour parcourir les résultats, gauche / droite change
+de famille, Espace (ou `Fn + ,`) est la virgule, `-` change le signe.
+
+Pour les monnaies (`Currency`), les taux sont téléchargés par le Wi-Fi au premier passage, puis `R`
+les rafraîchit ; ils sont gardés dans
+`/zab/config/zab-rates.json` et leur date s'affiche en bas. Taux indicatifs, fournis par
+[ExchangeRate-API](https://www.exchangerate-api.com).
+
+## Morse
+
+Tape un message (lettres, chiffres, ponctuation), Entrée le joue : son, lampe à l'écran, LED RGB du
+Cardputer, caractère en cours avec ses points et traits. Del arrête. Flèches haut / bas : volume ;
+gauche / droite : vitesse (8 mots par minute au départ). `Fn` + ces touches tape `;` `.` `,` `/`.
+`Fn + S` son, `Fn + L` répétition, `Fn + G` LED, `Fn + C` efface, `Fn + H` aide. Son, répétition et
+LED sont actifs à chaque lancement. La LED partageant l'alimentation du rétroéclairage, l'écran passe
+à pleine luminosité pendant la lecture, et elle ne s'allume pas écran éteint.
+
+## Batterie
+
+Le niveau est en haut à droite, près du Wi-Fi (rouge sous 15 %), avec le pourcentage dans le menu. Il
+est estimé d'après la tension : il reste approximatif, surtout câble branché.
+
+## Notepad
+
+Des notes en texte UTF-8 dans `/zab/notepad/`, à lire aussi sur le PC. Dans la liste : `N` nouvelle,
+Entrée ouvrir, `R` renommer, `D` supprimer, `H` aide. Dans une note, on tape directement ;
+`Fn` + `;` `.` `,` `/` déplace le curseur, `Fn` + `e r a c u` donne é è à ç ù, Esc revient à la
+liste (puis au menu), `Fn + H` affiche l'aide. La note s'enregistre en quittant et après quelques secondes sans
+frappe (`*` : pas encore enregistrée). Au-delà de 6000 caractères environ, édite-la sur le PC.
+
+## QR Code
+
+Affiche un code à scanner avec un téléphone : un texte ou un lien tapé au clavier (150 caractères,
+les 20 derniers sont gardés dans `/zab/config/zab-qr.json`), ou l'accès à un Wi-Fi enregistré. Pour un
+Wi-Fi le code PIN est redemandé, car qui scanne obtient le mot de passe. `D` supprime un texte
+enregistré, `H` l'aide (`Fn + H` pendant la saisie).
+
+## Dice (Game)
+
+De 1 à 6 dés (haut / bas), Entrée ou Espace pour lancer. Chaque dé tourne en 3D, ralentit, affiche sa
+valeur puis rejoint le bandeau du bas ; le total s'affiche à droite. `C` change la couleur, partagée
+avec le reste de `zab-os`.
+
+## Gamepad (Tools > PC)
+
+Le Cardputer comme manette de jeu, en USB ou en Bluetooth (`ZAB Input`) : 52 touches font 52 boutons,
+`;` `.` `,` `/` font la croix, et pencher l'appareil bouge le stick (`Fn + T` pour l'arrêter, `Fn + C`
+pour recentrer). L'écran montre le numéro des boutons enfoncés, à reporter dans le jeu. `Fn + Opt`
+éteint ou rallume l'écran (on peut jouer écran éteint), `Fn + H` l'aide, `Fn + Esc` redémarre. Les jeux qui n'acceptent qu'une manette Xbox
+demandent une correspondance (Steam par exemple).
+
+## ShortCut (Tools > PC)
+
+Des raccourcis pour le PC, en USB ou en Bluetooth (`ZAB Input`) : lecture / pause (`Espace`), piste
+précédente et suivante (`,` `/`), volume (`;` `.`), son coupé (`M`), micro (`K`, Win+Alt+K, selon les
+applications), micro Teams (`T`), verrouillage (`L`), bureau (`D`), capture (`S`), diapos (`[` `]` ou
+Entrée). `H` l'aide, `C` la couleur, `P` oublie les appairages, `Opt` éteint l'écran, `Esc` redémarre.
+
+## Air Mouse
+
+Le Cardputer comme souris, en USB ou en Bluetooth (`ZAB Input`). `M` change de mode :
+
+- **Jiggler** : petits mouvements au hasard pour garder l'ordinateur actif. Entrée ou Espace met en
+  pause, haut / bas règle le délai (2 à 60 s).
+- **6 Axis** : pencher le Cardputer fait avancer le pointeur du côté qui descend, plus vite si on penche
+  plus, jusqu'à ce qu'on le redresse. La position à l'entrée du mode est la position « droite », `C` la
+  redéfinit. Entrée ou Espace = clic gauche, `Ctrl` = clic droit, touche tenue pour glisser. Les flèches
+  font défiler (haut / bas et gauche / droite), `-` / `=` règle la vitesse.
+
+`Opt` éteint l'écran sans arrêter la souris, Esc redémarre le Cardputer.
+
+## Keyboard
+
+En Bluetooth, Keyboard et Air Mouse sont le même appareil (`ZAB Input`) : un seul appairage.
+
+Le Cardputer devient le clavier d'un PC ou d'un téléphone, en USB ou en Bluetooth (nom à appairer :
+`ZAB Input`). Si une autre application a servi depuis
+le démarrage, le Bluetooth demande d'abord un redémarrage. `Fn + L` bascule la disposition **du PC** (FR ou US) pour que le caractère imprimé
+sur la touche soit celui qui sort ; le choix est retenu.
+
+| Touche | Envoie |
+|---|---|
+| Opt | touche Windows |
+| Fn + `;` `.` `,` `/` | flèches |
+| Fn + `1` ... `=` | F1 à F12 |
+| Esc | Échap sur le PC (avec Shift : `~`) |
+| Fn + Del | Suppr |
+| Fn + e r a c u | é è à ç ù (disposition FR) |
+| Fn + Opt | éteint l'écran |
+| Fn + H | aide |
+
+`Fn + Esc` quitte : le Cardputer redémarre. L'écran n'affiche pas ce qui est tapé. Tant que
+l'application attend en Bluetooth, n'importe quel appareil proche peut s'appairer et recevoir ce que
+tu tapes : vérifie que c'est bien le tien qui affiche la connexion.
+
+## Sound Box
+
+Une touche, un son : lettres, chiffres, flèches gauche et droite, Espace, Del, Tab, ponctuation, Ctrl, Alt, Opt, Fn et
+Aa. La même touche une seconde fois arrête le son, Entrée en joue un au hasard, les flèches haut et
+bas règlent le volume, `H` liste les sons et Esc revient au menu. Ici, Opt joue un son au lieu d'éteindre l'écran.
+
+Les sons sont les WAV (PCM 16 bits) de `/zab/soundbox/`. Le début du nom donne la touche : le
+caractère (`a - Police siren.wav`) ou un nom suivi de ` - ` : `space`, `left`, `right`,
+`del`, `tab`, `minus`, `plus`, `lbracket`, `rbracket`, `backslash`, `quote`, `ctrl`, `alt`, `opt`,
+`fn`, `aa`. `H`, `;`, `.`, Entrée et `` ` `` gardent leur rôle.
+
+Les 51 sons fournis, dans `sdcard/zab/soundbox/`, sont fabriqués par synthèse par `tools/make_sounds.py`.
+Copie les fichiers `.wav` dans `/zab/soundbox/` (mode USB ou Wi-Fi Transfer) ; remplace ou ajoute
+les tiens à ta guise.
+
+## Choix du Wi-Fi
+
+Dans **Web Radio** et **Wi-Fi Transfer**, la touche `W` liste les réseaux enregistrés avec
+Wi-Fi Setup et se connecte à celui choisi. Une fois la connexion réussie, il est retenu dans
+`/zab/config/zab-os.json` et essayé en premier les fois suivantes, les autres en secours.
+
+## Wi-Fi Transfer
+
+Envoie et récupère des fichiers depuis un navigateur, sans passer par le mode USB. Après la
+connexion Wi-Fi (code PIN), le Cardputer affiche son adresse (`http://…`) et un code à 4 chiffres.
+Sur un PC ou un téléphone du même réseau, ouvre l'adresse, identifiant `zab` et ce code.
+La page permet de parcourir **toute la carte**, d'envoyer des fichiers (bouton ou glisser-déposer),
+d'en télécharger et de créer des dossiers. Un fichier envoyé remplace celui de même nom.
+Chaque ligne a des boutons pour renommer, copier, couper et supprimer ; avec les cases à cocher,
+on supprime, coupe ou copie plusieurs éléments, puis **Paste** les colle dans le dossier ouvert.
+La suppression demande une confirmation et efface aussi le contenu des dossiers : elle est définitive.
+Les icônes viennent de Font Awesome, chargé depuis Internet par le navigateur.
+
+Le code change à chaque ouverture ; après 20 codes faux l'accès est bloqué. La liaison n'est pas
+chiffrée (HTTP) : à utiliser sur un réseau de confiance. Esc arrête le serveur.
+
+## USB Drive
+
+La carte SD apparaît dans Windows comme une clé USB (le Wi-Fi est coupé). Éjecte le lecteur sur le PC
+avant de quitter. Esc redémarre le Cardputer, et il est refusé tant que le PC écrit. Le débit est
+modeste (USB 1.1, carte lue en SPI).
+
+## Wi-Fi Setup
+
+Les titres prennent la couleur de `zab-os`. Del revient d'un écran, Esc revient au menu principal
+(Fn+Esc tape le caractère `` ` `` dans un mot de passe).
+
+Le code PIN (au moins 6 caractères, créé la première fois) est demandé quand une fonction
+en a besoin.
+
+| Menu | Action |
+|---|---|
+| Connection test | Essaie les réseaux enregistrés un par un (`Testing [SSID]...OK/Fail`) |
+| Stored Wi-Fi | Se connecter à un réseau enregistré |
+| Remove Wi-Fi | Supprimer un réseau, après confirmation |
+| Change PIN | Code actuel, puis nouveau code (deux fois) : les mots de passe sont rechiffrés |
+| Scan Wi-Fi | Nouveau réseau : mot de passe, test, enregistrement |
+
+Touches : `;` monter, `.` descendre, Entrée choisir, Del revenir. Mot de passe : Tab pour
+masquer. Code PIN : Tab pour un code oublié (supprime les réseaux).
+
+## Réutiliser dans un autre firmware
+
+Son `platformio.ini`, dans un dossier à côté de `firmware` :
+
+```ini
+[env:cardputer]
+platform = espressif32@^6.7.0
+board = m5stack-stamps3
+framework = arduino
+build_flags =
+    -DARDUINO_USB_CDC_ON_BOOT=1
+    -DARDUINO_USB_MODE=1
+lib_extra_dirs = ../firmware/lib
+lib_deps =
+    m5stack/M5Cardputer@^1.1.1
+    bblanchon/ArduinoJson@^7.0.0
+```
+
+Puis :
+
+```cpp
+#include <M5Cardputer.h>
+#include <CardputerWifiUI.h>
+
+void setup() {
+    M5Cardputer.begin(M5.config(), true);
+    CardputerWifi::connectWifi();   // PIN, "Testing [SSID]...", rend la main connecté
+}
+```
+
+`connectWifi()` utilise les réseaux préparés par **Wi-Fi Setup** : il ne crée pas de code PIN
+et n'efface rien.
+
+## Fichier `/zab/config/zab-wifi.json`
+
+Le préfixe `zab-` évite qu'un autre programme écrase nos fichiers.
+
+`version`, `salt`, `iterations`, `check` (vérifie le code), puis `networks[]` : `ssid`,
+`password` (`iv`, `tag`, `data` en hexadécimal, AES-256-GCM, SSID authentifié), `bssid`,
+`channel`, `ip`, `gateway`, `mask`, `dns`. L'adresse IP est enregistrée à titre
+d'information : la connexion reste en DHCP.
+
+## Sécurité
+
+- Le code PIN n'est enregistré nulle part. La clé en est dérivée (PBKDF2-SHA256) avec un
+  sel aléatoire et l'identifiant de la puce, et reste en mémoire vive.
+- Quelqu'un qui a la carte SD et connaît l'identifiant de la puce (proche de son adresse
+  MAC) peut essayer des codes sur un PC. Un code de 6 chiffres ne résiste pas à cela ;
+  préfère au moins 8 caractères mêlant lettres et chiffres.
+- Les SSID et adresses IP sont en clair.
+
+## Application Windows (`flasher/`)
+
+```powershell
+cargo build --release --manifest-path flasher/Cargo.toml
+```
+
+L'exécutable est `flasher/target/release/cardputer-flasher.exe`. Ses tests lisent la
+compilation de `zab-os` : lance `pio run -d firmware` avant `cargo test`.
+
+## Licence
+
+`zab-os` utilise ESP8266Audio 1.9.9 (GPL-3.0) et une version modifiée de TinySoundFont
+(`firmware/src/tsf.h`, licences MIT et GPL-3.0).
+
+## Déploiement par le câble
+
+`.claude/skills/zab-deploy/scripts/zab.py deploy` compile, installe `zab-os` dans sa partition sans
+toucher à M5Launcher, vérifie la version démarrée et copie `zab-os.bin` sur la carte. Tant que `zab-os`
+affiche son menu principal, le PC branché en USB peut aussi lire et écrire la carte SD (`zab.py sd`).

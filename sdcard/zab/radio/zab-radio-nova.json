@@ -1,0 +1,9 @@
+[
+  {"name": "Nouvo Nova", "url": "http://nova-nouvo.ice.infomaniak.ch/nova-nouvo-64.aac", "format": "aac"},
+  {"name": "Nova Classics", "url": "http://nova-vnt.ice.infomaniak.ch/nova-vnt-64.aac", "format": "aac"},
+  {"name": "Nova Dance", "url": "http://nova-dance.ice.infomaniak.ch/nova-dance-64.aac", "format": "aac"},
+  {"name": "Nova Hip-Hop", "url": "http://nova-odn.ice.infomaniak.ch/nova-odn-64.aac", "format": "aac"},
+  {"name": "Nova La Nuit", "url": "http://nova-ln.ice.infomaniak.ch/nova-ln-64.aac", "format": "aac"},
+  {"name": "Nova Reggae", "url": "http://nova-reggae.ice.infomaniak.ch/nova-reggae-64.aac", "format": "aac"},
+  {"name": "Nova Soul", "url": "http://nova-soul.ice.infomaniak.ch/nova-soul-64.aac", "format": "aac"}
+]

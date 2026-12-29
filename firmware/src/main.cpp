@@ -1,0 +1,417 @@
+// zab-os : le menu des applis du Cardputer, en tuiles. Aucune connexion au demarrage.
+#include <M5Cardputer.h>
+#include <CardputerWifiUI.h>
+
+#include "apps.h"
+#include "seriallink.h"
+#include "config.h"
+#include "hidlink.h"
+#include "icons.h"
+#include "player.h"
+
+namespace {
+
+// Une entree du menu : une appli (run) ou un dossier (items)
+struct Node {
+    const char* name;
+    Icon icon;
+    void (*run)();
+    Node* items;
+    int count;
+    int selected;  // choix retenu dans le dossier
+};
+
+template <int N>
+constexpr Node folder(const char* name, Icon icon, Node (&items)[N]) {
+    return {name, icon, nullptr, items, N, 0};
+}
+
+constexpr Node app(const char* name, Icon icon, void (*run)()) {
+    return {name, icon, run, nullptr, 0, 0};
+}
+
+Node PLAYER[] = {
+    app("Web Radio", radioIcon, [] { if (ensureWifi()) runWebRadio(); }),
+    app("Music Player", musicIcon, runMusicPlayer),
+};
+Node AUDIO_TOOLS[] = {
+    app("Voice Memo", memoIcon, runVoiceMemo),
+    app("Sound Meter", meterIcon, runSoundMeter),
+    app("Morse", morseIcon, runMorse),
+};
+Node FUN[] = {
+    app("Sound Box", soundboxIcon, runSoundBox),
+};
+Node GUITAR[] = {
+    app("Guitar Tuner", tunerIcon, runTuner),
+    app("Metronome", metronomeIcon, runMetronome),
+};
+Node AUDIO[] = {
+    folder("Player", playerFolderIcon, PLAYER),
+    folder("Tools", audioToolsFolderIcon, AUDIO_TOOLS),
+    folder("Fun", funFolderIcon, FUN),
+    folder("Guitar", guitarFolderIcon, GUITAR),
+    app("Relax", relaxIcon, runRelax),
+    app("Car Travel", carIcon, runCarTravel),
+};
+Node PC[] = {
+    app("Keyboard", keyboardIcon, runKeyboard),
+    app("Air Mouse", mouseIcon, runAirMouse),
+    app("ShortCut", shortcutIcon, runShortCut),
+    app("Gamepad", gamepadIcon, runGamepad),
+};
+Node TOOLS[] = {
+    app("Spirit Level", levelIcon, runSpiritLevel),
+    app("TV Remote", remoteIcon, runRemote),
+    folder("PC", pcFolderIcon, PC),
+    app("QR Code", qrIcon, runQrCode),
+    app("Notepad", notepadIcon, runNotepad),
+    app("Calculator", calculatorIcon, runCalculator),
+    app("Converter", converterIcon, runConverter),
+};
+Node GAME[] = {
+    app("Dice", diceIcon, runDice),
+};
+Node CLOCK[] = {
+    app("Alarm", alarmIcon, runAlarm),
+    app("Countdown", countdownIcon, runCountdown),
+    app("Stopwatch", stopwatchIcon, runStopwatch),
+    app("Pomodoro", pomodoroIcon, runPomodoro),
+    app("World Clock", globeIcon, [] { if (ensureWifi()) runWorldClock(); }),
+    app("Days Left", daysIcon, runDaysLeft),
+};
+Node SETTINGS[] = {
+    app("Wi-Fi Setup", wifiIcon, runWifiSetup),
+    app("Wi-Fi Transfer", transferIcon, [] { if (ensureWifi()) runTransfer(); }),
+    app("USB Drive", usbIcon, runUsbDrive),
+};
+Node SERVICE[] = {
+    app("Weather", weatherIcon, [] { if (ensureWifi()) runWeather(); }),
+};
+Node TOP[] = {
+    folder("Audio", audioFolderIcon, AUDIO),
+    app("Assistant", assistantIcon, [] { if (ensureWifi()) runAssistant(); }),
+    folder("Tools", toolsFolderIcon, TOOLS),
+    folder("Clock", clockFolderIcon, CLOCK),
+    folder("Game", gameFolderIcon, GAME),
+    folder("Settings", settingsFolderIcon, SETTINGS),
+    folder("Service", serviceFolderIcon, SERVICE),
+};
+Node ROOT = folder("ZAB-OS", nullptr, TOP);
+
+// Dossiers ouverts, de la racine au courant
+constexpr int MAX_DEPTH = 4;
+Node* path[MAX_DEPTH] = {&ROOT};
+int depth = 0;
+
+Node& current() { return *path[depth]; }
+Node& chosen() { return current().items[current().selected]; }
+
+// A trois entrees ou plus, le menu boucle ; en dessous il s'arrete aux bouts,
+// pour ne pas montrer deux fois la meme tuile
+bool loops() { return current().count >= 3; }
+int wrap(int index) { return (index % current().count + current().count) % current().count; }
+
+// Trois tuiles, celle du milieu etant choisie
+constexpr int PITCH = 80, SIDE = 68;
+constexpr int BAND_Y = 34, BAND_H = SIDE;  // zone qui glisse
+constexpr int NAME_Y = 112;
+
+// "shift" decale les tuiles pendant le glissement
+void drawTiles(lgfx::LGFXBase& g, int top, int shift) {
+    const uint16_t tint = Player::color();
+    g.fillRect(0, top, 240, BAND_H, BLACK);
+    for (int k = -2; k <= 2; k++) {
+        const int x = 120 + k * PITCH + shift;
+        if (x < -PITCH / 2 || x > 240 + PITCH / 2) continue;
+        const int index = current().selected + k;
+        if (!loops() && (index < 0 || index >= current().count)) continue;
+        const Node& node = current().items[wrap(index)];
+        const bool centre = abs(x - 120) < PITCH / 2;
+        const uint16_t paper = centre ? tint : BLACK;
+        g.fillRoundRect(x - SIDE / 2, top, SIDE, SIDE, 10, paper);
+        if (!centre) g.drawRoundRect(x - SIDE / 2, top, SIDE, SIDE, 10, tint);
+        node.icon(g, x, top + SIDE / 2, centre ? BLACK : tint, paper);
+        if (node.items) {  // fleche vers le bas : un dossier
+            const int bottom = top + SIDE;
+            g.fillTriangle(x - 5, bottom - 7, x + 5, bottom - 7, x, bottom - 2, centre ? BLACK : tint);
+        }
+    }
+}
+
+// Nom du choix, seul sur la ligne du bas
+void drawName() {
+    CardputerWifi::buffered(0, NAME_Y, 240, 135 - NAME_Y, [&]() {
+        auto& lcd = CardputerWifi::gfx();
+        const int top = NAME_Y + CardputerWifi::dy();
+        lcd.fillRect(0, top, 240, 135 - NAME_Y, BLACK);
+        lcd.setFont(&fonts::FreeSansBold9pt7b);
+        lcd.setTextColor(WHITE);
+        lcd.drawCentreString(chosen().name, 120, top);
+        lcd.setFont(&fonts::Font2);
+    });
+}
+
+// Prend un instant la place du nom
+void drawBrightnessLine() {
+    CardputerWifi::buffered(0, NAME_Y, 240, 135 - NAME_Y, [&]() {
+        auto& lcd = CardputerWifi::gfx();
+        const int top = NAME_Y + CardputerWifi::dy();
+        lcd.fillRect(0, top, 240, 135 - NAME_Y, BLACK);
+        lcd.setTextColor(WHITE);
+        lcd.drawString("Brightness", 24, top + 2);
+        lcd.drawRightString(String(Player::brightness) + " %", 216, top + 2);
+        lcd.fillRect(100, top + 6, 76, 7, 0x3186);
+        lcd.fillRect(100, top + 6, Player::brightness * 76 / 100, 7, Player::color());
+    });
+}
+
+// Aide du menu, jusqu'a H, Del ou Esc
+void showHelp() {
+    static const char* const LINES[] = {
+        "Left / Right : Choose",
+        "Enter : Open or launch",
+        "Down : Open a folder",
+        "Up : Go back",
+        "Del : Go back",
+        "- / = : Brightness",
+        "C : Change the color",
+        "Esc : First level",
+    };
+    Player::drawHelp(LINES, sizeof(LINES) / sizeof(LINES[0]), 0);
+    while (true) {
+        const CardputerWifi::Keys keys = CardputerWifi::readKeys();
+        if (keys.del) return;
+        for (char c : keys.word) {
+            if (c == 'h' || c == 'H' || Player::isEscape(c)) return;
+            Player::scrollHelp(c);
+        }
+        delay(10);
+    }
+}
+
+// Dessine dans une image puis l'affiche d'un coup, pour ne pas scintiller. Elle
+// est liberee aussitot : les applis ont besoin de toute la memoire.
+void showTiles(int step) {
+    auto& lcd = M5Cardputer.Display;
+    M5Canvas canvas(&lcd);
+    canvas.setColorDepth(16);
+    if (!canvas.createSprite(240, BAND_H)) {
+        drawTiles(lcd, BAND_Y, 0);
+        return;
+    }
+    // step : +1 vers la droite, -1 vers la gauche, 0 sans glissement
+    constexpr int FRAMES = 7;
+    for (int frame = step ? 1 : FRAMES; frame <= FRAMES; frame++) {
+        const int left = FRAMES - frame;
+        drawTiles(canvas, 0, step * PITCH * left * left / (FRAMES * FRAMES));
+        canvas.pushSprite(0, BAND_Y);
+        if (step) delay(12);
+    }
+    canvas.deleteSprite();
+}
+
+// Niveau en %, -1 si inconnu. Relu de temps en temps : la mesure tremble
+int batteryLevel() {
+    static int level = -1;
+    static uint32_t readAt = 0;
+    if (level < 0 || millis() - readAt > 10000) {
+        readAt = millis();
+        level = M5Cardputer.Power.getBatteryLevel();
+    }
+    return level;
+}
+
+void drawMenu() {
+    auto& lcd = M5Cardputer.Display;
+    lcd.fillScreen(BLACK);
+    lcd.setFont(&fonts::Font2);
+    lcd.setTextColor(Player::color());
+    String title = depth ? "" : ROOT.name;
+    for (int i = 1; i <= depth; i++) title += String(i > 1 ? " > " : "") + path[i]->name;
+    lcd.drawString(title, 8, 2);
+    if (batteryLevel() >= 0) {  // la place permet ici le chiffre
+        lcd.setTextColor(DARKGREY);
+        lcd.drawRightString(String(batteryLevel()) + " %", 184, 2);
+    }
+    drawWifiIcon();
+    lcd.drawFastHLine(0, 20, 240, 0x3186);
+    drawName();
+    showTiles(0);
+}
+
+}  // namespace
+
+bool ensureWifi() {
+    CardputerWifi::clearEscape();
+    const bool card = CardputerWifi::beginSD();
+    if (WiFi.status() == WL_CONNECTED) {
+        WiFi.setSleep(false);  // la veille du wifi hache les flux
+        return true;
+    }
+    if (!card) {
+        CardputerWifi::showAndWait("No SD card", "Insert a card");
+        return false;
+    }
+    if (!CardputerWifi::hasPin() || !CardputerWifi::promptUnlock(false) ||
+        CardputerWifi::load().empty()) {
+        if (!CardputerWifi::escaped()) {
+            CardputerWifi::showAndWait("No saved network", "Run Wi-Fi Setup first");
+        }
+        return false;
+    }
+    CardputerWifi::setPreferred(Config::getString("wifi", ""));
+    if (!CardputerWifi::autoConnect()) {  // ecran "Testing [SSID]..."
+        if (!CardputerWifi::escaped()) CardputerWifi::showAndWait("Wi-Fi", "Not connected");
+        return false;
+    }
+    WiFi.setSleep(false);
+    return true;
+}
+
+void chooseWifi() {
+    const std::vector<CardputerWifi::Network> networks = CardputerWifi::load();
+    if (networks.empty()) {
+        CardputerWifi::showAndWait("No saved network", "Run Wi-Fi Setup first");
+        return;
+    }
+    const String before = WiFi.status() == WL_CONNECTED ? WiFi.SSID() : String();
+    std::vector<String> names;
+    int selected = 0;
+    for (const CardputerWifi::Network& net : networks) {
+        if (net.ssid == before) selected = names.size();
+        names.push_back(net.ssid);
+    }
+    const int choice = CardputerWifi::selectFromList("Wi-Fi networks", names, selected);
+    if (choice < 0) return;
+
+    const CardputerWifi::Network& wanted = networks[choice];
+    const auto connectTo = [](const CardputerWifi::Network& net) {
+        auto& lcd = M5Cardputer.Display;
+        lcd.fillScreen(BLACK);
+        lcd.setTextColor(Player::color());
+        lcd.drawString("Connecting...", 4, 0);
+        lcd.setTextColor(WHITE);
+        lcd.drawString(net.ssid, 4, 40);
+        lcd.setTextColor(DARKGREY);
+        lcd.drawString("Del : cancel", 4, 119);
+        return CardputerWifi::connectStored(net, []() {
+            const CardputerWifi::Keys keys = CardputerWifi::readKeys();
+            return keys.del || keys.esc;
+        });
+    };
+    if (wanted.ssid == before || connectTo(wanted)) {
+        CardputerWifi::setPreferred(wanted.ssid);
+        Config::set("wifi", wanted.ssid);
+    } else {
+        if (!CardputerWifi::escaped()) {
+            CardputerWifi::showAndWait("Wi-Fi : not connected", wanted.ssid);
+        }
+        // Retour au reseau precedent
+        for (const CardputerWifi::Network& net : networks) {
+            if (net.ssid == before) connectTo(net);
+        }
+    }
+    WiFi.setSleep(false);
+}
+
+// Pile a gauche des barres du wifi, rouge quand elle est presque vide
+void drawBatteryIcon(int32_t tint) {
+    const int level = batteryLevel();
+    if (level < 0) return;
+    auto& g = CardputerWifi::gfx();
+    const uint16_t ink = tint >= 0 ? tint : level <= 15 ? RED : WHITE;
+    const uint16_t edge = tint >= 0 ? tint : DARKGREY;
+    g.drawRect(190, 4, 20, 10, edge);
+    g.fillRect(210, 7, 2, 4, edge);
+    g.fillRect(192, 6, 16, 6, BLACK);
+    g.fillRect(192, 6, max(1, min(level, 100) * 16 / 100), 6, ink);
+}
+
+void drawWifiIcon(int32_t tint) {
+    drawBatteryIcon(tint);
+    int level = 0;
+    if (WiFi.status() == WL_CONNECTED) {
+        const int rssi = WiFi.RSSI();
+        level = rssi >= -55 ? 4 : rssi >= -67 ? 3 : rssi >= -75 ? 2 : 1;
+    }
+    for (int i = 0; i < 4; i++) {
+        CardputerWifi::gfx().fillRect(216 + i * 5, 13 - i * 3, 3, 3 + i * 3,
+                                     i < level ? (tint >= 0 ? tint : WHITE) : (tint >= 0 ? BLACK : 0x3186));
+    }
+}
+
+void setup() {
+    M5Cardputer.begin(M5.config(), true);
+    SerialLink::begin();
+    CardputerWifi::setLandscape();
+    M5Cardputer.Display.setFont(&fonts::Font2);
+    if (CardputerWifi::beginSD()) {
+        Player::loadColor();
+        Player::loadBrightness();
+        CardputerWifi::setPreferred(Config::getString("wifi", ""));
+    }
+    M5Cardputer.Display.setBrightness(Player::brightness * 255 / 100);
+}
+
+void loop() {
+    static bool redraw = true;
+    SerialLink::poll();  // le PC lit ou ecrit la carte SD
+    static uint32_t shownUntil = 0;  // fin d'affichage de la luminosite
+    if (redraw) {
+        drawMenu();
+        redraw = false;
+        shownUntil = 0;
+    }
+    CardputerWifi::Keys keys = CardputerWifi::readKeys();
+    bool open = keys.enter, down = false, back = keys.del, top = keys.esc;
+    for (char c : keys.word) {
+        if (c == '.') down = true;
+        if (c == ';') back = true;
+        if (Player::isEscape(c)) top = true;
+        if (c == '-' || c == '=') {
+            Player::stepBrightness(c == '=');
+            drawBrightnessLine();
+            shownUntil = millis() + 1200;
+        }
+        if (c == 'c' || c == 'C') {
+            Player::stepColor();
+            drawMenu();
+            shownUntil = 0;
+        }
+        if (c == 'h' || c == 'H') {
+            showHelp();
+            redraw = true;
+            return;
+        }
+        if (c != ',' && c != '/') continue;
+        const int step = c == '/' ? 1 : -1;
+        const int next = current().selected + step;
+        if (!loops() && (next < 0 || next >= current().count)) continue;
+        shownUntil = 0;
+        current().selected = wrap(next);
+        drawName();
+        showTiles(step);
+    }
+    if (shownUntil && millis() > shownUntil) {
+        shownUntil = 0;
+        drawName();
+    }
+    if (top && depth) {
+        depth = 0;
+        redraw = true;
+    } else if (back && depth) {
+        depth--;
+        redraw = true;
+    } else if ((open || down) && chosen().items && depth + 1 < MAX_DEPTH) {
+        path[depth + 1] = &chosen();
+        depth++;
+        redraw = true;
+    } else if (open && chosen().run) {
+        if (chosen().run != runKeyboard && chosen().run != runAirMouse && chosen().run != runGamepad &&
+            chosen().run != runShortCut) BleLink::release();
+        chosen().run();
+        redraw = true;
+    }
+    delay(10);
+}
