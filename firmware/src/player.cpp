@@ -347,7 +347,7 @@ void scrollHelp(char c) {
                                shownHelp.optHint);
 }
 
-int drawHelp(const char* const* lines, int count, int first, bool optHint) {
+int drawHelp(const char* const* lines, int count, int first, bool optHint, const char* title) {
     constexpr int VISIBLE = 7;
     first = max(0, min(first, count - VISIBLE));
     shownHelp = {lines, count, first, optHint};
@@ -355,7 +355,7 @@ int drawHelp(const char* const* lines, int count, int first, bool optHint) {
     auto& lcd = CardputerWifi::gfx();
     lcd.fillScreen(BLACK);
     lcd.setTextColor(AMBER);
-    lcd.drawString("HELP", 8, 2);
+    lcd.drawString(title, 8, 2);
     lcd.setTextColor(DARKGREY);
     if (optHint) lcd.drawString("Opt : Screen off", 48, 2);
     if (count > VISIBLE) {  // barre de defilement

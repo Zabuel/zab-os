@@ -3,8 +3,7 @@ import re
 
 from . import Result
 
-ABOUT = ("Le minuteur : dis « minuteur 10 minutes » et je te préviens avant de sonner. "
-         "Tu peux aussi me demander combien il reste, ou l'annuler.")
+ABOUT = 'Minuteur : minuteur dix minutes.'
 LONGEST = 12 * 3600
 MARKS = (600, 300, 60)  # rappels quand il reste 10, 5 et 1 minutes
 WORDS = {'un': '1', 'une': '1', 'deux': '2', 'trois': '3', 'quatre': '4', 'cinq': '5', 'six': '6', 'sept': '7',
@@ -58,6 +57,8 @@ def stop(state):
 
 
 def handle(question, state):
+    if re.search(r'\b(à|a) (\d{1,2} ?(h|heures?)(?![a-zé])|midi|minuit)|pomodoro', question, re.I):
+        return None  # une heure précise : c'est un rappel
     asks = ASKS.search(question)
     if asks and STOP.search(question):
         return stop(state)
@@ -93,7 +94,7 @@ def say(request):
         return None
     total, left = int(found[1]), int(found[2])
     if not left:
-        return f"C'est l'heure ! Le minuteur de {spell(total)} est terminé."
+        return f'La minuterie de {spell(total)} est terminée.'
     if left == 300:
-        return 'Sonnerie dans 5 minutes.'
+        return 'Plus que 5 minutes.'
     return 'Plus qu\'une minute !' if left == 60 else f'Il reste {spell(left)}.'

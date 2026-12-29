@@ -4,7 +4,7 @@ chcp 65001 >nul
 set PYTHONUTF8=1
 cd /d "%~dp0"
 if not exist .venv\Scripts\python.exe (
-    echo Lance d'abord : python setup.py
+    echo Lance d'abord install.bat
     pause
     exit /b 1
 )

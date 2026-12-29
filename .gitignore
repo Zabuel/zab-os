@@ -20,3 +20,4 @@ sdcard/zab/config/
 sdcard/zab/assistant/
 sdcard/zab/notes/
 sdcard/zab/notepad/
+assistant-server/state.json

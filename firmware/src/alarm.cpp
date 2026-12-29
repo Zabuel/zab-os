@@ -192,7 +192,8 @@ int withDigit(int minutes, int cursor, int value) {
     return hours * 60 + min(digits[2] * 10 + digits[3], 59);
 }
 
-void loopUi() {
+// "wanted" : heure demandee a la voix (minutes depuis minuit), -1 sinon
+void loopUi(int wanted) {
     int minutes = constrain(Config::getInt("alarm", 7 * 60), 0, 24 * 60 - 1);
     State state = State::Set;
     time_t target = 0;
@@ -200,6 +201,20 @@ void loopUi() {
     bool help = false, redraw = true;
     uint32_t active = millis(), ringStart = 0, drawn = 0;
     int beeps = 0;
+    auto arm = [&]() {
+        Config::set("alarm", minutes);
+        target = nextOccurrence(minutes);
+        state = State::Armed;
+        // Le Wi-Fi ne survit pas a la veille
+        WiFi.disconnect(true);
+        WiFi.mode(WIFI_OFF);
+        active = millis();
+        redraw = true;
+    };
+    if (wanted >= 0 && wanted < 24 * 60) {
+        minutes = wanted;
+        arm();
+    }
 
     while (true) {
         CardputerWifi::Keys keys = CardputerWifi::readKeys();
@@ -274,13 +289,7 @@ void loopUi() {
                 redraw = true;
             }
             if (!help && state == State::Set && keys.enter) {
-                Config::set("alarm", minutes);
-                target = nextOccurrence(minutes);
-                state = State::Armed;
-                // Le Wi-Fi ne survit pas a la veille
-                WiFi.disconnect(true);
-                WiFi.mode(WIFI_OFF);
-                redraw = true;
+                arm();
             } else if (!help && state == State::Armed && keys.enter) {
                 active = millis() - BEFORE_SLEEP_MS;  // dormir tout de suite
             }
@@ -325,9 +334,11 @@ void loopUi() {
 void runAlarm() {
     openApp();
     useZone();
+    const int wanted = appArgs.length() ? appArgs.toInt() : -1;
+    appArgs = "";
     if (!synced() && !syncTime()) return;
     M5Cardputer.Display.fillScreen(BLACK);
-    loopUi();
+    loopUi(wanted);
     M5Cardputer.Speaker.stop();
     M5Cardputer.Display.setBrightness(brightness * 255 / 100);
     applySettings();

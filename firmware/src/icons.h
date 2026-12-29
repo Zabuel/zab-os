@@ -6,6 +6,7 @@
 
 using Icon = void (*)(lgfx::LGFXBase& g, int x, int y, uint16_t ink, uint16_t paper);
 
+void calendarIcon(lgfx::LGFXBase& g, int x, int y, uint16_t ink, uint16_t paper);
 void radioIcon(lgfx::LGFXBase& g, int x, int y, uint16_t ink, uint16_t paper);
 void assistantIcon(lgfx::LGFXBase& g, int x, int y, uint16_t ink, uint16_t paper);
 void musicIcon(lgfx::LGFXBase& g, int x, int y, uint16_t ink, uint16_t paper);

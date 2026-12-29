@@ -4,7 +4,7 @@ from datetime import date
 
 from . import Result
 
-ABOUT = "La blague : demande-moi la blague du jour, ou une autre."
+ABOUT = 'Blagues : la blague du jour.'
 ASKS = re.compile(r'\bblague\b|fais[- ]moi rire', re.I)
 JOKES = [
     "Pourquoi les plongeurs plongent-ils toujours en arrière ? Parce que sinon ils tombent dans le bateau.",

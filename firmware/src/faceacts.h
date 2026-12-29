@@ -14,7 +14,8 @@ struct Act {
 };
 constexpr Act ACTS[] = {{"joie", 2200},  {"surprise", 2000}, {"triste", 2500}, {"pensif", 2500}, {"fache", 2200},
                         {"dodo", 3200},  {"clin", 1800},     {"danse", 3600},  {"rire", 2600},   {"regarde", 3600},
-                        {"grimace", 2600}, {"tournis", 3000}, {"baille", 2800}, {"suspense", 2000}};
+                        {"grimace", 2600}, {"tournis", 3000}, {"baille", 2800}, {"suspense", 2000},
+                        {"pet", 1400},    {"rot", 1200},    {"respire", 10000}};
 constexpr int ACT_COUNT = sizeof(ACTS) / sizeof(ACTS[0]);
 
 inline int actIndex(const char* name) {
@@ -82,6 +83,26 @@ inline Pose actPose(int act, uint32_t t) {
     } else if (!strcmp(name, "suspense")) {
         p.emotion = FOCUS;
         p.lookX = sinf(s * (4 + s * 5));
+    } else if (!strcmp(name, "pet")) {  // yeux fermes, soulage
+        p.blink = 1;
+        p.lookY = 0.3f;
+    } else if (!strcmp(name, "rot")) {  // grands yeux, bouche ouverte
+        p.state = SPEAKING;
+        p.emotion = SURPRISE;
+        p.level = t < 800 ? 1.0f : 0.3f;
+    } else if (!strcmp(name, "respire")) {
+        // 4 s d'introduction, puis 6 fois 5 s d'inspiration et 5 s d'expiration :
+        // le meme rythme que le son prepare par le PC (skills/respiration.py)
+        if (t >= 64000) {
+            p.emotion = JOY;
+        } else if (t >= 4000) {
+            const float phase = ((t - 4000) % 10000) / 10000.0f;
+            const float air = 0.5f - 0.5f * cosf(phase * 6.28318f);  // poumons pleins : 1
+            p.state = LISTENING;  // les yeux grandissent avec "level"
+            p.level = air;
+            p.blink = 0.75f * (1 - air);
+            p.lookY = 0.4f - 0.8f * air;
+        }
     } else {  // regarde autour de lui
         static const float X[] = {-1, 1, 0, 0, 0}, Y[] = {0, 0, -1, 1, 0};
         const int step = (t / 700) % 5;

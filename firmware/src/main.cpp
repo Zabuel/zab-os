@@ -4,6 +4,7 @@
 
 #include "apps.h"
 #include "seriallink.h"
+#include "usbport.h"
 #include "config.h"
 #include "hidlink.h"
 #include "icons.h"
@@ -29,6 +30,8 @@ constexpr Node folder(const char* name, Icon icon, Node (&items)[N]) {
 constexpr Node app(const char* name, Icon icon, void (*run)()) {
     return {name, icon, run, nullptr, 0, 0};
 }
+
+void assistantHub();  // l'assistant, et les applis qu'il ouvre
 
 Node PLAYER[] = {
     app("Web Radio", radioIcon, [] { if (ensureWifi()) runWebRadio(); }),
@@ -79,6 +82,7 @@ Node CLOCK[] = {
     app("Pomodoro", pomodoroIcon, runPomodoro),
     app("World Clock", globeIcon, [] { if (ensureWifi()) runWorldClock(); }),
     app("Days Left", daysIcon, runDaysLeft),
+    app("Calendar", calendarIcon, runCalendar),
 };
 Node SETTINGS[] = {
     app("Wi-Fi Setup", wifiIcon, runWifiSetup),
@@ -91,7 +95,7 @@ Node SERVICE[] = {
 };
 Node TOP[] = {
     folder("Audio", audioFolderIcon, AUDIO),
-    app("Assistant", assistantIcon, [] { if (ensureWifi()) runAssistant(); }),
+    app("Assistant", assistantIcon, assistantHub),
     folder("Tools", toolsFolderIcon, TOOLS),
     folder("Clock", clockFolderIcon, CLOCK),
     folder("Game", gameFolderIcon, GAME),
@@ -99,6 +103,48 @@ Node TOP[] = {
     folder("Service", serviceFolderIcon, SERVICE),
 };
 Node ROOT = folder("ZAB-OS", nullptr, TOP);
+
+// L'appli de ce nom, ou qu'elle soit dans le menu
+Node* findApp(Node& node, const char* name) {
+    if (node.run && !strcmp(node.name, name)) return &node;
+    for (int i = 0; i < node.count; i++) {
+        if (Node* found = findApp(node.items[i], name)) return found;
+    }
+    return nullptr;
+}
+
+// Le bluetooth n'est garde que pour les applis qui s'en servent
+void launch(void (*run)()) {
+    if (run != runKeyboard && run != runAirMouse && run != runGamepad && run != runShortCut) BleLink::release();
+    run();
+}
+
+// Certaines applis redemarrent le Cardputer en sortant (USB) : la memoire RTC
+// survit a ce redemarrage, pas a une extinction. Celles qui redemarrent pour
+// activer le bluetooth, a l'ouverture, menent au menu comme elles le demandent
+constexpr uint32_t BACK_TO_ASSISTANT = 0x5AB0A551;
+RTC_NOINIT_ATTR uint32_t comeBack;
+
+// Ouverte a la voix, une appli quittee revient a l'assistant ; lui revient au menu
+void assistantHub() {
+    while (ensureWifi()) {
+        appArgs = "";
+        const char* wanted = runAssistant();
+        if (!wanted) return;
+        String name = wanted;  // « Alarm;420 » : le nom puis ce qu'on lui demande
+        const int split = name.indexOf(';');
+        const String args = split > 0 ? name.substring(split + 1) : String();
+        if (split > 0) name.remove(split);
+        Node* found = findApp(ROOT, name.c_str());
+        if (!found || found->run == assistantHub) continue;
+        comeBack = BACK_TO_ASSISTANT;
+        appArgs = args;
+        launch(found->run);
+        appArgs = "";
+        comeBack = 0;
+        BleLink::release();  // l'assistant a besoin de toute la memoire
+    }
+}
 
 // Dossiers ouverts, de la racine au courant
 constexpr int MAX_DEPTH = 4;
@@ -243,6 +289,8 @@ void drawMenu() {
 
 }  // namespace
 
+String appArgs;
+
 bool ensureWifi() {
     CardputerWifi::clearEscape();
     const bool card = CardputerWifi::beginSD();
@@ -357,6 +405,13 @@ void setup() {
 
 void loop() {
     static bool redraw = true;
+    static bool first = true;
+    if (first) {
+        first = false;
+        const bool back = esp_reset_reason() == ESP_RST_SW && comeBack == BACK_TO_ASSISTANT && restartedOnExit();
+        comeBack = 0;
+        if (back) launch(assistantHub);
+    }
     SerialLink::poll();  // le PC lit ou ecrit la carte SD
     static uint32_t shownUntil = 0;  // fin d'affichage de la luminosite
     if (redraw) {
@@ -409,9 +464,7 @@ void loop() {
         depth++;
         redraw = true;
     } else if (open && chosen().run) {
-        if (chosen().run != runKeyboard && chosen().run != runAirMouse && chosen().run != runGamepad &&
-            chosen().run != runShortCut) BleLink::release();
-        chosen().run();
+        launch(chosen().run);
         redraw = true;
     }
     delay(10);

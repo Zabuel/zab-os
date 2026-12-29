@@ -3,3 +3,5 @@
 #pragma once
 
 void restartFromUsb();
+// Vrai une fois apres ce redemarrage, donc en sortant d'une appli
+bool restartedOnExit();

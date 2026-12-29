@@ -4,15 +4,29 @@
 
 ## Installation
 
-Il faut Windows, Python 3.10 ou plus récent et [Ollama](https://ollama.com/download). Une carte NVIDIA
-d'au moins 8 Go est conseillée ; sinon choisir `cpu`, plus lent.
+Il faut Windows. Une carte NVIDIA d'au moins 8 Go est conseillée ; sinon tout tourne sur le processeur,
+plus lentement.
+
+Double-cliquer sur **`install.bat`**, avec la carte SD du Cardputer branchée. Sans rien demander, il :
+
+- installe Python et Ollama s'ils manquent (avec `winget`) ;
+- installe les bibliothèques et télécharge la voix, la reconnaissance vocale et le modèle (plusieurs Go) ;
+- choisit la carte NVIDIA si elle répond, sinon le processeur ;
+- crée le code secret et le copie sur la carte SD ;
+- ouvre le port 8737 du pare-feu sur le réseau privé (Windows demande une autorisation) ;
+- crée le raccourci du bureau, puis fait un essai complet et affiche ce qui manque.
+
+Il se relance sans risque : ce qui est déjà là est gardé. Options :
 
 ```powershell
-python setup.py
+.\install.bat --langues anglais,japonais
+.\install.bat --check
+.\install.bat --questions
 ```
 
-Il pose les questions, installe les bibliothèques, télécharge les modèles (plusieurs Go), crée le code
-secret et le copie sur la carte SD du Cardputer. Le relancer permet de changer un réglage.
+`--langues` ajoute des voix à l'interprète (anglais, espagnol, allemand, italien, portugais, néerlandais,
+japonais, ou `toutes`) ; `--check` dit ce qui est prêt sans rien changer ; `--questions` permet de choisir les
+réglages. Si la carte n'est pas trouvée, ajouter `--carte E` (sa lettre).
 
 Puis `start.bat`. PC et Cardputer doivent être sur le même réseau ; Windows peut demander d'autoriser
 Python sur le réseau privé. Le port est le 8737 (UDP et TCP).

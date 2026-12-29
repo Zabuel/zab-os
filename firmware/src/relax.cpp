@@ -171,6 +171,8 @@ void audioTask(void*) {
 // ---------------------------------------------------------------- interface
 
 int timer = 0;           // indice dans TIMERS
+int duration = 0;        // minutes d'ecoute, 0 : sans fin
+bool asked = false;      // lancee a la voix : l'ecran s'eteint a la fin
 uint32_t remaining = 0;  // ms d'ecoute restantes
 
 void drawHeader() { Widgets::drawHeader("RELAX", String(sound + 1) + " / " + String(SOUND_COUNT)); }
@@ -178,7 +180,7 @@ void drawHeader() { Widgets::drawHeader("RELAX", String(sound + 1) + " / " + Str
 // Temps restant avant l'arret, a la place du trait sous l'en-tete
 void drawProgress() {
     auto& lcd = M5Cardputer.Display;
-    const int width = TIMERS[timer] ? int(uint64_t(remaining) * 240 / (TIMERS[timer] * 60000UL)) : 0;
+    const int width = duration ? int(uint64_t(remaining) * 240 / (duration * 60000UL)) : 0;
     lcd.fillRect(0, 20, width, 2, CYAN_UI);
     lcd.fillRect(width, 20, 240 - width, 2, DIM);
 }
@@ -186,8 +188,8 @@ void drawProgress() {
 void drawTimer() {
     auto& lcd = M5Cardputer.Display;
     lcd.fillRect(128, 116, 54, 19, BLACK);
-    lcd.setTextColor(TIMERS[timer] ? color() : DARKGREY);
-    lcd.drawString(TIMERS[timer] ? String((remaining + 59999) / 60000) + " min" : String("No end"), 132, 119);
+    lcd.setTextColor(duration ? color() : DARKGREY);
+    lcd.drawString(duration ? String((remaining + 59999) / 60000) + " min" : String("No end"), 132, 119);
 }
 
 void drawScreen() {
@@ -215,7 +217,7 @@ void drawHelpScreen() {
 }
 
 void restartTimer() {
-    remaining = TIMERS[timer] * 60000UL;
+    remaining = duration * 60000UL;
     fade = 1.0f;
 }
 
@@ -255,6 +257,7 @@ void loopUi() {
                 redraw = true;
             } else if (c == 't' || c == 'T') {
                 timer = (timer + 1) % TIMER_COUNT;
+                duration = TIMERS[timer];
                 Config::set("relaxTimer", timer);
                 restartTimer();
                 done = false;
@@ -274,13 +277,14 @@ void loopUi() {
 
         // Minuterie : seul le temps d'ecoute compte
         const uint32_t now = millis();
-        if (!paused && TIMERS[timer]) {
+        if (!paused && duration) {
             remaining -= min(remaining, now - lastTick);
             fade = min(1.0f, remaining / FADE_MS);
             if (!remaining) {
                 paused = true;
                 done = true;
                 redraw = true;
+                if (asked) CardputerWifi::sleepScreen();
             }
         }
         lastTick = now;
@@ -316,6 +320,14 @@ void runRelax() {
     Widgets::openApp();
     sound = abs(Config::getInt("relaxSound", 0)) % SOUND_COUNT;
     timer = abs(Config::getInt("relaxTimer", 0)) % TIMER_COUNT;
+    duration = TIMERS[timer];
+    int wantedSound, minutes;  // demande a la voix, sans changer les reglages
+    asked = sscanf(appArgs.c_str(), "%d;%d", &wantedSound, &minutes) == 2;
+    appArgs = "";
+    if (asked) {
+        sound = constrain(wantedSound, 0, SOUND_COUNT - 1);
+        duration = constrain(minutes, 0, 240);
+    }
     restartTimer();
     paused = false;
     stopRequested = false;
@@ -327,6 +339,7 @@ void runRelax() {
         return;
     }
     loopUi();
+    CardputerWifi::wakeScreen();
     stopRequested = true;
     while (!taskDone) delay(10);
 }

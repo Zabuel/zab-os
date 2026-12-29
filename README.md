@@ -24,7 +24,7 @@ besoin.
 | Audio | Relax, Car Travel |
 | Tools | Spirit Level, TV Remote, QR Code, Notepad, Calculator, Converter |
 | Tools > PC | Keyboard, Air Mouse, ShortCut, Gamepad |
-| Clock | Alarm, Countdown, Stopwatch, Pomodoro, World Clock, Days Left |
+| Clock | Alarm, Countdown, Stopwatch, Pomodoro, World Clock, Days Left, Calendar |
 | Game | Dice |
 | System | Wi-Fi Setup, Wi-Fi Transfer, USB Drive, Charge |
 | Service | Weather |
@@ -226,15 +226,52 @@ bureau), PC et Cardputer sur le même réseau.
 oublie ce qui ne commence pas par « Hey Pixel ». Après trois minutes sans échange, l'écran s'éteint.
 
 « Minuteur 25 minutes », « combien reste-t-il ? », « annule le minuteur » : le Cardputer décompte
-lui-même et annonce quand il reste 10, 5 et 1 minutes, puis sonne. Il ne sonne que dans l'application
+lui-même et annonce quand il reste 10, 5 et 1 minutes, puis dit que la minuterie est terminée, sans
+sonnerie (un seul bip si le PC n'avait pas pu envoyer la voix). Il n'annonce que dans l'application
 Assistant (le décompte continue si on la quitte, et elle annonce la fin au retour).
 
 Le visage joue aussi des animations à la demande (« fais un clin d'œil », « danse », « sois triste »,
 « montre-moi tes animations ») : une touche les arrête.
 
+`S` affiche la liste de ce qu'on peut lui demander. Il sait même roter et péter quand on le lui demande.
+
 Il joue aussi : pierre feuille ciseaux, devine le nombre, boule magique (« est-ce que je devrais… »),
 dé, pile ou face, blague du jour et horoscope. Quand il pose une question en mode écoute, on répond
 sans redire « Hey Pixel ».
+
+Il gère aussi des rappels à heure fixe, un pomodoro, une liste de courses (note `courses` du Notepad),
+des traductions, des compliments ou des clashs, et change de voix (robot, géant, souris, fantôme) jusqu'à
+« voix normale ». Rappels et pomodoro ne parlent que dans l'application Assistant, PC allumé. Posé à plat
+sur le dos, il s'endort ; reprends-le ou appuie sur une touche pour le réveiller.
+
+« Dors » (ou « va te coucher », « fais dodo ») : il ferme les yeux et ne se réveille que si on l'appelle
+(« Hey Pixel », écoute activée avec P) ou qu'on appuie sur R. Ses annonces passent quand même, puis il se
+rendort.
+
+Il prend aussi des notes (« note que… », dans la note `notes` du Notepad), retient où sont les choses
+(« retiens que la voiture est au niveau 2 », puis « où est la voiture ? »), fait un briefing (météo de la
+ville choisie dans l'application Weather, sinon il la demande à la fin, rappels du jour, actualités), calcule et convertit, raconte des histoires
+(celle du soir l'endort) et règle son volume ou sa luminosité (« parle moins fort »).
+
+« Ouvre le métronome », « mets la radio » : il ouvre l'application. `Esc` en sortant ramène à l'assistant,
+puis `Esc` au menu. Une application ouverte depuis le menu revient au menu. Les minuteries de l'assistant
+sont annoncées au retour.
+
+Il sait aussi :
+
+- **réveil** : « réveille-moi à 7 h » ouvre l'application Alarm déjà armée. Tant qu'elle est armée, il n'entend
+  plus ; `Esc` annule et ramène à l'assistant ;
+- **ambiances** : « mets la pluie pendant 20 minutes » ouvre Relax sur ce son, qui s'arrête seul et éteint
+  l'écran (« que peux-tu mettre pour dormir ? » donne la liste) ;
+- **respiration** : « exercice de respiration », une minute, le visage suit le rythme ;
+- **calendrier** : « retiens que l'anniversaire de Marie est le 3 mars », « qu'est-ce que j'ai demain ? » ;
+- **notes** : « lis-moi mes notes » ;
+- **interprète** : « fais l'interprète en anglais », puis chacun parle à son tour, jusqu'à « stop ». Il faut
+  la langue à l'installation :
+  `assistant-server/install.bat --langues anglais`.
+
+L'application **Calendar** (menu Clock) montre un mois, les évènements d'un jour et ceux à venir ; elle les
+garde dans `/zab/config/zab-calendar.json` sur la carte.
 
 Au repos il vit sa vie : petites surprises, ennui si on l'oublie, joie au retour, un mot sur l'heure
 après 23 h, et le tournis si on le secoue.

@@ -10,6 +10,7 @@
 
 #include "apps.h"
 #include "config.h"
+#include "dates.h"
 #include "player.h"
 #include "storage.h"
 #include "widgets.h"
@@ -18,6 +19,9 @@ namespace {
 
 using namespace Player;
 using namespace Widgets;
+using Dates::dayNumber;
+using Dates::monthDays;
+using Dates::today;
 
 constexpr char SAVED[] = ZAB_CONFIG "/zab-days.json";
 constexpr size_t MAX_NAME = 24, KEPT = 30;
@@ -31,28 +35,6 @@ struct Event {
     int year, month, day;
 };
 
-int monthDays(int year, int month) {
-    static const int DAYS[] = {31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31};
-    const bool leap = (year % 4 == 0 && year % 100) || year % 400 == 0;
-    return DAYS[month - 1] + (month == 2 && leap ? 1 : 0);
-}
-
-// Numero du jour depuis une origine fixe : deux dates se soustraient
-long dayNumber(int year, int month, int day) {
-    if (month < 3) {
-        year--;
-        month += 12;
-    }
-    return 365L * year + year / 4 - year / 100 + year / 400 + (153 * (month - 3) + 2) / 5 + day;
-}
-
-tm today() {
-    const time_t now = time(nullptr);
-    tm date;
-    localtime_r(&now, &date);
-    return date;
-}
-
 long daysLeft(const Event& e) {
     const tm now = today();
     return dayNumber(e.year, e.month, e.day) - dayNumber(now.tm_year + 1900, now.tm_mon + 1, now.tm_mday);
@@ -62,24 +44,6 @@ String dateText(const Event& e) {
     char text[16];
     snprintf(text, sizeof(text), "%02d/%02d/%04d", e.day, e.month, e.year);
     return text;
-}
-
-// L'heure reste apres un redemarrage ; sinon elle est prise sur Internet
-bool readClock() {
-    const String zone = Config::getString("timezone", "CET-1CEST,M3.5.0,M10.5.0/3");
-    setenv("TZ", zone.c_str(), 1);
-    tzset();
-    if (time(nullptr) > 1700000000) return true;
-    if (!ensureWifi()) return false;
-    M5Cardputer.Display.fillScreen(BLACK);
-    M5Cardputer.Display.setTextColor(DARKGREY);
-    M5Cardputer.Display.drawCentreString("Getting the date...", 120, 60);
-    configTzTime(zone.c_str(), "pool.ntp.org", "time.google.com");
-    const uint32_t start = millis();
-    while (time(nullptr) <= 1700000000 && millis() - start < 10000) delay(100);
-    if (time(nullptr) > 1700000000) return true;
-    CardputerWifi::showAndWait("Days Left", "No time server");
-    return false;
 }
 
 void sortEvents(std::vector<Event>& events) {
@@ -419,7 +383,7 @@ Next list(std::vector<Event>& events, int& shown) {
 
 void runDaysLeft() {
     openApp();
-    if (!readClock()) return;
+    if (!Dates::readClock("Days Left")) return;
     std::vector<Event> events = loadEvents();
     int shown = 0;  // le prochain a venir
     while (shown + 1 < int(events.size()) && daysLeft(events[shown]) < 0) shown++;

@@ -1,6 +1,8 @@
 // Assistant vocal au visage expressif. On maintient R pour parler, ou on dit
 // « Hey Pixel » quand l'ecoute est activee (P) ; le PC de la maison
 // (assistant/server.py) ecoute, reflechit et renvoie la voix.
+// « Dors » : yeux fermes jusqu'a ce qu'on l'appelle (« Hey Pixel ») ou qu'on
+// appuie sur R ; les annonces (minuteur, rappels) passent quand meme.
 // Le code secret de /zab/assistant/token.txt ne circule jamais sur le reseau :
 // il signe la question, et le PC doit prouver qu'il le connait.
 #include <M5Cardputer.h>
@@ -13,7 +15,9 @@
 #include <mbedtls/md.h>
 #include <memory>
 
+#include "agenda.h"
 #include "apps.h"
+#include "dates.h"
 #include "config.h"
 #include "face.h"
 #include "faceacts.h"
@@ -38,11 +42,14 @@ constexpr int FACE_Y = 14, CHANNEL = 2;
 constexpr int RING = 12, PREROLL = 8;  // ecoute : un demi-seconde gardee avant la voix
 constexpr int END_QUIET = 14;          // 900 ms de silence : la phrase est finie
 constexpr uint32_t MAX_PHRASE = RATE * 2 * 10, SLEEP_AFTER = 180000;
+constexpr uint32_t ANSWER_WAIT = 20000;  // le temps de repondre a une question
 constexpr int MEMORY = RING * CHUNK > SAMPLES ? RING * CHUNK : SAMPLES;
 
 int16_t* audio = nullptr;
 char pendingKey = 0;  // touche frappee pendant l'ecoute, traitee ensuite ('\b' : Del)
 String token;
+bool asleep = false;  // on lui a demande de dormir
+String wantedApp;     // appli a ouvrir en sortant
 
 // Minuteur demande a la voix : le Cardputer decompte lui-meme et annonce les
 // rappels, dont la voix a ete recue d'avance. Il survit a la sortie de l'appli.
@@ -99,6 +106,7 @@ struct Request {
     bool follow = false;    // « Hey Pixel » seul : la question vient ensuite
     String timer;           // ordre de minuteur, vide si aucun
     String play;            // numeros a jouer apres la reponse : « clin,danse »
+    String order;           // « app=Nom », « volume=+15 », « brightness=50 », « note=texte »
     volatile bool done = false;
     const char* error = nullptr;
     face::Emotion emotion = face::NEUTRAL;
@@ -200,6 +208,67 @@ void fetchReminders(const String& spec) {
     }
 }
 
+// La liste de courses, une note du Notepad : envoyee avec chaque question
+const char* COURSES_PATH = ZAB_NOTEPAD "/courses.txt";
+constexpr size_t COURSES_MAX = 1500;  // au-dela, elle ne tient plus dans un en-tete
+
+String urlEncode(const String& text) {
+    String out;
+    for (size_t i = 0; i < text.length(); i++) {
+        if (isalnum((unsigned char)text[i])) {  // en clair : l'en-tete reste court
+            out += text[i];
+            continue;
+        }
+        char hex[4];
+        snprintf(hex, sizeof(hex), "%%%02X", uint8_t(text[i]));
+        out += hex;
+    }
+    return out;
+}
+
+String urlDecode(const String& text) {
+    String out;
+    for (size_t i = 0; i < text.length(); i++) {
+        if (text[i] == '%' && i + 2 < text.length()) {
+            out += char(strtol(text.substring(i + 1, i + 3).c_str(), nullptr, 16));
+            i += 2;
+        } else {
+            out += text[i];
+        }
+    }
+    return out;
+}
+
+// La fin de la note « notes », que le PC lit a voix haute (dans ANSWER_PATH)
+bool fetchNotes() {
+    String body = "notes\n";
+    File file = SD.open(ZAB_NOTEPAD "/notes.txt", FILE_READ);
+    if (file) {
+        constexpr size_t TAIL = 900;
+        const bool cut = file.size() > TAIL;
+        if (cut) file.seek(file.size() - TAIL);
+        if (cut) file.readStringUntil('\n');  // la ligne entamee
+        while (file.available()) body += char(file.read());
+        file.close();
+    }
+    HTTPClient http;
+    http.setConnectTimeout(3000);
+    http.setTimeout(30000);
+    bool ready = false;
+    if (http.begin(server.toString(), PORT, "/say")) {
+        http.addHeader("X-Sign", sign(body));
+        if (http.POST(body) == HTTP_CODE_OK) {
+            File answer = SD.open(ANSWER_PATH, FILE_WRITE);
+            if (answer) {
+                ready = http.writeToStream(&answer) > 0;
+                answer.close();
+            }
+        }
+        http.end();
+    }
+    return ready;
+}
+
 void send(Request& request) {
     if (!found) found = findServer();
     if (!found) {
@@ -215,13 +284,29 @@ void send(Request& request) {
     HTTPClient http;
     http.setConnectTimeout(5000);
     http.setTimeout(60000);
-    const char* wanted[] = {"X-Emotion", "X-Follow", "X-Set-Timer", "X-Play"};
-    http.collectHeaders(wanted, 4);
+    const char* wanted[] = {"X-Emotion", "X-Follow", "X-Set-Timer", "X-Play", "X-Courses", "X-Do"};
+    http.collectHeaders(wanted, 6);
+    String courses;
+    File list = SD.open(COURSES_PATH, FILE_READ);
+    const bool fits = !list || list.size() <= COURSES_MAX;
+    if (list) {
+        if (fits) {
+            std::vector<uint8_t> raw(list.size() + 1, 0);
+            list.read(raw.data(), list.size());
+            courses = reinterpret_cast<const char*>(raw.data());
+        }
+        list.close();
+    }
     int code = 0;
     if (http.begin(server.toString(), PORT, "/ask")) {
         http.addHeader("X-Sign", signature);
         http.addHeader("X-Timer", String(countdown.left()));
         if (request.wake) http.addHeader("X-Wake", "1");
+        if (fits) http.addHeader("X-Courses", urlEncode(courses));
+        const String city = Config::getString("weatherCity", "");  // choisie dans l'appli Weather
+        if (city.length()) http.addHeader("X-City", urlEncode(city));
+        // Sans l'heure, on ne sait pas ce qui est a venir
+        if (time(nullptr) > 1700000000) http.addHeader("X-Calendar", urlEncode(Agenda::forAssistant(1500)));
         code = http.sendRequest("POST", &question, question.size());
     }
     question.close();
@@ -233,9 +318,23 @@ void send(Request& request) {
         request.follow = http.header("X-Follow") == "1";
         request.timer = http.header("X-Set-Timer");
         request.play = http.header("X-Play");
+        request.order = urlDecode(http.header("X-Do"));
+        const String updated = http.header("X-Courses");
+        if (updated.length()) {
+            SD.mkdir(ZAB_NOTEPAD);
+            File out = SD.open(COURSES_PATH, FILE_WRITE);
+            if (out) {
+                out.print(urlDecode(updated));
+                out.close();
+            }
+        }
         if (request.timer.length()) {
             http.end();
             fetchReminders(request.timer);
+        }
+        if (request.order == "read=notes") {
+            http.end();
+            if (!fetchNotes()) request.error = "Cannot read the notes";
         }
     } else if (code == 204) {
         request.ignored = true;
@@ -246,6 +345,27 @@ void send(Request& request) {
         found = false;  // son adresse a peut-etre change
     }
     http.end();
+}
+
+// Une ligne de plus dans la note « notes » du Notepad, qui a une taille limite
+const char* NOTES_PATH = ZAB_NOTEPAD "/notes.txt";
+constexpr size_t NOTES_MAX = 11500;
+
+const char* addNote(const String& line) {
+    SD.mkdir(ZAB_NOTEPAD);
+    File file = SD.open(NOTES_PATH, FILE_APPEND);
+    if (!file) return "Note not saved";
+    const char* problem = nullptr;
+    if (file.size() + line.length() > NOTES_MAX) problem = "Notes full : clean it in Notepad";
+    else if (file.print(line + "\n") != line.length() + 1) problem = "Note not saved";
+    file.close();
+    return problem;
+}
+
+// Volume ou luminosite demandes a la voix : « +15 », « -20 » ou « 50 »
+int changed(const String& value, int current) {
+    const int number = value.toInt();
+    return value.startsWith("+") || value.startsWith("-") ? current + number : number;
 }
 
 void requestTask(void* argument) {
@@ -279,6 +399,11 @@ struct Screen {
         face::Pose wanted = pose;
         if (pose.state != face::IDLE || !active) active = now;
         if (now - active > 45000 && pose.emotion == face::NEUTRAL) wanted.emotion = face::SLEEPY;
+        const bool closed = asleep && pose.state != face::SPEAKING;
+        if (closed) {  // un bruit ne lui ouvre pas les yeux
+            wanted.state = face::IDLE;
+            wanted.emotion = face::SLEEPY;
+        }
         face::ease(shape, face::shapeFor(wanted), 0.3f);  // environ un quart de seconde
         if (now >= nextBlink) {
             blinkAt = now;
@@ -301,7 +426,17 @@ struct Screen {
         }
         pose.lookX += (aimX - pose.lookX) * 0.3f;
         pose.lookY += (aimY - pose.lookY) * 0.3f;
+        if (!closed) {
+            draw();
+            return;
+        }
+        const face::Pose awake = pose;
+        pose.state = face::IDLE;
+        pose.blink = 1;
+        pose.lookX = 0;
+        pose.lookY = 0.6f;
         draw();
+        pose = awake;
     }
 
     // Une image d'un numero : la pose est imposee, les formes glissent toujours
@@ -340,6 +475,7 @@ bool listening = false;  // « Hey Pixel » active (P) ; choix garde d'une fois 
 const char* hint() {
     static char text[40];
     const uint32_t left = countdown.left();
+    if (asleep && !left) return listening ? "Zzz...    Say : Hey Pixel" : "Zzz...    Hold R : Talk";
     if (left) {
         snprintf(text, sizeof(text), "Timer : %u:%02u    H : Help", unsigned(left / 60), unsigned(left % 60));
         return text;
@@ -362,10 +498,17 @@ int drawHelpScreen(int first) {
         "Say : Hey Pixel, then ask",
         "Left / Right : Sensitivity",
         "Say : Minuteur 5 minutes",
-        "Timer rings in this app only",
+        "Timer speaks in this app only",
+        "Say : Dors",
+        "Say : Ouvre le metronome",
+        "App opened by voice : Esc = back",
+        "Say : Reveille-moi a 7 h",
+        "Alarm armed : it cannot hear",
         "Say : Fais tes animations",
         "Say : Que sais-tu faire",
         "Shake it : see what happens",
+        "Lay it flat : it sleeps",
+        "S : Skills list",
         "R : Stop the answer",
         "C : Change the color",
         "Up / Down : Volume",
@@ -374,6 +517,52 @@ int drawHelpScreen(int first) {
         "Esc : Return to menu",
     };
     return drawHelp(LINES, sizeof(LINES) / sizeof(LINES[0]), first);
+}
+
+// Ce qu'on peut lui demander, en francais puisqu'il ecoute en francais
+int drawSkillsScreen(int first) {
+    static const char* const LINES[] = {
+        "Timer : Minuteur 5 minutes",
+        "Game : Chifoumi",
+        "Game : Devine le nombre",
+        "8 ball : Est-ce que je devrais",
+        "Dice : Lance un de",
+        "Coin : Pile ou face",
+        "Joke : La blague du jour",
+        "Horoscope : Mon horoscope",
+        "Faces : Fais tes animations",
+        "Noises : Fais un rot, un pet",
+        "Reminder : Rappelle-moi a 19 h",
+        "Shopping : Ajoute du lait a la liste",
+        "Translate : Traduis merci en grec",
+        "Pomodoro : Lance un pomodoro",
+        "Sleep : Dors",
+        "Note : Note que...",
+        "Memory : Retiens que...",
+        "Find : Ou est la voiture",
+        "Briefing : Fais le briefing",
+        "Settings : Parle moins fort",
+        "Apps : Ouvre le metronome",
+        "Math : 15 pour cent de 80",
+        "Story : Raconte une histoire",
+        "Alarm : Reveille-moi a 7 h",
+        "Sounds : Mets la pluie 20 minutes",
+        "Sounds : Quoi pour dormir ?",
+        "Breathe : Exercice de respiration",
+        "Calendar : Qu'ai-je demain ?",
+        "Birthday : Retiens l'anniversaire...",
+        "Notes : Lis mes notes",
+        "Interpreter : Interprete anglais",
+        "Voice : Parle comme un robot",
+        "Voice : Voix normale",
+        "Fun : Compliment ou clash",
+        "Weather : Quelle meteo",
+        "Wikipedia : Qui est...",
+        "Web : Cherche sur internet",
+        "News : Les actualites",
+        "All : Que sais-tu faire",
+    };
+    return drawHelp(LINES, sizeof(LINES) / sizeof(LINES[0]), first, false, "SKILLS");
 }
 
 bool talking() { return M5Cardputer.Keyboard.isKeyPressed('r') || M5Cardputer.Keyboard.isKeyPressed('R'); }
@@ -510,7 +699,7 @@ struct Ear {
         feed(first);
         screen.pose.state = face::LISTENING;
         screen.pose.emotion = face::NEUTRAL;
-        footer("Listening...", color());
+        if (!asleep) footer("Listening...", color());
         feed(first);
         const size_t bytes = CHUNK * sizeof(int16_t);
         uint32_t size = 0;
@@ -557,7 +746,8 @@ struct Ear {
 enum class Next { Home, Menu, Back };
 
 // La bouche suit le son en train de sortir
-Next speak(Screen& screen, face::Emotion emotion, const String& path = ANSWER_PATH) {
+// "act" : une tete imposee pendant le son (rot, pet), gardee au moins sa duree
+Next speak(Screen& screen, face::Emotion emotion, const String& path = ANSWER_PATH, int act = -1) {
     File file = SD.open(path, FILE_READ);
     Wave wave;
     if (!file || !readWave(file, wave) || wave.stereo) {
@@ -573,7 +763,9 @@ Next speak(Screen& screen, face::Emotion emotion, const String& path = ANSWER_PA
     int slot = 0;
     Next next = Next::Home;
     bool stop = false;
-    while (!stop && (sent < wave.size || M5Cardputer.Speaker.isPlaying(CHANNEL))) {
+    const uint32_t begin = millis();
+    while (!stop && (sent < wave.size || M5Cardputer.Speaker.isPlaying(CHANNEL) ||
+                     (act >= 0 && millis() - begin < face::ACTS[act].ms))) {
         if (sent < wave.size && M5Cardputer.Speaker.isPlaying(CHANNEL) < 2) {
             int16_t* block = audio + slot * BLOCK;
             const int bytes = file.read(reinterpret_cast<uint8_t*>(block),
@@ -604,7 +796,8 @@ Next speak(Screen& screen, face::Emotion emotion, const String& path = ANSWER_PA
             for (int i = 0; i < 256; i++) sum += abs(int(audio[(at + i) % SAMPLES]));
         }
         screen.pose.level += (min(1.0f, sum / 256 / 4500.0f) - screen.pose.level) * 0.5f;
-        screen.animate();
+        if (act >= 0) screen.show(face::actPose(act, millis() - begin));
+        else screen.animate();
         delay(3);
     }
     M5Cardputer.Speaker.stop(CHANNEL);
@@ -724,6 +917,65 @@ bool fetchLate(const String& path) {
     return ready;
 }
 
+// Ce que le PC a a dire de lui-meme : un rappel, le pomodoro
+struct News {
+    face::Emotion emotion = face::NEUTRAL;
+    String play;
+    bool follow = false;
+};
+
+// Renvoie false s'il n'a rien. "lost" : le PC ne repond plus
+bool fetchNews(const String& path, News& news, bool& lost) {
+    lost = false;
+    HTTPClient http;
+    http.setConnectTimeout(800);
+    http.setTimeout(8000);
+    const char* wanted[] = {"X-Emotion", "X-Follow", "X-Play"};
+    http.collectHeaders(wanted, 3);
+    bool ready = false;
+    if (http.begin(server.toString(), PORT, "/say")) {
+        http.addHeader("X-Sign", sign("due"));
+        const int code = http.POST("due");
+        lost = code < 0;
+        if (code == HTTP_CODE_OK) {
+            File file = SD.open(path, FILE_WRITE);
+            if (file) {
+                ready = http.writeToStream(&file) > 0;
+                file.close();
+            }
+            news.emotion = emotionFrom(http.header("X-Emotion"));
+            news.follow = http.header("X-Follow") == "1";
+            news.play = http.header("X-Play");
+        }
+        http.end();
+    }
+    return ready;
+}
+
+// Pose a plat sur le dos, ecran vers le ciel : il dort. Seul le geste de le
+// poser compte, et une touche le reveille jusqu'au prochain.
+struct Flat {
+    uint32_t since = 0;
+    bool laid = true;  // deja pose au demarrage : rien ne se passe
+
+    // +1 : on vient de le poser ; -1 : on vient de le prendre ; 0 : rien
+    int poll() {
+        float x, y, z;
+        if (!M5.Imu.isEnabled()) return 0;
+        M5.Imu.update();
+        if (!M5.Imu.getAccel(&x, &y, &z)) return 0;
+        const bool flat = z > 0.95f && fabsf(x) < 0.18f && fabsf(y) < 0.18f;
+        if (flat == laid) {
+            since = millis();
+            return 0;
+        }
+        if (millis() - since < (flat ? 2500u : 300u)) return 0;
+        laid = flat;
+        since = millis();
+        return flat ? 1 : -1;
+    }
+};
+
 // Envoie la question enregistree et dit la reponse. Le micro est allume a
 // l'entree comme a la sortie.
 Next exchange(Screen& screen, Request& request, const char*& problem, face::Emotion& mood) {
@@ -735,7 +987,7 @@ Next exchange(Screen& screen, Request& request, const char*& problem, face::Emot
     };
     if (request.wake) {
         screen.pose.state = face::IDLE;
-        footer("...");
+        if (!asleep) footer("...");
     } else {
         think();
     }
@@ -749,7 +1001,7 @@ Next exchange(Screen& screen, Request& request, const char*& problem, face::Emot
     while (!request.done) {  // Esc : on sort des que la tache a fini
         // D'abord concentre, puis songeur si la reflexion dure
         if (millis() - asked > 1200) {
-            if (!shown) think();  // le PC a garde la phrase : il repond
+            if (!shown && !asleep) think();  // le PC a garde la phrase : il repond
             shown = true;
             screen.pose.emotion = face::THINKING;
         }
@@ -771,35 +1023,97 @@ Next exchange(Screen& screen, Request& request, const char*& problem, face::Emot
         return Next::Home;
     }
     if (request.ignored) return Next::Home;
+    asleep = false;  // on lui parle : il se reveille
+    const bool toSleep = request.play.endsWith("sommeil");
+    if (toSleep) request.play = "";
     // Le decompte part de la question, pas de la fin du telechargement des rappels
     if (request.timer.length()) readTimer(request.timer, asked, countdown);
     CardputerWifi::wakeScreen();
     mood = request.emotion;
-    startSpeaker();
+    const int equals = request.order.indexOf('=');
+    const String order = request.order.substring(0, equals > 0 ? equals : 0);
+    const String value = request.order.substring(equals + 1);
+    if (order == "note") {
+        if ((problem = addNote(value))) {  // il ne dit pas « c'est note » pour rien
+            mood = face::SAD;
+            return Next::Home;
+        }
+    } else if (order == "event" || order == "unevent") {
+        const bool done = order == "event" ? Agenda::addFromText(value) : Agenda::remove(value.toInt());
+        if (!done) {
+            problem = "Calendar not saved";
+            mood = face::SAD;
+            return Next::Home;
+        }
+    } else if (order == "volume") {
+        volume = constrain(changed(value, volume), 10, 100);  // il reste audible
+    } else if (order == "brightness") {
+        brightness = constrain(changed(value, brightness), 10, 100);
+        Config::set("brightness", brightness);
+    }
+    startSpeaker();  // applique le volume et la luminosite
     // « avant|apres » : par exemple le suspense avant d'annoncer le de
+    if (request.play.startsWith("=")) {
+        const Next during = speak(screen, request.emotion, ANSWER_PATH, face::actIndex(request.play.c_str() + 1));
+        startMic();
+        return during;
+    }
     const int bar = request.play.indexOf('|');
     Next next = bar < 0 ? Next::Home : perform(screen, request.play.substring(0, bar));
     if (next == Next::Home) next = speak(screen, request.emotion);
     if (next == Next::Home && request.play.length()) next = perform(screen, request.play.substring(bar + 1));
     startMic();
+    asleep = toSleep;
+    if (order == "app" && next == Next::Home) {  // il l'annonce, puis l'ouvre
+        wantedApp = value;
+        return Next::Menu;
+    }
     return next;
 }
 
-// Question posee en maintenant R
-Next converse(Screen& screen, const char*& problem, face::Emotion& mood) {
+// Question posee en maintenant R ; "follow" : le PC attend une reponse
+Next converse(Screen& screen, const char*& problem, face::Emotion& mood, bool& follow) {
     if (record(screen) < MIN_BYTES) {
         problem = "Hold R while you talk";
         return Next::Home;
     }
     Request request;
-    return exchange(screen, request, problem, mood);
+    const Next next = exchange(screen, request, problem, mood);
+    follow = request.follow;
+    return next;
 }
 
-// Phrase entendue par l'ecoute. Apres « Hey Pixel » seul, on attend la suite.
-Next overheard(Screen& screen, Ear& ear, const char*& problem, face::Emotion& mood, bool& answered) {
-    bool leave = false, follow = false;
-    do {
-        if (!ear.phrase(screen, leave)) return leave ? Next::Menu : Next::Home;
+// Phrase entendue par l'ecoute. Quand l'assistant attend une reponse ("follow"),
+// elle est ecoutee aussitot, sans « Hey Pixel », et ainsi de suite.
+Next overheard(Screen& screen, Ear& ear, const char*& problem, face::Emotion& mood, bool& answered,
+               bool follow = false) {
+    bool leave = false;
+    while (true) {
+        if (follow) {
+            const uint32_t since = millis();
+            bool heard = false;
+            while (!heard) {
+                screen.pose.state = face::LISTENING;
+                screen.pose.emotion = face::NEUTRAL;
+                footer("Your answer ?", color());
+                while (!ear.started()) {
+                    for (char c : CardputerWifi::readKeys().word) {
+                        if (isEscape(c)) return Next::Menu;
+                        pendingKey = c;
+                        return Next::Home;
+                    }
+                    if (millis() - since > ANSWER_WAIT) return Next::Home;
+                    screen.animate();
+                    delay(2);
+                }
+                heard = ear.phrase(screen, leave) > 0;
+                if (leave) return Next::Menu;
+                if (pendingKey) return Next::Home;
+                // Un simple bruit : on continue d'attendre la reponse
+            }
+        } else if (!ear.phrase(screen, leave)) {
+            return leave ? Next::Menu : Next::Home;
+        }
         Request request;
         request.wake = !follow;
         const Next next = exchange(screen, request, problem, mood);
@@ -807,35 +1121,21 @@ Next overheard(Screen& screen, Ear& ear, const char*& problem, face::Emotion& mo
         ear.reset();
         if (next != Next::Home || !request.follow) return next;
         follow = true;
-        screen.pose.state = face::LISTENING;
-        screen.pose.emotion = face::NEUTRAL;
-        footer("Your question ?", color());
-        const uint32_t since = millis();
-        while (!ear.started()) {
-            for (char c : CardputerWifi::readKeys().word) {
-                if (isEscape(c)) return Next::Menu;
-                pendingKey = c;
-                return Next::Home;
-            }
-            if (millis() - since > 10000) return Next::Home;
-            screen.animate();
-            delay(2);
-        }
-    } while (true);
+    }
 }
 
-// Rappel ou sonnerie : ecran rallume, bips, puis la voix. Micro allume avant et apres.
+// Rappel ou fin du minuteur : ecran rallume, puis la voix, sans sonnerie. Micro
+// allume avant et apres.
 Next announce(Screen& screen, int index) {
     const bool last = countdown.at[index] == 0;
     CardputerWifi::wakeScreen();
     screen.pose.emotion = face::SURPRISE;
     startSpeaker();
-    for (int i = 0; i < (last ? 6 : 1); i++) {
-        M5Cardputer.Speaker.tone(i % 2 ? 1320 : 1760, 150);
-        for (int wait = 0; wait < 22; wait++) {
-            screen.animate();
-            delay(10);
-        }
+    // Sans la voix (PC eteint a la commande), un bip pour ne pas finir en silence
+    if (last && !SD.exists(reminderPath(index))) {
+        footer("Timer done", color());
+        M5Cardputer.Speaker.tone(1320, 200);
+        delay(1500);
     }
     const Next next = speak(screen, face::JOY, reminderPath(index));
     if (last) countdown.active = false;
@@ -845,10 +1145,11 @@ Next announce(Screen& screen, int index) {
 
 }  // namespace
 
-void runAssistant() {
+const char* runAssistant() {
+    wantedApp = "";
     if (!CardputerWifi::beginSD()) {
         CardputerWifi::showAndWait("No SD card", "Insert a card");
-        return;
+        return nullptr;
     }
     setupAudio();  // lit aussi la couleur enregistree
     applySettings();
@@ -858,12 +1159,12 @@ void runAssistant() {
     token.trim();
     if (token.length() < 16) {
         CardputerWifi::showAndWait("Assistant", "No secret code on the card");
-        return;
+        return nullptr;
     }
     std::unique_ptr<int16_t[]> memory(new (std::nothrow) int16_t[MEMORY]);
     if (!memory) {
         CardputerWifi::showAndWait("Assistant", "Not enough memory");
-        return;
+        return nullptr;
     }
     audio = memory.get();
     Screen screen;
@@ -873,7 +1174,7 @@ void runAssistant() {
     found = findServer();
     if (!startMic()) {
         CardputerWifi::showAndWait("Assistant", "Microphone unavailable");
-        return;
+        return nullptr;
     }
     drawScreen(screen);
     if (!found) footer("PC not found : start the server", RED);
@@ -882,7 +1183,9 @@ void runAssistant() {
     Ear ear;
     ear.sensitivity = constrain(Config::getInt("wakeSensitivity", 3), 1, 5);
     pendingKey = 0;
+    asleep = false;
     listening = Config::getInt("wakeListening", 0) != 0;
+    Dates::readClock("Assistant");  // pour l'agenda
     drawScreen(screen);
     if (!found) footer("PC not found : start the server", RED);
     uint32_t used = millis();  // dernier echange : sans rien, l'ecran s'eteint
@@ -890,20 +1193,27 @@ void runAssistant() {
     uint32_t shownLeft = 0;
     uint32_t moodEnd = 0, overlayEnd = 0;
     const String latePath = ZAB_ASSISTANT "/_late.wav";
+    const String newsPath = ZAB_ASSISTANT "/_news.wav";
+    uint32_t newsCheck = millis() + 5000;
+    Flat flat;
+    bool napping = false;
     uint32_t lateCheck = millis() + 20000;
     bool lateSaid = false;
     Shake shake;
     Life life;
     life.attention();
-    bool help = false, running = true;
+    bool help = false, skills = false, running = true;  // help : une liste est affichee
     int helpLine = 0;
     while (running) {
         CardputerWifi::Keys keys = CardputerWifi::readKeys();
         const int due = countdown.due();
         if (due >= 0) {
             help = false;
+            const bool slept = asleep;
+            asleep = false;
             drawScreen(screen);
             if (announce(screen, due) == Next::Menu) break;
+            asleep = slept;
             hearing = false;
             used = millis();
             screen.pose.state = face::IDLE;
@@ -911,8 +1221,61 @@ void runAssistant() {
             footer(hint());
             continue;
         }
+        // Pose a plat : il se tait et dort ; repris en main : il revient
+        const int moved = flat.poll();
+        if (asleep) {
+            napping = false;  // il dort deja, et doit entendre son nom
+        } else if (moved > 0 && !help) {
+            napping = true;
+            footer("Zzz...");
+            CardputerWifi::sleepScreen();
+        } else if (napping && (moved < 0 || !CardputerWifi::screenAsleep() || keys.word.size() || keys.del)) {
+            napping = false;
+            dozed = false;
+            used = millis();
+            CardputerWifi::wakeScreen();
+            drawScreen(screen);
+            life.attention();
+            hearing = false;
+        }
+        // Rappels et pomodoro : le PC est interroge de temps en temps
+        if (!help && !ear.loud && int32_t(millis() - newsCheck) > 0) {
+            newsCheck = millis() + 15000;
+            if (!found) {
+                found = findServer();
+                hearing = false;
+                if (found) footer(hint());  // efface « PC not found »
+            }
+            News news;
+            bool lost = false;
+            if (found && fetchNews(newsPath, news, lost)) {
+                hearing = false;
+                CardputerWifi::wakeScreen();
+                const bool slept = asleep;
+                bool answered = false;
+                asleep = false;
+                startSpeaker();
+                Next next = speak(screen, news.emotion, newsPath);
+                if (next == Next::Home && news.play.length()) next = perform(screen, news.play);
+                startMic();
+                if (next == Next::Home && news.follow) {
+                    ear.reset();
+                    const char* problem = nullptr;
+                    face::Emotion felt = face::NEUTRAL;
+                    next = overheard(screen, ear, problem, felt, answered, true);
+                }
+                if (next == Next::Menu) break;
+                if (slept && !answered) asleep = true;
+                if (napping) CardputerWifi::sleepScreen();
+                used = millis();
+                screen.pose.state = face::IDLE;
+                moodEnd = millis() + 4000;
+                footer(hint());
+            }
+            if (lost) found = false;  // on le recherchera au prochain tour
+        }
         // Secoue : il a le tournis, meme s'il dormait
-        if (!help && shake.felt()) {
+        if (!help && !asleep && shake.felt()) {
             CardputerWifi::wakeScreen();
             dozed = false;
             used = millis();
@@ -921,7 +1284,7 @@ void runAssistant() {
             life.start("tournis");
         }
         // Une fois par soiree, il dit qu'il a sommeil
-        if (!help && !dozed && !lateSaid && int32_t(millis() - lateCheck) > 0 && !countdown.active) {
+        if (!help && !dozed && !napping && !asleep && !lateSaid && int32_t(millis() - lateCheck) > 0 && !countdown.active) {
             lateCheck = millis() + 600000;
             if (fetchLate(latePath)) {
                 lateSaid = true;
@@ -940,7 +1303,7 @@ void runAssistant() {
             shownLeft = countdown.left();
             footer(hint());
         }
-        if (listening && !help) {
+        if (listening && !help && !napping) {
             if (!hearing) ear.reset();  // le micro tournait a vide : on repart de zero
             hearing = true;
             if (ear.started()) {
@@ -988,17 +1351,29 @@ void runAssistant() {
                 running = false;
             } else if (c == 'h' || c == 'H') {
                 help = !help;
+                skills = false;
                 if (help) helpLine = drawHelpScreen(0);
                 else drawScreen(screen);
+            } else if (c == 's' || c == 'S') {
+                help = !(help && skills);  // S de nouveau : retour au visage
+                skills = help;
+                if (help) helpLine = drawSkillsScreen(0);
+                else drawScreen(screen);
             } else if (help) {
-                if (c == ';') helpLine = drawHelpScreen(helpLine - 1);
-                if (c == '.') helpLine = drawHelpScreen(helpLine + 1);
+                const int step = c == ';' ? -1 : c == '.' ? 1 : 0;
+                if (step) helpLine = skills ? drawSkillsScreen(helpLine + step) : drawHelpScreen(helpLine + step);
             } else if (c == 'r' || c == 'R') {
                 screen.active = millis();  // il se reveille
+                asleep = false;
                 const char* problem = nullptr;
                 ear.reset();
                 life.act = -1;
-                const Next next = converse(screen, problem, mood);
+                bool follow = false, answered = false;
+                Next next = converse(screen, problem, mood, follow);
+                if (next == Next::Home && follow) {  // il a pose une question
+                    ear.reset();
+                    next = overheard(screen, ear, problem, mood, answered, true);
+                }
                 life.attention();
                 ear.reset();
                 used = millis();
@@ -1036,8 +1411,13 @@ void runAssistant() {
             overlayEnd = 0;
             drawScreen(screen);
         }
+        if (asleep) {  // ni mimique ni humeur en attente
+            life.act = -1;
+            moodEnd = 0;
+            screen.pose.emotion = face::NEUTRAL;
+        }
         if (!help && !overlayEnd) {
-            if (!dozed && !moodEnd) life.tick(screen);
+            if (!dozed && !napping && !asleep && !moodEnd) life.tick(screen);
             if (life.act < 0 || moodEnd) screen.animate();
         }
         delay(5);
@@ -1046,5 +1426,7 @@ void runAssistant() {
     SD.remove(QUESTION_PATH);
     SD.remove(ANSWER_PATH);
     SD.remove(ZAB_ASSISTANT "/_late.wav");
+    SD.remove(ZAB_ASSISTANT "/_news.wav");
     token = "";
+    return wantedApp.length() ? wantedApp.c_str() : nullptr;
 }

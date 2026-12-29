@@ -384,3 +384,13 @@ void serviceFolderIcon(lgfx::LGFXBase& g, int x, int y, uint16_t ink, uint16_t p
     g.fillRoundRect(x - 9, y - 21, 18, 5, 2, ink);
     g.fillRoundRect(x - 24, y + 14, 48, 6, 3, ink);
 }
+
+// Une page de calendrier avec un jour marque
+void calendarIcon(lgfx::LGFXBase& g, int x, int y, uint16_t ink, uint16_t paper) {
+    g.fillRoundRect(x - 22, y - 20, 44, 42, 4, ink);
+    g.fillRect(x - 18, y - 8, 36, 26, paper);
+    for (int i = 0; i < 4; i++) {
+        for (int j = 0; j < 3; j++) g.fillRect(x - 15 + i * 9, y - 5 + j * 8, 4, 4, ink);
+    }
+    g.fillRect(x + 1, y + 1, 10, 9, ink);
+}

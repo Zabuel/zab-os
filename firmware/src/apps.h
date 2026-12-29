@@ -3,6 +3,8 @@
 // un des tableaux du menu dans main.cpp.
 #pragma once
 
+#include <Arduino.h>
+
 void runWebRadio();
 void runMusicPlayer();
 void runTuner();
@@ -35,7 +37,13 @@ void runNotepad();
 void runCalculator();
 void runConverter();
 void runMorse();
-void runAssistant();
+void runCalendar();
+// Renvoie le nom de l'appli du menu qu'on lui a demande d'ouvrir, sinon nullptr
+const char* runAssistant();
+
+// Ce que l'assistant demande a l'appli qu'il ouvre (heure du reveil, son et
+// duree de Relax). L'appli le lit puis le vide ; vide depuis le menu.
+extern String appArgs;
 
 // Pour les applis qui ont besoin du reseau : PIN puis essai des wifi
 // enregistres. Renvoie false (apres un message) si la connexion echoue.

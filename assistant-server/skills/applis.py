@@ -1,0 +1,46 @@
+"""Ouvrir une application de zab-os. Les noms sont ceux du menu (firmware/src/main.cpp).
+En la quittant avec Esc, on revient dans l'assistant."""
+import re
+
+from . import Result
+
+ABOUT = 'Applications : ouvre le métronome, mets la radio.'
+# (nom du menu, façons de le dire, ce qu'on répond)
+APPS = [('Web Radio', r'web ?radio|radio', 'la radio'),
+        ('Music Player', r'lecteur (?:de )?musique|lecteur mp3|musique', 'le lecteur de musique'),
+        ('Voice Memo', r'dictaphone|mémos? vocaux|mémo vocal|voice memo', 'le dictaphone'),
+        ('Sound Meter', r'sonomètre', 'le sonomètre'), ('Morse', r'morse', 'le morse'),
+        ('Sound Box', r'boîte à sons?|sound ?box', 'la boîte à sons'),
+        ('Guitar Tuner', r'accordeur(?: de guitare)?', "l'accordeur"), ('Metronome', r'métronome', 'le métronome'),
+        ('Relax', r'relax(?:ation)?', 'la relaxation'), ('Car Travel', r'car travel|voyage en voiture', 'le voyage en voiture'),
+        ('Keyboard', r'clavier', 'le clavier'), ('Air Mouse', r'air mouse|souris', 'la souris'),
+        ('ShortCut', r'raccourcis|shortcuts?', 'les raccourcis'), ('Gamepad', r'manette|game ?pad', 'la manette'),
+        ('Spirit Level', r'niveau(?: à bulle)?', 'le niveau'), ('TV Remote', r'télécommande(?: télé| tv)?', 'la télécommande'),
+        ('QR Code', r'qr ?code|code qr', 'le QR code'), ('Notepad', r'note ?pad|bloc[- ]notes?|notes', 'le bloc-notes'),
+        ('Calculator', r'calculatrice', 'la calculatrice'), ('Converter', r'convertisseur', 'le convertisseur'),
+        ('Dice', r'dés', 'les dés'), ('Alarm', r'alarme|réveil', "l'alarme"),
+        ('Countdown', r'minuteur|compte à rebours', 'le minuteur'), ('Stopwatch', r'chrono(?:mètre)?', 'le chronomètre'),
+        ('Pomodoro', r'pomodoro', 'le pomodoro'), ('World Clock', r'horloge(?: mondiale)?', "l'horloge mondiale"),
+        ('Days Left', r'days left|compte des jours', 'le compte des jours'),
+        ('Calendar', r'calendrier|agenda', 'le calendrier'),
+        ('Wi-Fi Setup', r'réglages? (?:du )?wi-?fi', 'les réglages wifi'),
+        ('Wi-Fi Transfer', r'transfert(?: wi-?fi)?', 'le transfert'), ('USB Drive', r'usb drive|clé usb', 'la clé USB'),
+        ('Charge', r'(?:mode )?charge', 'le mode charge'), ('Weather', r'météo', 'la météo')]
+# Ces mots ont déjà un autre sens à la voix : il faut « ouvre » ou « l'appli »
+STRICT = {'Dice', 'Countdown', 'Pomodoro', 'Weather'}
+START = (r"^\W*(?:(?:ok|allez|pixel|peux[- ]tu|tu peux)\W+)*(?P<verb>ouvre[rsz]?|ouvrir|lance[rsz]?|démarre[rsz]?|affiche[rsz]?|allume[rsz]?|"
+         r"mets|met|mais|va (?:dans|sur))(?:[- ]moi)?\s+(?P<app>(?:l'appli(?:cation)?|l'app)\s+(?:de |du |d')?)?(?:de la |du |le |la |les |l'|une? )?")
+END = r"(?:\W+s'il te pla[iî]t)?\W*$"
+
+
+def handle(question, state):
+    text = question.lower().replace('’', "'")
+    for name, said, answer in APPS:
+        found = re.search(f'{START}(?:{said}){END}', text)
+        if not found:
+            continue
+        verb, app = found['verb'], found['app']
+        if not app and (verb in ('mets', 'met', 'mais') and name not in ('Web Radio', 'Music Player')
+                        or name in STRICT and not verb.startswith(('ouvr', 'affich'))):
+            return None
+        return Result(f"J'ouvre {answer}.", 'joie', order=f'app={name}')

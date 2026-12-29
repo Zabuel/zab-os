@@ -2,8 +2,7 @@
 import random
 from datetime import datetime
 
-ABOUT = ("J'ai aussi mon humeur : je m'ennuie si tu m'oublies, je fais des surprises, j'ai sommeil le soir, "
-         "et si tu me secoues, j'ai le tournis.")
+ABOUT = "Et j'ai mon humeur : secoue-moi !"
 LATE = ['Il est tard... Je commence à avoir sommeil.', 'Ouaaah... Tu as vu l\'heure ? Moi, je tombe de sommeil.']
 
 

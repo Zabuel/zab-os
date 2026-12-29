@@ -11,10 +11,8 @@ ASKS = re.compile(
     r"\b(tes|quelles sont les|liste (moi )?(les|tes)) (possibilités|capacités|fonctions|fonctionnalités|compétences|"
     r"talents|skills?)\b(?!\s+(de\b|d'))", re.I)
 # Ce que le serveur sait faire en dehors de ce dossier
-TOOLS = {'meteo': "La météo : le temps d'une ville, aujourd'hui ou les prochains jours.",
-         'wikipedia': "Wikipédia : pour les personnes, les lieux et l'histoire.",
-         'recherche_web': "La recherche sur internet : commence par « cherche sur internet » pour une réponse à jour.",
-         'actualites': "Les actualités : demande-moi les nouvelles du jour ou sur un sujet."}
+TOOLS = {'meteo': 'La météo.', 'wikipedia': 'Wikipédia.',
+         'recherche_web': 'La recherche : cherche sur internet.', 'actualites': 'Les actualités.'}
 
 
 def describe():

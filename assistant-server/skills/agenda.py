@@ -1,0 +1,198 @@
+"""Le calendrier du Cardputer (application Calendar). Il envoie les évènements à venir avec chaque
+question ; on lui renvoie l'ajout ou la suppression à faire."""
+import re
+import unicodedata
+from datetime import date, timedelta
+
+from . import Result, jeux
+
+ABOUT = "Calendrier : retiens l'anniversaire de Marie le 3 mars ; qu'ai-je demain ?"
+PRIORITY = 2  # avant la mémoire et les notes
+MONTHS = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre',
+          'décembre']
+DAYS = ['lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi', 'dimanche']
+KEYWORD = re.compile(r"\b(anniversaires?|rendez[- ]vous|rdv|agenda|calendrier)\b", re.I)
+DATE = re.compile(r"\b(?:le |au |pour le )?(1er|\d{1,2}) (" + '|'.join(MONTHS) + r")(?: (\d{4}))?|"
+                  r"\b(?:le )?(\d{1,2})/(\d{1,2})(?:/(\d{4}))?\b|"
+                  r"\b(après[- ]demain|demain|aujourd'hui|ce soir)\b|"
+                  r"\b(" + '|'.join(DAYS) + r")(?: prochain)?\b|\bdans (\d{1,3}|un|deux|trois|quatre|cinq) jours?\b", re.I)
+TIME = re.compile(r"\b(?:à|a) (midi|\d{1,2} ?(?:h(?:eures?)?|:) ?(\d{2}|et demie|et quart)?)(?![a-zé])", re.I)
+ADD = re.compile(r"\b(retiens|retient|souviens[- ]toi|note[rsz]?|ajoute[rsz]?|mets|met|enregistre[rsz]?|rappelle[rsz]?|"
+                 r"rappeler|préviens)\b", re.I)
+REMINDS = re.compile(r"\b(rappelle[rsz]?|rappeler|préviens)\b", re.I)
+STATES = re.compile(r"^\W*(?:l'|mon |ma )?anniversaire (?:de |d')?.+?\b(?:est|c'est|tombe)\b", re.I)
+DELETE = re.compile(r"\b(supprime[rsz]?|annule[rsz]?|enlève[rsz]?|efface[rsz]?|retire[rsz]?)\b", re.I)
+ASKS = re.compile(r"(qu'?est[- ]ce que (?:j'ai|on a)|qu'ai[- ]je|j'ai quoi|qu'y a[- ]t[- ]il|il y a quoi|quels? sont mes|"
+                  r"mes rendez[- ]vous|mon agenda|mon calendrier|mes anniversaires)", re.I)
+WHEN = re.compile(r"\b(?:c'est quand|quand (?:est|a lieu|tombe|c'est)|à quelle date est)\s+(.+)", re.I)
+# La transcription écrit parfois le jour en lettres : « douze avril », « le premier mai »
+SPELLED = {jeux.spelled(n): str(n) for n in range(2, 32)} | {'premier': '1er', 'un': '1er'}
+IN_WORDS = re.compile(r"\b(" + '|'.join(sorted(SPELLED, key=len, reverse=True)).replace(' ', '[- ]') +
+                      r")(?= (?:" + '|'.join(MONTHS) + r")\b)", re.I)
+
+
+def digits(text):
+    return IN_WORDS.sub(lambda m: SPELLED[m[1].lower().replace('-', ' ')], text)
+
+
+SMALL = {'le', 'la', 'les', 'l', 'un', 'une', 'de', 'd', 'du', 'des', 'mon', 'ma', 'mes', 'chez', 'a', 'au', 'rendez', 'vous',
+         'anniversaire', 'evenement', 'agenda', 'calendrier', 'est', 'c'}
+
+
+def words(text):
+    plain = ''.join(c for c in unicodedata.normalize('NFD', text.lower()) if not unicodedata.combining(c))
+    return {w for w in re.findall(r'[a-z0-9]+', plain) if w not in SMALL}
+
+
+def when(found, today, yearly=False):
+    """La date désignée, ou None si elle n'existe pas."""
+    day, month, year, d2, m2, y2, near, weekday, later = found.groups()
+    try:
+        if day or d2:
+            number = 1 if day == '1er' else int(day or d2)
+            month = MONTHS.index(month.lower()) + 1 if day else int(m2)
+            year = year or y2
+            if year:
+                return date(int(year), month, number)
+            if yearly and (month, number) == (2, 29):
+                return date(2028, 2, 29)
+            wanted = date(today.year, month, number)
+            return wanted if wanted >= today else date(today.year + 1, month, number)
+    except ValueError:
+        return None
+    if near:
+        return today + timedelta(days=2 if near.lower().startswith('après') else 1 if near.lower() == 'demain' else 0)
+    if weekday:
+        return today + timedelta(days=(DAYS.index(weekday.lower()) - today.weekday()) % 7 or 7)
+    count = {'un': 1, 'deux': 2, 'trois': 3, 'quatre': 4, 'cinq': 5}.get(later.lower())
+    return today + timedelta(days=count or int(later))
+
+
+def spelled(day):
+    return f"{'premier' if day.day == 1 else day.day} {MONTHS[day.month - 1]}"
+
+
+def on(events, day):
+    """Les évènements de ce jour-là, les anniversaires revenant chaque année."""
+    return [e for e in events if (e['date'][5:] == f'{day:%m-%d}' if e['yearly'] else e['date'] == f'{day:%Y-%m-%d}')]
+
+
+def next_date(event, today):
+    wanted = date.fromisoformat(event['date'])
+    if not event['yearly']:
+        return wanted
+    for year in (today.year, today.year + 1):
+        try:
+            found = wanted.replace(year=year)
+        except ValueError:  # 29 février
+            found = date(year, 2, 28)
+        if found >= today:
+            return found
+
+
+def said(event):
+    return event['name'] + (f" à {event['time'].replace(':', ' heures ').replace(' 00', '')}" if event['time'] else '')
+
+
+def parse(header):
+    """« id;AAAA-MM-JJ;HH:MM;0 ou 1;nom » par ligne."""
+    events = []
+    for line in header.splitlines():
+        parts = line.split(';', 4)
+        if len(parts) == 5 and parts[0].isdigit():
+            events.append({'id': int(parts[0]), 'date': parts[1], 'time': parts[2], 'yearly': parts[3] == '1',
+                           'name': parts[4]})
+    return events
+
+
+def name_of(text, found, time):
+    """Ce qui reste une fois retirés l'ordre, la date et l'heure."""
+    for part in sorted([p for p in (found, time) if p], key=lambda p: -p.start()):
+        text = text[:part.start()] + ' ' + text[part.end():]
+    text = re.sub(r"\b(?:dans|sur|à) (?:mon |l'|le )?(?:agenda|calendrier)\b", ' ', text, flags=re.I)
+    text = re.sub(r'\bdu (?:matin|soir)\b', ' ', text, flags=re.I)
+    text = re.sub(r"^.*?\b(?:retiens|retient|souviens[- ]toi|note[rsz]?|ajoute[rsz]?|mets|met|enregistre[rsz]?|rappelle[rsz]?|"
+                  r"rappeler|préviens)\b(?:[- ]moi)?", ' ', text, flags=re.I)
+    text = ' '.join(text.split()).strip(' .!?,:;')
+    text = re.sub(r"^(?:que |qu'|de |d')", '', text, flags=re.I)
+    text = re.sub(r"\s*\b(?:est|c'est|sera|tombe)\b\s*$", '', text, flags=re.I)
+    text = re.sub(r"^(?:j'ai |on a |il y a |un |une |l'|le |la |mon |ma )+", '', text.strip(), flags=re.I)
+    return text.replace(';', ',').strip(' .!?,:')[:60]
+
+
+def handle(question, state):
+    text = digits(question.replace('’', "'"))
+    events = state.get('calendar')
+    today = date.today()
+    found = DATE.search(text)
+    time = TIME.search(text)
+    keyword = KEYWORD.search(text)
+
+    asked = WHEN.search(text)
+    if asked and events is not None:
+        wanted = words(asked[1])
+        matches = sorted((e for e in events if wanted and wanted <= words(e['name'])), key=lambda e: next_date(e, today))
+        if matches:
+            return Result(f"{matches[0]['name']} : le {spelled(next_date(matches[0], today))}.", 'joie')
+        return Result("Je ne trouve pas ça dans le calendrier.", 'pensif') if keyword else None
+
+    # « qu'est-ce que j'ai » seul ne suffit pas : il faut parler du calendrier, d'un jour ou de la semaine
+    ours = (keyword or found or re.search(r'\b(semaine|prévu\w*)\b', text, re.I)) \
+        and not re.search(r'\b(rappels?|liste|notes?|courses)\b', text, re.I)
+    if ASKS.search(text) and ours and not ADD.search(text):
+        if events is None:
+            return Result("Je n'arrive pas à lire ton calendrier.", 'triste')
+        if found:
+            day = when(found, today)
+            here = on(events, day) if day else []
+            label = f'le {spelled(day)}' if day else 'ce jour-là'
+            return Result(f"{label.capitalize()} : {', '.join(map(said, here))}." if here else f'Rien de prévu {label}.', 'joie')
+        span = 7 if re.search(r'semaine', text, re.I) else 60
+        coming = sorted((e for e in events if 0 <= (next_date(e, today) - today).days <= span),
+                        key=lambda e: next_date(e, today))
+        if re.search(r'anniversaires', text, re.I):
+            coming = sorted((e for e in events if e['yearly']), key=lambda e: next_date(e, today))
+        if not coming:
+            return Result("Rien de prévu dans le calendrier.", 'neutre')
+        return Result('Voici : ' + ' ; '.join(f"le {spelled(next_date(e, today))}, {said(e)}" for e in coming[:5]) + '.', 'joie')
+
+    if DELETE.search(text) and keyword:
+        wanted = words(DELETE.sub(' ', DATE.sub(' ', text)))
+        matches = [e for e in events or [] if wanted and wanted <= words(e['name'])]
+        if not matches:
+            return Result("Je ne trouve pas ça dans le calendrier.", 'pensif')
+        return Result(f"C'est supprimé : {matches[0]['name']}.", 'neutre', order=f"unevent={matches[0]['id']}")
+
+    if not (ADD.search(text) or STATES.search(text)) or text.rstrip().endswith('?') and not ADD.search(text):
+        return None
+    # Aujourd'hui et demain à une heure précise restent des rappels sonores
+    soon = found and (found[7] or '')
+    remind = bool(REMINDS.search(text))
+    if remind and (not found or soon.lower() in ('demain', "aujourd'hui", 'ce soir')) and not keyword:
+        return None
+    if not found:  # pas de date reconnue : on le dit, plutôt que de le ranger dans la mémoire des objets
+        return Result("Je n'ai pas compris la date. Redis-la avec le mois.", 'pensif') \
+            if re.search(r'\banniversaire\b', text, re.I) else None
+    if not (keyword or found[2] or found[5] or remind):
+        return None  # « note que la réunion est jeudi » reste une note
+    birthday = bool(re.search(r'\banniversaire\b', text, re.I))
+    day = when(found, today, birthday)
+    if not day:
+        return Result("Cette date n'existe pas.", 'pensif')
+    name = name_of(text, found, time)
+    if not name:
+        return None
+    name = name[0].upper() + name[1:]
+    clock = ''
+    if time:
+        hour = 12 if time[1].lower() == 'midi' else int(re.match(r'\d+', time[1])[0])
+        if re.search(r'\bdu soir\b', text, re.I) and hour < 12:
+            hour += 12
+        minutes = 30 if 'demie' in (time[2] or '') else 15 if 'quart' in (time[2] or '') else int(time[2] or 0)
+        clock = f'{hour:02d}:{minutes:02d}' if hour < 24 and minutes < 60 else ''
+    for event in events or []:
+        if words(event['name']) == words(name) and birthday and event['yearly']:
+            return Result(f"C'est déjà dans le calendrier, au {spelled(next_date(event, today))}.", 'neutre')
+    later = " Je t'en parlerai au briefing ce jour-là." if remind else ''
+    return Result(f"C'est noté dans le calendrier : {name}, le {spelled(day)}.{later}", 'joie',
+                  order=f'event={day:%Y-%m-%d};{clock};{int(birthday)};{name}')

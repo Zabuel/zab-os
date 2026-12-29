@@ -9,9 +9,14 @@ UDP  : « ZABAI? <aléa> » diffusé ; réponse « ZABAI! <signature de l'aléa>
 POST /ask : corps = son PCM 16 bits mono 16 kHz, en-tête X-Sign = signature du corps.
 Avec l'en-tête X-Wake, la phrase n'est traitée que si elle commence par « Hey Pixel » (sinon 204).
 « Hey Pixel » seul répond « Oui ? » avec l'en-tête X-Follow : la phrase suivante est la question.
+X-City : la ville de l'appli Météo.
+X-Do : appli à ouvrir, volume, luminosité ou note à écrire.
 En-tête X-Timer de la demande : secondes restantes au minuteur du Cardputer. En réponse,
 X-Set-Timer « total;rappels » lui ordonne d'en lancer un (« 0; » : annuler).
-POST /say : corps « total:restant » signé ; réponse = la voix du rappel.
+X-Calendar : les évènements à venir du calendrier du Cardputer.
+POST /say : corps signé « total:restant » (minuteur), « tard », « notes » suivi de la note ou « due » (ce qu'il a à dire de
+lui-même : rappels, pomodoro ; 204 s'il n'a rien). Réponse = la voix.
+X-Courses : la liste de courses du Cardputer, renvoyée quand elle change.
 Réponse   : WAV de la voix ; en-têtes X-Heard, X-Reply (UTF-8 encodé URL) et X-Emotion.
 """
 import hmac
@@ -53,6 +58,9 @@ import skills
 import tools
 
 CONFIG = settings.load()
+if CONFIG['device'] not in ('cuda', 'cpu'):  # « auto »
+    import ctranslate2
+    CONFIG['device'] = 'cuda' if ctranslate2.get_cuda_device_count() else 'cpu'
 tools.WEB = CONFIG['web']
 
 PORT = 8737
@@ -81,9 +89,9 @@ PITCH = CONFIG['pitch']  # hauteur de la voix : 1 = voix d'origine
 DAYS = ['lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi', 'dimanche']
 
 
-def chat(messages, usable):
+def chat(messages, usable, length=250):
     body = {'model': MODEL, 'messages': messages, 'tools': usable, 'stream': False, 'think': False,
-            'keep_alive': '30m', 'options': {'temperature': 0.6, 'num_predict': 250, 'num_ctx': 8192}}
+            'keep_alive': '30m', 'options': {'temperature': 0.6, 'num_predict': length, 'num_ctx': 8192}}
     request = urllib.request.Request(OLLAMA, json.dumps(body).encode(), {'Content-Type': 'application/json'})
     with urllib.request.urlopen(request, timeout=180) as answer:
         return json.load(answer)['message']
@@ -128,12 +136,39 @@ def after_wake(heard):
     return rest.lstrip(' ,.!?;:-')
 
 
+def effects(sound, rate, effect):
+    if effect == 'robot':  # timbre métallique : porteuse grave et écho très court
+        sound = sound * (0.35 + 0.65 * np.sign(np.sin(2 * np.pi * 55 * np.arange(len(sound)) / rate)))
+        delay = int(rate * 0.008)
+        sound[delay:] += sound[:-delay].copy() * 0.6
+    elif effect == 'fantome':  # tremblement lent et échos qui traînent
+        t = np.arange(len(sound)) / rate
+        sound = np.interp(np.arange(len(sound)) + np.sin(2 * np.pi * 5 * t) * rate * 0.002, np.arange(len(sound)), sound)
+        sound = np.concatenate([sound, np.zeros(int(rate * 0.5))])
+        for wait, gain in ((0.13, 0.5), (0.27, 0.3)):
+            delay = int(rate * wait)
+            sound[delay:] += sound[:-delay].copy() * gain
+    peak = np.abs(sound).max(initial=1)
+    return (sound * min(1.0, 30000 / peak)).astype(np.int16)
+
+
+def pack(sound, rate):
+    out = io.BytesIO()
+    with wave.open(out, 'wb') as wav:
+        wav.setnchannels(1)
+        wav.setsampwidth(2)
+        wav.setframerate(rate)
+        wav.writeframes(sound.tobytes())
+    return out.getvalue()
+
+
 class Assistant:
     def __init__(self):
         self.ear = WhisperModel(str(ROOT / 'models' / 'whisper'), device=CONFIG['device'],
                                 compute_type='int8_float16' if CONFIG['device'] == 'cuda' else 'int8')
         self.voice = PiperVoice.load(str(ROOT / 'models' / 'piper' / f"{CONFIG['voice']}.onnx"))
         self.history = []
+        self.voices = {}  # voix étrangères de l'interprète, chargées au besoin
         self.lock = threading.Lock()  # une question à la fois
         self.think('Bonjour')  # charge le modèle tout de suite : la première fois peut prendre une minute
         self.history.clear()
@@ -144,13 +179,15 @@ class Assistant:
         return ' '.join(s.text.strip() for s in segments).strip()
 
     def think(self, question, state={'timer': 0}):
-        self.timer, self.play, self.follow = '', '', False  # ordres à transmettre au Cardputer
+        self.timer, self.play, self.follow, self.sound, self.courses = '', '', False, '', ''  # ordres pour le Cardputer
+        self.order, self.paced = '', ()
         direct = skills.handle(question, state)
         if direct:
             return self.act(question, direct)
         now = datetime.now()
         date = f'{DAYS[now.weekday()]} {now:%d/%m/%Y}, {now:%H:%M}'
-        place = f" Tu es à {CONFIG['city']}." if CONFIG['city'] else ''
+        city = skills.city(state)
+        place = f' Tu es à {city}.' if city else ''
         messages = [{'role': 'system', 'content': f'{PROMPT} Nous sommes le {date}.{place}'}] + self.history[-8:]
         messages.append({'role': 'user', 'content': question})
         usable = [text for _, text in tools.available().values()] + [m.TOOL for m in skills.tools().values()]
@@ -206,38 +243,102 @@ class Assistant:
         del self.history[:-8]
 
     def act(self, question, result):
-        self.timer, self.play, self.follow = result.timer, result.play, result.follow
+        self.timer, self.play, self.follow, self.sound = result.timer, result.play, result.follow, result.sound
+        self.courses, self.order, self.paced = result.courses, result.order, result.paced
         reply, emotion = result.reply, result.emotion
         if result.think:  # la skill fournit la matière, le modèle rédige
-            message = chat([{'role': 'system', 'content': PROMPT}, {'role': 'user', 'content': result.think}], [])
+            system = PROMPT.replace('une à trois phrases courtes', 'quelques phrases courtes') if result.length else PROMPT
+            message = chat([{'role': 'system', 'content': system}, {'role': 'user', 'content': result.think}], [],
+                           result.length or 250)
             reply, emotion = spoken(message.get('content', ''))
+            if result.tail:
+                reply = f'{reply} {result.tail}'
         self.remember(question, reply, emotion)
         return reply, emotion
 
-    def speak(self, text):
-        # Voix plus aiguë : dite plus lentement, puis rejouée d'autant plus vite
+    def paced_sound(self, pairs):
+        """Des mots placés à la seconde près, pour suivre le visage."""
+        said, placed, rate = {}, [], 22050
+        for at, text in pairs:
+            if text not in said:
+                with wave.open(io.BytesIO(self.speak(text))) as wav:
+                    rate = wav.getframerate()
+                    said[text] = np.frombuffer(wav.readframes(wav.getnframes()), dtype=np.int16)
+            placed.append((int(at * rate), said[text]))
+        out = np.zeros(max(start + len(sound) for start, sound in placed), dtype=np.int32)
+        for start, sound in placed:
+            out[start:start + len(sound)] += sound
+        return pack(np.clip(out, -30000, 30000).astype(np.int16), rate)
+
+    def foreign(self, text, path):
+        """La voix d'une autre langue, telle quelle."""
+        if path not in self.voices:
+            self.voices[path] = PiperVoice.load(str(path))
         raw = io.BytesIO()
         with wave.open(raw, 'wb') as wav:
-            self.voice.synthesize_wav(text, wav, SynthesisConfig(length_scale=PITCH))
+            self.voices[path].synthesize_wav(text, wav, SynthesisConfig(length_scale=1.1))
+        return raw.getvalue()
+
+    def interpret(self, pcm, mode):
+        """Une phrase en mode interprète. Renvoie None si on en sort pour une demande à Pixel."""
+        sound = np.frombuffer(pcm[:len(pcm) & ~1], dtype=np.int16).astype(np.float32) / 32768
+        segments, info = self.ear.transcribe(sound, language=None, vad_filter=True)
+        chances = dict(info.all_language_probs or [(info.language, 1)])
+        code = max(('fr', mode['code']), key=lambda c: chances.get(c, 0))  # l'une des deux seulement
+        if code != info.language:
+            segments, _ = self.ear.transcribe(sound, language=code, vad_filter=True)
+        heard = ' '.join(s.text.strip() for s in segments).strip()
+        mode['last'] = time.time()
+        if after_wake(heard) is not None:
+            skills.interprete.stop()
+            return None
+        if not heard:
+            return '', "Je n'ai rien entendu.", 'pensif', self.speak("Je n'ai rien entendu."), '', '', True
+        stopped = skills.interprete.STOP.search(heard)
+        if not stopped and len(sound) < RATE * 3:  # un mot seul est mal reconnu sans la langue : on réessaie en français
+            stopped = skills.interprete.STOP.search(self.listen(pcm, 'stop'))
+        if stopped:
+            skills.interprete.stop()
+            return heard, "D'accord, j'arrête de traduire.", 'joie', self.speak("D'accord, j'arrête de traduire."), '', '', False
+        target = mode['name'] if code == 'fr' else 'français'
+        message = chat([{'role': 'system', 'content': f'Tu es un interprète. Traduis en {target} la phrase donnée, '
+                         'fidèlement, sans y répondre ni rien ajouter. Réponds uniquement par la traduction.'},
+                        {'role': 'user', 'content': heard}], [])
+        reply = ' '.join(message.get('content', '').split()).strip(' «»"') or '...'
+        voice = self.foreign(reply, mode['voice']) if code == 'fr' else self.speak(reply)
+        return heard, reply, 'neutre', voice, '', '', True
+
+    def speak(self, text):
+        # Voix plus aiguë : dite plus lentement, puis rejouée d'autant plus vite
+        pitch, effect, _ = skills.voice()
+        pitch = pitch or PITCH
+        raw = io.BytesIO()
+        with wave.open(raw, 'wb') as wav:
+            self.voice.synthesize_wav(text, wav, SynthesisConfig(length_scale=pitch))
         raw.seek(0)
         with wave.open(raw) as wav:
             rate, sound = wav.getframerate(), np.frombuffer(wav.readframes(wav.getnframes()), dtype=np.int16)
-        high = np.interp(np.arange(0, len(sound), PITCH), np.arange(len(sound)), sound).astype(np.int16)
-        out = io.BytesIO()
-        with wave.open(out, 'wb') as wav:
-            wav.setnchannels(1)
-            wav.setsampwidth(2)
-            wav.setframerate(rate)
-            wav.writeframes(high.tobytes())
-        return out.getvalue()
+        high = effects(np.interp(np.arange(0, len(sound), pitch), np.arange(len(sound)), sound), rate, effect)
+        return pack(high, rate)
 
     def ask(self, pcm, wake=False, state={'timer': 0}):
         """Renvoie None si on attendait « Hey Pixel » et qu'il n'y est pas."""
         with self.lock:
-            self.timer, self.play, self.follow = '', '', False
-            heard = self.listen(pcm, 'Hey Pixel' if wake else None)
+            self.timer, self.play, self.follow, self.sound, self.courses = '', '', False, '', ''
+            self.order, self.paced = '', ()
+            mode = skills.interprete.active()
+            if mode and wake:  # l'écoute a repris : la conversation à traduire est finie
+                skills.interprete.stop()
+            elif mode:
+                result = self.interpret(pcm, mode)
+                if result:
+                    return result
+            words = skills.hint() or ''
+            heard = self.listen(pcm, f'Hey Pixel {words}'.strip() if wake else words or None)
             if wake:
                 said, heard = heard, after_wake(heard)
+                if heard is None and skills.expects(said):  # la réponse à un jeu
+                    heard = said
                 if heard is None:  # affiché pour le réglage, jamais enregistré
                     print(f'ignoré ({len(pcm) / RATE / 2:.1f} s) : {said or "rien de compréhensible"}', flush=True)
                     return None
@@ -245,9 +346,12 @@ class Assistant:
                     return '', 'Oui ?', 'joie', self.speak('Oui ?'), '', '', True
             if not heard:
                 reply, emotion = "Je n'ai rien entendu.", 'triste'
+                self.follow = skills.waiting()  # la partie continue
             else:
                 reply, emotion = self.think(heard, state)
-            return heard, reply, emotion, self.speak(reply), self.timer, self.play, self.follow or reply.rstrip(' "»').endswith('?')
+            sound = (Path(self.sound).read_bytes() if self.sound else
+                     self.paced_sound(self.paced) if self.paced else self.speak(reply))
+            return heard, reply, emotion, sound, self.timer, self.play, self.play != 'sommeil' and (self.follow or reply.rstrip(' "»').endswith('?'))
 
 
 def token():
@@ -270,6 +374,7 @@ def discovery(secret, host):
             data, sender = udp.recvfrom(128)
             if data.startswith(b'ZABAI? ') and 7 < len(data) <= 71:
                 udp.sendto(b'ZABAI! ' + sign(secret, data[7:]).encode(), sender)
+                print(f'le Cardputer cherche le PC ({sender[0]})', flush=True)
         except OSError:
             time.sleep(1)
 
@@ -290,19 +395,38 @@ def serve(assistant, host='0.0.0.0'):
                 return self.send_error(403)
             try:
                 if self.path == '/say':
-                    text = skills.say(body.decode('ascii', 'replace'))
+                    wanted = body.decode('utf-8', 'replace')
+                    said = skills.due() if wanted == 'due' else None
+                    text = said.reply if said else skills.say(wanted)
+                    if wanted == 'due' and not said:
+                        self.send_response(204)
+                        return self.end_headers()
                     if not text:
                         return self.send_error(400)
                     with assistant.lock:
                         sound = assistant.speak(text)
                     self.send_response(200)
+                    if said:
+                        print(f'annonce : {text}', flush=True)
+                        self.send_header('X-Emotion', said.emotion)
+                        if said.play:
+                            self.send_header('X-Play', said.play)
+                        if said.follow:
+                            self.send_header('X-Follow', '1')
                     self.send_header('Content-Type', 'audio/wav')
                     self.send_header('Content-Length', str(len(sound)))
                     self.end_headers()
                     return self.wfile.write(sound)
                 wake = self.headers.get('X-Wake') == '1'
                 left = self.headers.get('X-Timer', '')
-                result = assistant.ask(body, wake, {'timer': int(left) if left.isdigit() else 0})
+                courses = self.headers.get('X-Courses')
+                courses = None if courses is None else urllib.parse.unquote(courses)
+                city = urllib.parse.unquote(self.headers.get('X-City', ''))[:60]
+                calendar = self.headers.get('X-Calendar')
+                if calendar is not None:
+                    calendar = skills.agenda.parse(urllib.parse.unquote(calendar))
+                result = assistant.ask(body, wake, {'timer': int(left) if left.isdigit() else 0, 'courses': courses,
+                                                    'city': city, 'calendar': calendar})
                 if result is None:  # rien n'est gardé ni affiché
                     self.send_response(204)
                     return self.end_headers()
@@ -323,8 +447,14 @@ def serve(assistant, host='0.0.0.0'):
                 self.send_header('X-Play', play)
             if follow:
                 self.send_header('X-Follow', '1')
+            if assistant.courses:
+                self.send_header('X-Courses', urllib.parse.quote(assistant.courses))
+            if assistant.order:
+                self.send_header('X-Do', urllib.parse.quote(assistant.order))
             self.end_headers()
-            self.wfile.write(sound)
+            # Par morceaux : le délai vaut pour chacun, pas pour les trois mégaoctets d'un long son
+            for start in range(0, len(sound), 65536):
+                self.wfile.write(sound[start:start + 65536])
 
     print(f'assistant prêt sur le port {PORT}')
     ThreadingHTTPServer((host, PORT), Handler).serve_forever()

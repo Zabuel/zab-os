@@ -7,7 +7,7 @@ import tools
 
 from . import Result
 
-ABOUT = "L'horoscope : demande-le moi, je te demande ton signe et je cherche sur internet."
+ABOUT = 'Horoscope : mon horoscope.'
 SIGNS = {'Bélier': 'b[ée]lier', 'Taureau': 'taureau', 'Gémeaux': 'g[ée]meaux', 'Cancer': 'cancer', 'Lion': 'lion',
          'Vierge': 'vierge', 'Balance': 'balance', 'Scorpion': 'scorpion', 'Sagittaire': 'sagittaire',
          'Capricorne': 'capricorne', 'Verseau': 'verseau', 'Poissons': 'poissons?'}
