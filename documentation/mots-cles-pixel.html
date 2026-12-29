@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pixel : les mots clés</title>
+<meta name="claude:search" content="Aide-mémoire des phrases qui déclenchent chaque skill de l'assistant vocal Pixel sur Cardputer. Un champ permet de filtrer par mot. Les skills sont rangées par rubrique, avec mots clés et exemples.">
+<style>
+:root{--bg:#f6f6f3;--card:#fff;--ink:#1c1d1a;--soft:#62655c;--line:#dedfd8;--chip:#e9efe6;--accent:#2f6b3f}
+@media (prefers-color-scheme:dark){:root{--bg:#141512;--card:#1d1f1a;--ink:#e9eae4;--soft:#a2a698;--line:#33362d;--chip:#27302a;--accent:#8fd19e}}
+:root[data-theme=dark]{--bg:#141512;--card:#1d1f1a;--ink:#e9eae4;--soft:#a2a698;--line:#33362d;--chip:#27302a;--accent:#8fd19e}
+:root[data-theme=light]{--bg:#f6f6f3;--card:#fff;--ink:#1c1d1a;--soft:#62655c;--line:#dedfd8;--chip:#e9efe6;--accent:#2f6b3f}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,sans-serif}
+main{max-width:1000px;margin:auto;padding:24px 16px 48px}
+h1{margin:0 0 4px;font-size:26px}header p{margin:0 0 14px;color:var(--soft)}
+input{width:100%;box-sizing:border-box;padding:10px 12px;font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:8px}
+h2{font-size:13px;text-transform:uppercase;letter-spacing:.08em;color:var(--accent);margin:28px 0 10px}
+section{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:12px;align-items:start}
+section h2{grid-column:1/-1;margin-bottom:0}
+article{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;min-width:0}
+h3{margin:0 0 8px;font-size:16px}ul{list-style:none;margin:0;padding:0}
+.keys{display:flex;flex-wrap:wrap;gap:5px}.keys li{background:var(--chip);border-radius:6px;padding:2px 8px;font-size:13px}
+.ex{margin-top:10px}.ex li{margin:2px 0}.note{margin:10px 0 0;color:var(--soft);font-size:13px}
+[hidden]{display:none!important}
+</style></head><body><main>
+<header><h1>Pixel : les mots clés</h1>
+<p>Dis « Hey Pixel » puis la phrase, ou maintiens R. Après une question de Pixel, réponds directement.</p>
+<input id="q" type="search" placeholder="Filtrer : pluie, réveil, liste…" aria-label="Filtrer les skills"></header>
+<section><h2>Au quotidien</h2>
+<article><h3>Calendrier</h3><ul class="keys"><li>anniversaire, rendez-vous, rdv, agenda, calendrier</li><li>qu&#x27;est-ce que j&#x27;ai / qu&#x27;ai-je (+ jour ou semaine)</li><li>c&#x27;est quand</li></ul><ul class="ex"><li>« Retiens que l&#x27;anniversaire de Marie est le 3 mars »</li><li>« Ajoute un rendez-vous chez le coiffeur le 12 janvier à 14 h 30 »</li><li>« Qu&#x27;est-ce que j&#x27;ai demain ? »</li><li>« C&#x27;est quand l&#x27;anniversaire de Marie ? »</li><li>« Supprime le rendez-vous dentiste »</li></ul><p class="note">Il faut une date. Les évènements ne sonnent pas : ils sont dits au briefing.</p></article>
+<article><h3>Rappels</h3><ul class="keys"><li>rappelle-moi, préviens-moi + une heure</li><li>mes rappels</li><li>annule les rappels</li></ul><ul class="ex"><li>« Rappelle-moi à 19 h d&#x27;appeler Paul »</li><li>« Quels sont mes rappels ? »</li><li>« Annule les rappels »</li></ul><p class="note">Avec une date plutôt qu&#x27;une heure, c&#x27;est le calendrier qui prend.</p></article>
+<article><h3>Réveil</h3><ul class="keys"><li>réveille-moi</li><li>mets / règle / programme un réveil, une alarme + une heure</li></ul><ul class="ex"><li>« Réveille-moi à 7 h »</li><li>« Mets un réveil à 6 h 30 »</li></ul><p class="note">24 h au plus. Alarme armée : Pixel n&#x27;entend plus, Esc annule.</p></article>
+<article><h3>Minuteur</h3><ul class="keys"><li>minuteur, minuterie, timer, compte à rebours, chrono + durée</li><li>préviens-moi dans</li><li>combien de temps reste</li><li>annule</li></ul><ul class="ex"><li>« Minuteur dix minutes »</li><li>« Préviens-moi dans 20 minutes »</li><li>« Combien de temps reste-t-il au minuteur ? »</li><li>« Annule le minuteur »</li></ul></article>
+<article><h3>Pomodoro</h3><ul class="keys"><li>pomodoro (+ arrête, combien, reste)</li><li>oui / non quand il demande de reprendre</li></ul><ul class="ex"><li>« Lance un pomodoro »</li><li>« Arrête le pomodoro »</li></ul></article>
+<article><h3>Liste de courses</h3><ul class="keys"><li>ajoute / mets / note … à la liste</li><li>enlève / raye … de la liste</li><li>vide la liste</li><li>lis ma liste</li></ul><ul class="ex"><li>« Ajoute du lait à la liste »</li><li>« Raye le lait de la liste »</li><li>« Lis ma liste de courses »</li><li>« Vide la liste »</li></ul></article>
+<article><h3>Notes</h3><ul class="keys"><li>note que, prends note</li><li>lis / relis mes notes</li></ul><ul class="ex"><li>« Note que la réunion est jeudi »</li><li>« Lis-moi mes notes »</li></ul></article>
+<article><h3>Mémoire des objets</h3><ul class="keys"><li>retiens que, souviens-toi que, mémorise que</li><li>où est / où sont</li><li>qu&#x27;as-tu retenu</li><li>oublie</li></ul><ul class="ex"><li>« Retiens que la voiture est au niveau 2 »</li><li>« Où est la voiture ? »</li><li>« Qu&#x27;est-ce que tu as retenu ? »</li><li>« Oublie la voiture »</li></ul></article>
+<article><h3>Briefing du matin</h3><ul class="keys"><li>briefing</li><li>résumé du matin, de la journée</li><li>le point du jour</li></ul><ul class="ex"><li>« Fais-moi le briefing »</li><li>« Fais le point du matin »</li></ul><p class="note">Météo, rappels, calendrier, anniversaires proches, actualités.</p></article>
+</section><section><h2>Ambiance et bien-être</h2>
+<article><h3>Sons pour dormir</h3><ul class="keys"><li>mets / lance / joue + bruit blanc, rose, brun, pluie, orage, vagues, mer, vent, feu de camp, cheminée, ventilateur</li><li>quoi pour dormir</li></ul><ul class="ex"><li>« Mets la pluie pendant 20 minutes »</li><li>« Lance le bruit des vagues »</li><li>« Qu&#x27;est-ce que tu peux mettre pour dormir ? »</li></ul><p class="note">30 minutes si aucune durée n&#x27;est dite.</p></article>
+<article><h3>Respiration guidée</h3><ul class="keys"><li>exercice / séance de respiration, respiration guidée, cohérence cardiaque, aide-moi à me calmer</li></ul><ul class="ex"><li>« Fais un exercice de respiration »</li><li>« Aide-moi à me calmer »</li></ul></article>
+<article><h3>Histoires</h3><ul class="keys"><li>raconte une histoire, histoire du soir, histoire pour dormir</li></ul><ul class="ex"><li>« Raconte-moi une histoire »</li><li>« Raconte-moi une histoire du soir »</li></ul><p class="note">L&#x27;histoire du soir se termine par le sommeil.</p></article>
+</section><section><h2>Commander le Cardputer</h2>
+<article><h3>Sommeil</h3><ul class="keys"><li>dors, bonne nuit, endors-toi, va dormir, fais dodo, mets-toi en veille</li></ul><ul class="ex"><li>« Dors »</li><li>« Bonne nuit »</li></ul><p class="note">La phrase doit commencer par l&#x27;ordre. « Hey Pixel » ou une demande le réveille.</p></article>
+<article><h3>Ouvrir une application</h3><ul class="keys"><li>ouvre, lance, démarre, affiche, va dans + nom de l&#x27;application</li></ul><ul class="ex"><li>« Ouvre le métronome »</li><li>« Mets la radio »</li><li>« Ouvre le calendrier »</li><li>« Lance la calculatrice »</li></ul><p class="note">Esc dans l&#x27;application ramène à l&#x27;assistant.</p></article>
+<article><h3>Volume et luminosité</h3><ul class="keys"><li>plus fort, moins fort, parle doucement, monte / baisse le volume, la luminosité</li><li>volume à …</li></ul><ul class="ex"><li>« Parle moins fort »</li><li>« Monte le volume »</li><li>« Volume à 50 »</li><li>« Baisse la luminosité »</li></ul></article>
+<article><h3>Voix rigolotes</h3><ul class="keys"><li>parle comme / voix de robot, géant, ogre, souris, lutin, hélium, fantôme</li><li>voix normale</li></ul><ul class="ex"><li>« Parle comme un robot »</li><li>« Prends une voix de fantôme »</li><li>« Reprends ta voix normale »</li></ul></article>
+</section><section><h2>Savoir et langues</h2>
+<article><h3>Calculs et conversions</h3><ul class="keys"><li>combien font, calcule, plus, moins, fois, divisé par</li><li>pour cent de</li><li>… en … (unités)</li></ul><ul class="ex"><li>« Combien font 12 fois 8 ? »</li><li>« 15 pour cent de 80 »</li><li>« 10 miles en kilomètres »</li></ul></article>
+<article><h3>Traduction</h3><ul class="keys"><li>comment dit-on … en …, traduis … en …, ça se dit comment en …</li></ul><ul class="ex"><li>« Comment dit-on merci en japonais ? »</li><li>« Traduis bonne journée en anglais »</li></ul></article>
+<article><h3>Interprète</h3><ul class="keys"><li>fais l&#x27;interprète, mode interprète, mode traduction, sois mon interprète + langue</li><li>stop pour sortir</li></ul><ul class="ex"><li>« Fais l&#x27;interprète en japonais »</li><li>« Mode interprète anglais »</li></ul><p class="note">La voix de la langue doit être installée (install.bat --langues).</p></article>
+</section><section><h2>Pour s&#x27;amuser</h2>
+<article><h3>Jeux</h3><ul class="keys"><li>chifoumi, pierre feuille ciseaux</li><li>devine un nombre</li><li>boule magique, est-ce que je devrais</li><li>pile ou face</li><li>lance un dé</li></ul><ul class="ex"><li>« Chifoumi »</li><li>« Devine un nombre »</li><li>« Est-ce que je devrais sortir ? »</li><li>« Pile ou face »</li><li>« Lance un dé »</li></ul><p class="note">« Stop » ou « abandonne » arrête la partie.</p></article>
+<article><h3>Animations</h3><ul class="keys"><li>fais / montre / joue + joie, surprise, triste, pensif, fâché, clin d&#x27;œil, grimace, tournis, bâille, rire, animations</li><li>danse, rigole, souris</li></ul><ul class="ex"><li>« Danse »</li><li>« Fais un clin d&#x27;œil »</li><li>« Fais une grimace »</li><li>« Montre tes animations »</li></ul><p class="note">« Je suis triste » ne déclenche rien : il faut un ordre.</p></article>
+<article><h3>Blagues</h3><ul class="keys"><li>blague</li></ul><ul class="ex"><li>« Raconte une blague »</li></ul><p class="note">« Fais-moi rire » fait rire Pixel au lieu de raconter la blague.</p></article>
+<article><h3>Compliment ou clash</h3><ul class="keys"><li>compliment, dis-moi quelque chose de gentil</li><li>clash, taquine-moi, une vanne</li></ul><ul class="ex"><li>« Fais-moi un compliment »</li><li>« Clash-moi »</li></ul></article>
+<article><h3>Horoscope</h3><ul class="keys"><li>horoscope (+ signe)</li></ul><ul class="ex"><li>« Mon horoscope »</li><li>« Horoscope du lion »</li></ul><p class="note">Demande la recherche internet.</p></article>
+<article><h3>Bruits</h3><ul class="keys"><li>rot, rototo, burp</li><li>pet, prout, fart</li><li>fais un …</li></ul><ul class="ex"><li>« Fais un rot »</li><li>« Fais un pet »</li></ul></article>
+</section><section><h2>Aide</h2>
+<article><h3>Que sais-tu faire ?</h3><ul class="keys"><li>que sais-tu faire, que peux-tu faire, tes capacités, à quoi tu sers</li></ul><ul class="ex"><li>« Que sais-tu faire ? »</li></ul></article>
+</section>
+<section><h2>Sans mot clé fixe</h2><article><h3>Météo, Wikipédia, recherche, actualités</h3><p>C'est le modèle qui décide. Demande normalement : « Quel temps fera-t-il demain à Paris ? », « Cherche sur internet… », « Quelles sont les actualités ? ».</p></article><article><h3>Humeur</h3><p>Aucun mot : secoue le Cardputer, ou laisse passer 23 h.</p></article></section>
+<p id="none" hidden>Aucune skill ne correspond.</p>
+</main><script>
+const plain=t=>t.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+q.addEventListener('input',()=>{const w=plain(q.value.trim());let n=0;
+document.querySelectorAll('article').forEach(a=>{a.hidden=!plain(a.textContent).includes(w);if(!a.hidden)n++});
+document.querySelectorAll('section').forEach(s=>s.hidden=!s.querySelector('article:not([hidden])'));none.hidden=n>0});
+</script></body></html>
