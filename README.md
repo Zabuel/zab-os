@@ -8,6 +8,10 @@
 - `firmware/lib/CardputerWifi/` : réseaux Wi-Fi enregistrés sur la carte SD.
 - `flasher/` : application Windows qui écrit un `.bin` par le port COM.
 
+## Arborescence du menu
+
+![Arborescence du menu de zab-os : les dossiers en vert, les applications en blanc](documentation/arborescence-menu.png)
+
 ## zab-os (`firmware/`)
 
 Un seul firmware avec tout : au démarrage, un menu en tuiles, rangé en dossiers.
