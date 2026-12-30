@@ -16,6 +16,7 @@
 #include "storage.h"
 #include "wav.h"
 #include "widgets.h"
+#include "screenshot.h"
 
 namespace {
 
@@ -163,6 +164,7 @@ void drawScreen(size_t count, const String& key, const String& name) {
 // Codes des touches qui viennent d'etre enfoncees
 std::vector<uint8_t> newKeys(std::vector<Point2D_t>& previous) {
     M5Cardputer.update();
+    Screenshot::poll();
     auto& keyboard = M5Cardputer.Keyboard;
     std::vector<uint8_t> codes;
     for (const Point2D_t& position : keyboard.keyList()) {

@@ -14,6 +14,7 @@
 #include "player.h"
 #include "usbport.h"
 #include "widgets.h"
+#include "screenshot.h"
 
 namespace {
 
@@ -181,6 +182,7 @@ void loopUi(const Link& link) {
     drawScreen(link, french);
     while (true) {
         M5Cardputer.update();
+        Screenshot::poll();
         const std::vector<Point2D_t> pressed = keyboard.keyList();
         auto isIn = [](const std::vector<Point2D_t>& list, const Point2D_t& p) {
             return std::find(list.begin(), list.end(), p) != list.end();

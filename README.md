@@ -19,6 +19,10 @@ Un seul firmware avec tout : au démarrage, un menu en tuiles, rangé en dossier
 petite flèche), `↑` ou Del remonte d'un niveau, Esc revient au premier niveau. `-` / `=` règlent la
 luminosité, `C` change la couleur, `H` affiche l'aide.
 
+**Capture d'écran** : le bouton `G0` (BtnGO), dans n'importe quelle application, enregistre l'écran dans
+`/zab/screenshot/shot-0001.bmp` (240 × 135) sur la carte SD. La lumière clignote une fois quand c'est fait, trois fois en
+cas d'échec (pas de carte). Le bouton est sans effet en mode `USB Drive`.
+
 Au lancement, le code PIN est demandé une fois et le Wi-Fi est connecté pour toutes les applis. Sans réseau qui
 réponde, la configuration du Wi-Fi s'ouvre ; `Esc` la passe (comme à la demande du code) : c'est le **mode local**,
 où les applis qui ont besoin du Wi-Fi sont cachées. Elles portent de petites barres à côté de leur nom : Web Radio,

@@ -12,6 +12,7 @@
 #include "player.h"
 #include "usbport.h"
 #include "widgets.h"
+#include "screenshot.h"
 
 namespace {
 
@@ -96,6 +97,7 @@ void runUsbDrive() {
         CardputerWifi::showAndWait("No SD card", "Insert a card");
         return;
     }
+    Screenshot::enable(false);  // le PC ecrit sur la carte ; on ne sort d'ici qu'en redemarrant
     WiFi.disconnect(true);
     WiFi.mode(WIFI_OFF);
 

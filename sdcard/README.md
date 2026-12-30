@@ -11,5 +11,5 @@ Copier le dossier `zab/` à la racine de la carte (lecteur de cartes, ou `USB Dr
 | `zab/soundbox/` | bruitages, fabriqués par `tools/make_sounds.py` | Sound Box |
 | `zab/soundfont/` | banque de sons à ajouter soi-même ([voir ici](zab/soundfont/README.md)) | lecteur MIDI |
 
-Le reste (réglages, Wi-Fi, mémos, notes) est créé par zab-os à l'usage. Le code secret de l'assistant,
+Le reste (réglages, Wi-Fi, mémos, notes, captures d'écran) est créé par zab-os à l'usage. Le code secret de l'assistant,
 `zab/assistant/token.txt`, est écrit par `assistant-server/setup.py`.

@@ -13,6 +13,7 @@
 #include "config.h"
 #include "dates.h"
 #include "player.h"
+#include "screenshot.h"
 #include "widgets.h"
 
 namespace {
@@ -120,6 +121,7 @@ bool nap(uint32_t seconds) {
     esp_sleep_enable_gpio_wakeup();
     esp_sleep_enable_timer_wakeup(uint64_t(seconds) * 1000000);
     esp_light_sleep_start();
+    Screenshot::forget();  // G0 qui reveille ne fait pas de capture
     const bool key = esp_sleep_get_wakeup_cause() == ESP_SLEEP_WAKEUP_GPIO;
 
     esp_sleep_disable_wakeup_source(ESP_SLEEP_WAKEUP_ALL);

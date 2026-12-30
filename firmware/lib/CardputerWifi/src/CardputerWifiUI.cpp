@@ -9,6 +9,7 @@ constexpr size_t MAX_PIN = 32;
 uint16_t accent = YELLOW;
 bool escapeSeen = false;
 void (*idling)() = nullptr;
+void (*everywhere)() = nullptr;
 bool dark = false;
 uint8_t litBrightness = 0;  // a retablir au reveil
 lgfx::LovyanGFX* target = nullptr;  // image en cours de composition
@@ -160,6 +161,7 @@ bool screenAsleep() { return dark; }
 Keys readKeys() {
     static std::vector<Point2D_t> previous;
     if (idling) idling();
+    if (everywhere) everywhere();
     M5Cardputer.update();
     auto& keyboard = M5Cardputer.Keyboard;
     const bool upper = keyboard.keysState().shift || keyboard.keysState().ctrl ||
@@ -209,6 +211,7 @@ void setAccentColor(uint16_t color) { accent = color; }
 uint16_t accentColor() { return accent; }
 void clearEscape() { escapeSeen = false; }
 void setIdle(void (*idle)()) { idling = idle; }
+void setAlways(void (*always)()) { everywhere = always; }
 bool escaped() { return escapeSeen; }
 
 void showAndWait(const String& heading, const String& body) {

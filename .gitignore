@@ -23,5 +23,6 @@ sdcard/zab/config/
 sdcard/zab/assistant/
 sdcard/zab/notes/
 sdcard/zab/notepad/
+sdcard/zab/screenshot/
 assistant-server/state.json
 assistant-server/cache_tv.zip

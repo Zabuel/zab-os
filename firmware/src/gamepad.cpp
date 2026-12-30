@@ -14,6 +14,7 @@
 #include "player.h"
 #include "usbport.h"
 #include "widgets.h"
+#include "screenshot.h"
 
 namespace {
 
@@ -159,6 +160,7 @@ void loopUi(bool ble) {
     drawScreen(ble);
     while (true) {
         M5Cardputer.update();
+        Screenshot::poll();
         const std::vector<Point2D_t> pressed = keyboard.keyList();
         if (pressed.empty()) armed = true;  // l'Entree du menu ne compte pas
 

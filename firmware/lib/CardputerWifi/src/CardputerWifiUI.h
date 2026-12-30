@@ -51,6 +51,8 @@ void setLandscape();
 bool promptUnlock(bool allowSetup = true, const char* footer = nullptr);
 // Appele a chaque lecture du clavier (nullptr : rien)
 void setIdle(void (*idle)());
+// Comme setIdle, mais jamais remplace par un ecran : pour ce qui doit marcher partout
+void setAlways(void (*always)());
 
 // Redemande le code, meme deja saisi, avant de montrer un secret. Del sur une
 // saisie vide (ou Tab, ou Esc) abandonne. La carte SD doit etre montee.

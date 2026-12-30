@@ -10,6 +10,7 @@
 #include "hidlink.h"
 #include "icons.h"
 #include "player.h"
+#include "screenshot.h"
 
 namespace {
 
@@ -284,6 +285,7 @@ void showHelp() {
         "Del : Go back",
         "- / = : Brightness",
         "C : Change the color",
+        "G0 : Screenshot",
         "Esc : First level",
     };
     Player::drawHelp(LINES, sizeof(LINES) / sizeof(LINES[0]), 0);
@@ -499,6 +501,8 @@ void setup() {
     M5Cardputer.begin(M5.config(), true);
     esp_register_shutdown_handler(keepSession);
     SerialLink::begin();
+    Screenshot::begin();
+    CardputerWifi::setAlways(Screenshot::poll);
     CardputerWifi::setLandscape();
     M5Cardputer.Display.setFont(&fonts::Font2);
     if (CardputerWifi::beginSD()) {
