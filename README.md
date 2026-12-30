@@ -54,6 +54,10 @@ et une ligne dans le tableau de `main.cpp` avec son icône (`icons.cpp`).
 
 ### Listes de radios
 
+<p>
+  <img src="documentation/screens/web-radio.png" width="240" alt="Web Radio">
+</p>
+
 La touche `L` affiche les listes, c'est-à-dire les fichiers `/zab/radio/zab-radio-<liste>.json` de
 la carte SD : ajouter un fichier suffit pour avoir une liste de plus (80 stations au plus) :
 
@@ -76,6 +80,10 @@ Dans `zab-os`, la web radio se pilote avec `;` `.` (volume), `,` `/` (station), 
 et Esc (menu).
 
 ### Lecteur de musique
+
+<p>
+  <img src="documentation/screens/mp3-player.png" width="240" alt="Music Player">
+</p>
 
 **Music Player** lit les fichiers `.mp3`, `.flac` et `.mid` d'un dossier de la carte SD (sans les sous-dossiers),
 dans l'ordre alphabétique (FLAC en 44,1 ou 48 kHz de préférence). `,` `/` morceau précédent / suivant, `;` `.` volume, `P` ou espace pause, `[` `]` recul et avance de
@@ -111,6 +119,10 @@ Tout est rangé sous `/zab` : `config/` (réglages et Wi-Fi), `radio/` (listes),
 
 ### Accordeur
 
+<p>
+  <img src="documentation/screens/guitar-tuner.png" width="240" alt="Guitar Tuner">
+</p>
+
 **Guitar Tuner** écoute le micro et affiche la note jouée (C à B, avec l'octave), sa fréquence
 et un curseur : à gauche la corde est trop basse, à droite trop haute, au centre, avec le cartouche
 `IN TUNE`, elle est juste (à 5 centièmes de demi-ton près). Il reconnaît toute note de 55 à 1000 Hz, donc tout
@@ -122,10 +134,18 @@ Monte-le si le son est faible, baisse-le s'il sature.
 
 ### Métronome
 
+<p>
+  <img src="documentation/screens/metronome.png" width="240" alt="Metronome">
+</p>
+
 `,` `/` tempo (30 à 260 BPM, maintenir pour aller vite), `;` `.` volume, `P` ou espace
 arrêt / reprise. Le tempo est retenu.
 
 ### Mémos vocaux
+
+<p>
+  <img src="documentation/screens/voice-memo.png" width="240" alt="Voice Memo">
+</p>
 
 **Voice Memo** : `R` enregistre (`R` ou Entrée pour arrêter), puis demande le nom ; Esc abandonne
 après confirmation. `L` affiche la liste : `P` écoute, `D` supprime après confirmation. Les
@@ -138,6 +158,12 @@ lecture, le décompte, l'enregistrement ou le serveur. N'importe quelle touche l
 effet. L'alarme d'un décompte le rallume aussi.
 
 ## Stopwatch, Countdown et Pomodoro
+
+<p>
+  <img src="documentation/screens/stopwatch.png" width="240" alt="Stopwatch">
+  <img src="documentation/screens/countdown.png" width="240" alt="Countdown">
+  <img src="documentation/screens/pomodoro.png" width="240" alt="Pomodoro">
+</p>
 
 Affichage en pixels (`MM:SS.CC` pour le chrono, `HH:MM:SS` après une heure et pour le compte à rebours, `MM:SS` pour le Pomodoro) dans la couleur de `zab-os`. `H` affiche l'aide, Esc revient au menu
 (ce qui arrête le décompte : il ne continue pas en arrière-plan).
@@ -153,6 +179,12 @@ l'arrête. La durée du compte à rebours et le choix du Pomodoro sont retenus.
 
 ## World Clock, Weather, Spirit Level et Sound Meter
 
+<p>
+  <img src="documentation/screens/worldclock.png" width="240" alt="World Clock">
+  <img src="documentation/screens/spirit-level.png" width="240" alt="Spirit Level">
+  <img src="documentation/screens/sound-meter.png" width="240" alt="Sound Meter">
+</p>
+
 | Appli | Touches |
 |---|---|
 | World Clock | Flèches gauche / droite : pays ; haut / bas : continent. `W` : choisir le Wi-Fi. La dernière ville vue sur chaque continent est retenue |
@@ -165,6 +197,10 @@ nom cherché et les coordonnées de la ville. Le sonomètre n'est pas étalonné
 indicatifs.
 
 ## TV Remote
+
+<p>
+  <img src="documentation/screens/tv-remote.png" width="240" alt="TV Remote">
+</p>
 
 Télécommande infrarouge. Vise la TV avec la tranche supérieure du Cardputer.
 
@@ -198,11 +234,19 @@ Le nombre de jours avant chaque événement (gauche / droite pour changer). `L` 
 
 ## Relax (Audio)
 
+<p>
+  <img src="documentation/screens/relax.png" width="240" alt="Relax">
+</p>
+
 Des sons calmes calculés en direct : bruits blanc, rose et brun, pluie, orage, vagues, vent, feu de camp,
 chauffage de voiture (Fan). Gauche / droite pour changer, `P` ou Espace pour la pause, haut / bas pour le
 volume, `T` pour l'arrêt automatique (15, 30, 60 ou 90 min), `C` / `V` pour le visualiseur, `H` l'aide.
 
 ## Fireworks (Audio > Relaxation)
+
+<p>
+  <img src="documentation/screens/fireworks.png" width="240" alt="Fireworks">
+</p>
 
 Un feu d’artifice au-dessus de la ville, avec son reflet dans l’eau : sifflement, détonation et crépitement
 calculés par le Cardputer. De temps en temps, trois jets d’étincelles jaillissent du sol, et éclats comme
@@ -211,6 +255,11 @@ flèches règlent le volume et la luminosité, `B` mesure les performances (rés
 `/zab/fireworks-bench.txt`), `H` affiche l’aide.
 
 ## Car Travel (Audio > Relaxation)
+
+<p>
+  <img src="documentation/screens/car-travel.png" width="240" alt="Car Travel : la route">
+  <img src="documentation/screens/car-travel-2.png" width="240" alt="Car Travel : la liste du trajet">
+</p>
 
 Un trajet en voiture à écouter, tiré au hasard : ville, campagne, route, autoroute (tunnels, péage) puis
 retour en ville, environ trois quarts d'heure, et un nouveau départ à l'arrivée. Boîte 6 rapports,
@@ -251,6 +300,11 @@ pluie, gris foncé sous l’orage, et tout le décor s’éclaircit le jour. L�
 sans elle, on roule en début d’après-midi. Le réglage `Weather : Sunny` veut dire temps clair.
 
 ## Assistant
+
+<p>
+  <img src="documentation/screens/pixel-aiassistant.png" width="240" alt="Pixel attend le mot d'appel">
+  <img src="documentation/screens/pixel-aiassistant2.png" width="240" alt="Pixel écoute">
+</p>
 
 Un assistant vocal à visage expressif. Tout ce qui est écoute, réflexion et voix tourne sur le PC
 (`assistant-server/`) : le lancer avec `assistant-server/start.bat` (raccourci « Serveur Assistant Cardputer » sur le
@@ -330,6 +384,10 @@ Il sait aussi :
 L'application **Calendar** (menu Clock) montre un mois, les évènements d'un jour et ceux à venir ; elle les
 garde dans `/zab/config/zab-calendar.json` sur la carte.
 
+<p>
+  <img src="documentation/screens/calendar.png" width="240" alt="Calendar">
+</p>
+
 Au repos il vit sa vie : petites surprises, ennui si on l'oublie, joie au retour, un mot sur l'heure
 après 23 h, et le tournis si on le secoue.
 
@@ -337,6 +395,10 @@ L'assistant connaît la date et peut consulter la météo, Wikipédia et le web 
 questions-là sortent du réseau local.
 
 ## Alarm
+
+<p>
+  <img src="documentation/screens/alarm.png" width="240" alt="Alarm">
+</p>
 
 Règle l'heure avec les chiffres ou les flèches, puis Entrée arme le réveil. Après quelques secondes le
 Cardputer passe en veille légère (écran, son et Wi-Fi coupés) et repart à l'heure dite. Une touche
@@ -349,6 +411,11 @@ reprendre) ; le fuseau est celui de la France, ou la règle POSIX de la clé `ti
 t'y fier.
 
 ## Calculator et Converter
+
+<p>
+  <img src="documentation/screens/calculator.png" width="240" alt="Calculator">
+  <img src="documentation/screens/converter.png" width="240" alt="Converter">
+</p>
 
 **Calculator** : tape le calcul, Entrée le résout, avec priorités et parenthèses. `=` ou `+`
 additionne, `x` ou `*` multiplie, `[ ]` ou `( )` parenthèses, `^` puissance, `r` racine, `%` divise
@@ -366,6 +433,10 @@ les rafraîchit ; ils sont gardés dans
 
 ## Morse
 
+<p>
+  <img src="documentation/screens/morse.png" width="240" alt="Morse">
+</p>
+
 Tape un message (lettres, chiffres, ponctuation), Entrée le joue : son, lampe à l'écran, LED RGB du
 Cardputer, caractère en cours avec ses points et traits. Del arrête. Flèches haut / bas : volume ;
 gauche / droite : vitesse (8 mots par minute au départ). `Fn` + ces touches tape `;` `.` `,` `/`.
@@ -375,6 +446,10 @@ LED sont actifs à chaque lancement. La LED partageant l'alimentation du rétro�
 
 ## Batterie
 
+<p>
+  <img src="documentation/screens/charge.png" width="240" alt="Charge">
+</p>
+
 Le niveau est en haut à droite, près du Wi-Fi (rouge sous 15 %), avec le pourcentage dans le menu. Il
 est estimé d'après la tension : il reste approximatif, surtout câble branché.
 
@@ -382,6 +457,10 @@ est estimé d'après la tension : il reste approximatif, surtout câble branché
 éteint après 30 secondes (une touche le rallume). Le câble USB doit être branché et l'interrupteur sur ON.
 
 ## Notepad
+
+<p>
+  <img src="documentation/screens/notepad.png" width="240" alt="Notepad">
+</p>
 
 Des notes en texte UTF-8 dans `/zab/notepad/`, à lire aussi sur le PC. Dans la liste : `N` nouvelle,
 Entrée ouvrir, `R` renommer, `D` supprimer, `H` aide. Dans une note, on tape directement ;
@@ -391,6 +470,10 @@ frappe (`*` : pas encore enregistrée). Au-delà de 6000 caractères environ, é
 
 ## QR Code
 
+<p>
+  <img src="documentation/screens/qrcode.png" width="240" alt="QR Code">
+</p>
+
 Affiche un code à scanner avec un téléphone : un texte ou un lien tapé au clavier (150 caractères,
 les 20 derniers sont gardés dans `/zab/config/zab-qr.json`), ou l'accès à un Wi-Fi enregistré. Pour un
 Wi-Fi le code PIN est redemandé, car qui scanne obtient le mot de passe. `D` supprime un texte
@@ -398,11 +481,31 @@ enregistré, `H` l'aide (`Fn + H` pendant la saisie).
 
 ## Dice (Game)
 
+<p>
+  <img src="documentation/screens/dice.png" width="240" alt="Dice">
+  <img src="documentation/screens/dice-2.png" width="240" alt="Dice, quatrième dé">
+</p>
+
 De 1 à 6 dés (haut / bas), Entrée ou Espace pour lancer. Chaque dé tourne en 3D, ralentit, affiche sa
 valeur puis rejoint le bandeau du bas ; le total s'affiche à droite. `C` change la couleur, partagée
 avec le reste de `zab-os`.
 
 ## Autres jeux (Game)
+
+<table>
+<tr>
+  <td align="center"><img src="documentation/screens/pass-bomb.png" width="240" alt="PassBomb"><br>PassBomb</td>
+  <td align="center"><img src="documentation/screens/maze.png" width="240" alt="Marble Maze"><br>Marble Maze</td>
+  <td align="center"><img src="documentation/screens/tightline.png" width="240" alt="Tightrope"><br>Tightrope</td>
+  <td align="center"><img src="documentation/screens/breakout.png" width="240" alt="Brick Breaker"><br>Brick Breaker</td>
+</tr>
+<tr>
+  <td align="center"><img src="documentation/screens/memory.png" width="240" alt="Echo"><br>Echo</td>
+  <td align="center"><img src="documentation/screens/vocalize.png" width="240" alt="Vocalize"><br>Vocalize</td>
+  <td align="center"><img src="documentation/screens/reflex.png" width="240" alt="Reflex Duel"><br>Reflex Duel</td>
+  <td align="center"><img src="documentation/screens/word-falling.png" width="240" alt="Word Rain"><br>Word Rain</td>
+</tr>
+</table>
 
 Chaque jeu affiche ses règles puis démarre avec Entrée ; `Del` ou `Esc` revient au menu.
 
@@ -417,11 +520,19 @@ Chaque jeu affiche ses règles puis démarre avec Entrée ; `Del` ou `Esc` revie
 | Reflex Duel | Deux joueurs, `Ctrl` et `Espace` : le premier au signal marque, un départ trop tôt donne le point à l'autre. |
 | Word Rain | Des mots français tombent : les taper avant qu'ils touchent le sol. |
 
+<p>
+  <img src="documentation/screens/moo-box.png" width="240" alt="Moo Box">
+</p>
+
 Au menu **Audio > Fun** : `Moo Box` (écran face à soi, on le pivote d'un quart de tour à gauche ou à droite : vache,
 canard ou cochon, au choix avec les flèches). La boîte à meuh lit `/zab/moobox/cow.wav`, `duck.wav` et
 `pig.wav` sur la carte (WAV 16 bits, mono de préférence) : on peut y mettre ses propres sons.
 
 ## Gamepad (Tools > PC)
+
+<p>
+  <img src="documentation/screens/pc-gamepad.png" width="240" alt="Gamepad">
+</p>
 
 Le Cardputer comme manette de jeu, en USB ou en Bluetooth (`ZAB Input`) : 52 touches font 52 boutons,
 `;` `.` `,` `/` font la croix, et pencher l'appareil bouge le stick (`Fn + T` pour l'arrêter, `Fn + C`
@@ -431,12 +542,20 @@ demandent une correspondance (Steam par exemple).
 
 ## ShortCut (Tools > PC)
 
+<p>
+  <img src="documentation/screens/pc-shortcut.png" width="240" alt="ShortCut">
+</p>
+
 Des raccourcis pour le PC, en USB ou en Bluetooth (`ZAB Input`) : lecture / pause (`Espace`), piste
 précédente et suivante (`,` `/`), volume (`;` `.`), son coupé (`M`), micro (`K`, Win+Alt+K, selon les
 applications), micro Teams (`T`), verrouillage (`L`), bureau (`D`), capture (`S`), diapos (`[` `]` ou
 Entrée). `H` l'aide, `C` la couleur, `P` oublie les appairages, `Opt` éteint l'écran, `Esc` redémarre.
 
 ## Air Mouse
+
+<p>
+  <img src="documentation/screens/pc-airmouse.png" width="240" alt="Air Mouse">
+</p>
 
 Le Cardputer comme souris, en USB ou en Bluetooth (`ZAB Input`). `M` change de mode :
 
@@ -450,6 +569,10 @@ Le Cardputer comme souris, en USB ou en Bluetooth (`ZAB Input`). `M` change de m
 `Opt` éteint l'écran sans arrêter la souris, Esc redémarre le Cardputer.
 
 ## Keyboard
+
+<p>
+  <img src="documentation/screens/pc-keyboard.png" width="240" alt="Keyboard">
+</p>
 
 En Bluetooth, Keyboard et Air Mouse sont le même appareil (`ZAB Input`) : un seul appairage.
 
@@ -475,6 +598,10 @@ tu tapes : vérifie que c'est bien le tien qui affiche la connexion.
 
 ## Sound Box
 
+<p>
+  <img src="documentation/screens/sound-box.png" width="240" alt="Sound Box">
+</p>
+
 Une touche, un son : lettres, chiffres, flèches gauche et droite, Espace, Del, Tab, ponctuation, Ctrl, Alt, Opt, Fn et
 Aa. La même touche une seconde fois arrête le son, Entrée en joue un au hasard, les flèches haut et
 bas règlent le volume, `H` liste les sons et Esc revient au menu. Ici, Opt joue un son au lieu d'éteindre l'écran.
@@ -495,6 +622,10 @@ Wi-Fi Setup et se connecte à celui choisi. Une fois la connexion réussie, il e
 `/zab/config/zab-os.json` et essayé en premier les fois suivantes, les autres en secours.
 
 ## Wi-Fi Transfer
+
+<p>
+  <img src="documentation/screens/wifi-transfert.png" width="240" alt="Wi-Fi Transfer">
+</p>
 
 Envoie et récupère des fichiers depuis un navigateur, sans passer par le mode USB. Après la
 connexion Wi-Fi (code PIN), le Cardputer affiche son adresse (`http://…`) et un code à 4 chiffres.
