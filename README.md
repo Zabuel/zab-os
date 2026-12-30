@@ -160,8 +160,8 @@ effet. L'alarme d'un décompte le rallume aussi.
 ## Stopwatch, Countdown et Pomodoro
 
 <p>
-  <img src="documentation/screens/stopwatch.png" width="240" alt="Stopwatch">
-  <img src="documentation/screens/countdown.png" width="240" alt="Countdown">
+  <img src="documentation/screens/stopwatch.png" width="240" alt="Stopwatch">&nbsp;&nbsp;&nbsp;&nbsp;
+  <img src="documentation/screens/countdown.png" width="240" alt="Countdown">&nbsp;&nbsp;&nbsp;&nbsp;
   <img src="documentation/screens/pomodoro.png" width="240" alt="Pomodoro">
 </p>
 
@@ -180,8 +180,8 @@ l'arrête. La durée du compte à rebours et le choix du Pomodoro sont retenus.
 ## World Clock, Weather, Spirit Level et Sound Meter
 
 <p>
-  <img src="documentation/screens/worldclock.png" width="240" alt="World Clock">
-  <img src="documentation/screens/spirit-level.png" width="240" alt="Spirit Level">
+  <img src="documentation/screens/worldclock.png" width="240" alt="World Clock">&nbsp;&nbsp;&nbsp;&nbsp;
+  <img src="documentation/screens/spirit-level.png" width="240" alt="Spirit Level">&nbsp;&nbsp;&nbsp;&nbsp;
   <img src="documentation/screens/sound-meter.png" width="240" alt="Sound Meter">
 </p>
 
@@ -257,7 +257,7 @@ flèches règlent le volume et la luminosité, `B` mesure les performances (rés
 ## Car Travel (Audio > Relaxation)
 
 <p>
-  <img src="documentation/screens/car-travel.png" width="240" alt="Car Travel : la route">
+  <img src="documentation/screens/car-travel.png" width="240" alt="Car Travel : la route">&nbsp;&nbsp;&nbsp;&nbsp;
   <img src="documentation/screens/car-travel-2.png" width="240" alt="Car Travel : la liste du trajet">
 </p>
 
@@ -302,7 +302,7 @@ sans elle, on roule en début d’après-midi. Le réglage `Weather : Sunny` veu
 ## Assistant
 
 <p>
-  <img src="documentation/screens/pixel-aiassistant.png" width="240" alt="Pixel attend le mot d'appel">
+  <img src="documentation/screens/pixel-aiassistant.png" width="240" alt="Pixel attend le mot d'appel">&nbsp;&nbsp;&nbsp;&nbsp;
   <img src="documentation/screens/pixel-aiassistant2.png" width="240" alt="Pixel écoute">
 </p>
 
@@ -413,7 +413,7 @@ t'y fier.
 ## Calculator et Converter
 
 <p>
-  <img src="documentation/screens/calculator.png" width="240" alt="Calculator">
+  <img src="documentation/screens/calculator.png" width="240" alt="Calculator">&nbsp;&nbsp;&nbsp;&nbsp;
   <img src="documentation/screens/converter.png" width="240" alt="Converter">
 </p>
 
@@ -482,7 +482,7 @@ enregistré, `H` l'aide (`Fn + H` pendant la saisie).
 ## Dice (Game)
 
 <p>
-  <img src="documentation/screens/dice.png" width="240" alt="Dice">
+  <img src="documentation/screens/dice.png" width="240" alt="Dice">&nbsp;&nbsp;&nbsp;&nbsp;
   <img src="documentation/screens/dice-2.png" width="240" alt="Dice, quatrième dé">
 </p>
 
