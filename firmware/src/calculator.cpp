@@ -1,5 +1,7 @@
 // Calculatrice : on tape le calcul, Entree le resout.
 #include <M5Cardputer.h>
+#include "fonts_latin.h"
+#include "i18n.h"
 #include <CardputerWifi.h>
 #include <CardputerWifiUI.h>
 #include <vector>
@@ -53,7 +55,7 @@ String tail(lgfx::LovyanGFX& g, String text, int width) {
 void drawTitle(lgfx::LovyanGFX& g, const char* title, uint16_t tint) {
     g.fillScreen(BLACK);
     g.setTextColor(tint);
-    g.drawString(title, 8, 2);
+    g.drawString(tr(title), 8, 2);
     drawWifiIcon(tint);
     g.drawFastHLine(0, 20, 240, tint);
 }
@@ -62,11 +64,11 @@ void drawScreen(const String& input, const String& result) {
     CardputerWifi::buffered(0, 0, 240, 135, [&]() {
         auto& g = CardputerWifi::gfx();
         const uint16_t tint = color();
-        drawTitle(g, "CALCULATOR", tint);
+        drawTitle(g, N_("CALCULATOR"), tint);
 
         // La plus grande police qui tient
-        static const lgfx::IFont* const FONTS[] = {&fonts::FreeSansBold24pt7b, &fonts::FreeSansBold18pt7b,
-                                                   &fonts::FreeSansBold12pt7b, &fonts::FreeSansBold9pt7b};
+        static const lgfx::IFont* const FONTS[] = {&Fonts::bold24, &Fonts::bold18,
+                                                   &Fonts::bold12, &Fonts::bold9};
         for (const lgfx::IFont* font : FONTS) {
             g.setFont(font);
             if (g.textWidth(result) <= 228) break;
@@ -74,14 +76,14 @@ void drawScreen(const String& input, const String& result) {
         g.setTextDatum(middle_center);
         g.drawString(result, 120, 60);
         g.setTextDatum(top_left);
-        g.setFont(&fonts::Font2);
+        g.setFont(&Fonts::small);
 
         g.drawRoundRect(4, 101, 232, 18, 3, tint);
         g.setTextColor(WHITE);
         g.drawString(tail(g, readable(input) + "_", 220), 10, 102);
         g.setTextColor(tint);
-        g.drawString("H : History", 8, 119);
-        g.drawRightString("Fn + H : Help", 232, 119);
+        g.drawString(tr("H : History"), 8, 119);
+        g.drawRightString(tr("Fn + H : Help"), 232, 119);
     });
 }
 
@@ -89,8 +91,8 @@ void drawHistory(const std::vector<Past>& past, int selected, int first) {
     CardputerWifi::buffered(0, 0, 240, 135, [&]() {
         auto& g = CardputerWifi::gfx();
         const uint16_t tint = color();
-        drawTitle(g, "HISTORY", tint);
-        if (past.empty()) g.drawCentreString("Nothing yet", 120, 60);
+        drawTitle(g, N_("HISTORY"), tint);
+        if (past.empty()) g.drawCentreString(tr("Nothing yet"), 120, 60);
         for (int row = 0; row < VISIBLE && first + row < int(past.size()); row++) {
             const int i = first + row;
             const int y = 24 + row * ROW;
@@ -99,8 +101,8 @@ void drawHistory(const std::vector<Past>& past, int selected, int first) {
             g.drawString(tail(g, readable(past[i].input) + " = " + past[i].result, 224), 8, y + 1);
         }
         g.setTextColor(tint);
-        g.drawString("Enter : Use", 8, 119);
-        g.drawRightString("Del : Back", 232, 119);
+        g.drawString(tr("Enter : Use"), 8, 119);
+        g.drawRightString(tr("Del : Back"), 232, 119);
     });
 }
 
@@ -225,7 +227,7 @@ void loopUi() {
                 if (past.size() > KEPT) past.erase(past.begin());
                 done = true;
             } else {
-                result = "Error";
+                result = tr("Error");
             }
             redraw = true;
         }

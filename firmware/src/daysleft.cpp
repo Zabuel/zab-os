@@ -1,5 +1,7 @@
 // Days Left : le nombre de jours avant des evenements.
 #include <M5Cardputer.h>
+#include "fonts_latin.h"
+#include "i18n.h"
 #include <CardputerWifi.h>
 #include <CardputerWifiUI.h>
 #include <ArduinoJson.h>
@@ -127,17 +129,17 @@ void drawEvent(const std::vector<Event>& events, int index) {
         drawHeader("DAYS LEFT", events.empty() ? String() : String(index + 1) + " / " + String(events.size()));
         if (events.empty()) {
             lcd.setTextColor(WHITE);
-            lcd.drawCentreString("No event yet", 120 + ox, 52 + oy);
+            lcd.drawCentreString(tr("No event yet"), 120 + ox, 52 + oy);
             lcd.setTextColor(DARKGREY);
-            lcd.drawCentreString("L : List, then N : New", 120 + ox, 74 + oy);
+            lcd.drawCentreString(tr("L : List, then N : New"), 120 + ox, 74 + oy);
             drawFooter("L : List");
             return;
         }
         const Event& e = events[index];
         lcd.setTextColor(WHITE);
-        lcd.setFont(&fonts::FreeSansBold9pt7b);
+        lcd.setFont(&Fonts::bold9);
         String name = e.name;
-        while (lcd.textWidth(name) > 232) name.remove(name.length() - 1);
+        while (lcd.textWidth(name) > 232) dropLast(name);
         lcd.drawCentreString(name, 120 + ox, 23 + oy);
 
         const long left = daysLeft(e);
@@ -149,19 +151,19 @@ void drawEvent(const std::vector<Event>& events, int index) {
         // Centre sur la hauteur des chiffres (34, 26 ou 18 px selon la police), et
         // non sur celle de la police, qui reserve la place des jambages
         int baseline = 95;
-        lcd.setFont(&fonts::FreeSansBold24pt7b);
+        lcd.setFont(&Fonts::bold24);
         if (lcd.textWidth(number) > 100) {
-            lcd.setFont(&fonts::FreeSansBold18pt7b);
+            lcd.setFont(&Fonts::bold18);
             baseline = 92;
         }
         if (lcd.textWidth(number) > 100) {
-            lcd.setFont(&fonts::FreeSansBold12pt7b);
+            lcd.setFont(&Fonts::bold12);
             baseline = 88;
         }
         lcd.setTextDatum(baseline_center);
         lcd.drawString(number, 120 + ox, baseline + oy);
         lcd.setTextDatum(top_left);
-        lcd.setFont(&fonts::Font2);
+        lcd.setFont(&Fonts::small);
         if (events.size() > 1) {
             lcd.fillTriangle(40 + ox, 80 + oy, 50 + ox, 71 + oy, 50 + ox, 89 + oy, color());
             lcd.fillTriangle(200 + ox, 80 + oy, 190 + ox, 71 + oy, 190 + ox, 89 + oy, color());
@@ -182,13 +184,13 @@ Next typeName(String& name) {
                 lcd.fillScreen(BLACK);
                 drawHeader("NEW EVENT", String(name.length()) + " / " + String(MAX_NAME));
                 lcd.setTextColor(DARKGREY);
-                lcd.drawString("Name of the event", 8 + ox, 34 + oy);
+                lcd.drawString(tr("Name of the event"), 8 + ox, 34 + oy);
                 lcd.drawRoundRect(4 + ox, 56 + oy, 232, 28, 4, color());
                 lcd.setTextColor(WHITE);
                 lcd.drawString(name + "_", 12 + ox, 62 + oy);
                 lcd.setTextColor(DARKGREY);
-                lcd.drawString("Enter : Date", 8 + ox, 119 + oy);
-                lcd.drawRightString("Fn + H : Help", 232 + ox, 119 + oy);
+                lcd.drawString(tr("Enter : Date"), 8 + ox, 119 + oy);
+                lcd.drawRightString(tr("Fn + H : Help"), 232 + ox, 119 + oy);
             });
         }
         const CardputerWifi::Keys keys = CardputerWifi::readKeys();
@@ -196,7 +198,7 @@ Next typeName(String& name) {
         if (keys.esc) return Next::Menu;
         if (keys.del) {
             if (!name.length()) return Next::Back;
-            name.remove(name.length() - 1);
+            dropLast(name);
             redraw = true;
         }
         for (char c : keys.word) {
@@ -233,9 +235,9 @@ Next typeDate(Event& e) {
                 lcd.fillScreen(BLACK);
                 drawHeader("NEW EVENT", "");
                 lcd.setTextColor(DARKGREY);
-                lcd.drawCentreString("Date of the event", 120 + ox, 30 + oy);
+                lcd.drawCentreString(tr("Date of the event"), 120 + ox, 30 + oy);
                 const int value[] = {e.day, e.month, e.year};
-                lcd.setFont(&fonts::FreeSansBold12pt7b);
+                lcd.setFont(&Fonts::bold12);
                 for (int i = 0; i < 3; i++) {
                     char text[8];
                     snprintf(text, sizeof(text), i == 2 ? "%04d" : "%02d", value[i]);
@@ -244,7 +246,7 @@ Next typeDate(Event& e) {
                     lcd.setTextColor(i == field ? BLACK : WHITE);
                     lcd.drawCentreString(text, X[i] + W[i] / 2 + ox, 63 + oy);
                 }
-                lcd.setFont(&fonts::Font2);
+                lcd.setFont(&Fonts::small);
                 drawFooter("Enter : Save");
             });
         }
@@ -320,7 +322,7 @@ void drawList(const std::vector<Event>& events, int selected, int first) {
         drawHeader("EVENTS", "");
         if (events.empty()) {
             lcd.setTextColor(DARKGREY);
-            lcd.drawCentreString("No event yet", 120 + ox, 58 + oy);
+            lcd.drawCentreString(tr("No event yet"), 120 + ox, 58 + oy);
         }
         for (int row = 0; row < VISIBLE && first + row < int(events.size()); row++) {
             const int i = first + row, y = 24 + row * ROW;
@@ -328,7 +330,7 @@ void drawList(const std::vector<Event>& events, int selected, int first) {
             const long left = daysLeft(events[i]);
             lcd.setTextColor(i == selected ? BLACK : left < 0 ? DARKGREY : WHITE);
             String name = events[i].name;
-            while (lcd.textWidth(name) > 130) name.remove(name.length() - 1);
+            while (lcd.textWidth(name) > 130) dropLast(name);
             lcd.drawString(name, 10 + ox, y + 1 + oy);
             lcd.drawRightString(dateText(events[i]), 230 + ox, y + 1 + oy);
         }

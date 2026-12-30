@@ -1,6 +1,8 @@
 // Sonometre : niveau du micro en decibels, et les visualiseurs des lecteurs.
 // Le micro n'est pas etalonne : la valeur est indicative et se regle.
 #include <M5Cardputer.h>
+#include "fonts_latin.h"
+#include "i18n.h"
 #include <CardputerWifiUI.h>
 #include <math.h>
 #include <memory>
@@ -38,10 +40,10 @@ void drawLevel(float now, float low, float high) {
         auto& lcd = CardputerWifi::gfx();
         const int y = CardputerWifi::dy();
         lcd.fillRect(0, 22 + y, 240, 39, BLACK);
-        lcd.setFont(&fonts::FreeSansBold24pt7b);
+        lcd.setFont(&Fonts::bold24);
         lcd.setTextColor(now >= 85 ? RED : now >= 70 ? AMBER : WHITE);
         lcd.drawRightString(String(int(lroundf(now))), 82, 24 + y);
-        lcd.setFont(&fonts::Font2);
+        lcd.setFont(&Fonts::small);
         lcd.setTextColor(DARKGREY);
         lcd.drawString("dB", 88, 40 + y);
         lcd.setTextColor(color());
@@ -52,8 +54,8 @@ void drawLevel(float now, float low, float high) {
 
 void drawScreen(int offset) {
     M5Cardputer.Display.fillScreen(BLACK);
-    drawHeader("SOUND METER", offset ? "Cal : " + String(offset > 0 ? "+" : "") + String(offset) : "");
-    drawFooter("Mic : +" + String(micGainDb()) + " dB");
+    drawHeader("SOUND METER", offset ? String(tr("Cal")) + " : " + String(offset > 0 ? "+" : "") + String(offset) : "");
+    drawFooter(String(tr("Mic")) + " : +" + String(micGainDb()) + " dB");
     clearMiddle();
 }
 

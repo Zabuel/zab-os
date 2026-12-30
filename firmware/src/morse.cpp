@@ -1,6 +1,8 @@
 // Morse : le message tape est joue en son, en lumiere a l'ecran et sur la LED RGB
 // du Cardputer.
 #include <M5Cardputer.h>
+#include "fonts_latin.h"
+#include "i18n.h"
 #include <CardputerWifi.h>
 #include <CardputerWifiUI.h>
 #include <vector>
@@ -113,10 +115,10 @@ void drawEditor(const String& text, const Options& options) {
                 g.drawString(code.substring(start, end), 8, 48 + (2 - line) * 16 + y);
             }
         }
-        g.setFont(&fonts::Font2);
+        g.setFont(&Fonts::small);
         g.setTextColor(DARKGREY);
-        g.drawString(String("Sound : ") + (options.sound ? "on" : "off") + "  Loop : " +
-                         (options.loop ? "on" : "off") + "  LED : " + (options.led ? "on" : "off"),
+        g.drawString(String(tr("Sound")) + " : " + tr(options.sound ? N_("on") : N_("off")) + "  " + tr("Loop") + " : " +
+                         tr(options.loop ? N_("on") : N_("off")) + "  LED : " + tr(options.led ? N_("on") : N_("off")),
                      8, 99 + y);
     });
     drawFooter("Enter : Play");
@@ -134,7 +136,7 @@ void drawPlaying(const String& text, int index) {
         g.setTextColor(DARKGREY);
         g.drawString(shown, 8, 24 + y);
         g.fillRect(8 + (index - first) * 8, 40 + y, 8, 2, color());
-        g.setFont(&fonts::FreeSansBold24pt7b);
+        g.setFont(&Fonts::bold24);
         g.setTextColor(WHITE);
         g.drawCentreString(String(char(toupper((unsigned char)text[index]))), 48, 56 + y);
         int x = 92;
@@ -143,7 +145,7 @@ void drawPlaying(const String& text, int index) {
             g.fillRoundRect(x, 100 + y, width, 9, 4, color());
             x += width + 5;
         }
-        g.setFont(&fonts::Font2);
+        g.setFont(&Fonts::small);
     });
     drawFooter("Del : Stop");
 }

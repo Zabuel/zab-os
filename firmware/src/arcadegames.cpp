@@ -1,5 +1,7 @@
 // Casse-briques, duel de reflexes et pluie de mots.
 #include <math.h>
+#include "fonts_latin.h"
+#include "i18n.h"
 #include <vector>
 
 #include "apps.h"
@@ -11,15 +13,61 @@ using namespace Game;
 
 namespace {
 
-const char* const WORDS[] = {
+// Sans accents ni lettres absentes du clavier
+const char* const WORDS_EN[] = {
+    "cat", "dog", "moon", "sun", "apple", "pear", "train", "plane", "boat", "house", "garden", "flower", "tree",
+    "cloud", "rain", "snow", "wind", "storm", "book", "pen", "table", "chair", "door", "rocket", "robot",
+    "pirate", "dragon", "castle", "forest", "river", "mountain", "beach", "sand", "wave", "fish", "turtle",
+    "rabbit", "fox", "owl", "bee", "berry", "banana", "lemon", "cake", "candy", "music", "guitar", "piano",
+    "drum", "ball", "bike", "truck", "road", "bridge", "tunnel", "star", "planet", "comet", "galaxy", "screen",
+    "keyboard", "mouse", "cable", "pixel", "code", "box", "key", "bag", "king", "queen", "tiger", "lion",
+    "monkey", "zebra", "giraffe", "panda", "koala",
+};
+const char* const WORDS_FR[] = {
     "chat", "chien", "lune", "soleil", "pomme", "poire", "train", "avion", "bateau", "maison", "jardin", "fleur",
     "arbre", "nuage", "pluie", "neige", "vent", "orage", "livre", "stylo", "table", "chaise", "porte", "fusee",
     "robot", "pirate", "dragon", "chateau", "foret", "riviere", "montagne", "plage", "sable", "vague", "poisson",
     "tortue", "lapin", "renard", "hibou", "abeille", "fraise", "banane", "citron", "gateau", "bonbon", "musique",
     "guitare", "piano", "tambour", "ballon", "velo", "moto", "camion", "route", "pont", "tunnel", "etoile",
     "planete", "comete", "galaxie", "ecran", "clavier", "souris", "cable", "pixel", "code", "boite", "clef",
-    "sac", "roi", "reine", "tigre", "lion", "singe", "zebre", "girafe", "panda", "koala"};
-constexpr int WORD_COUNT = sizeof(WORDS) / sizeof(WORDS[0]);
+    "sac", "roi", "reine", "tigre", "lion", "singe", "zebre", "girafe", "panda", "koala",
+};
+const char* const WORDS_ES[] = {
+    "gato", "perro", "luna", "sol", "manzana", "pera", "tren", "barco", "casa", "flor", "nube", "lluvia", "nieve",
+    "viento", "tormenta", "libro", "pluma", "mesa", "silla", "puerta", "cohete", "robot", "pirata", "castillo",
+    "bosque", "rio", "playa", "arena", "ola", "pez", "tortuga", "conejo", "zorro", "abeja", "fresa", "banana",
+    "pastel", "dulce", "musica", "guitarra", "piano", "tambor", "pelota", "bici", "moto", "camion", "ruta",
+    "puente", "tunel", "estrella", "planeta", "cometa", "galaxia", "pantalla", "teclado", "cable", "pixel",
+    "codigo", "caja", "llave", "bolsa", "rey", "reina", "tigre", "mono", "cebra", "jirafa", "panda", "koala",
+    "vaca", "pato", "cerdo", "queso", "leche", "pan", "huevo", "mar", "isla",
+};
+const char* const WORDS_DE[] = {
+    "katze", "hund", "mond", "sonne", "apfel", "birne", "zug", "flugzeug", "boot", "haus", "garten", "blume",
+    "baum", "wolke", "regen", "schnee", "wind", "sturm", "buch", "stift", "tisch", "stuhl", "rakete", "roboter",
+    "pirat", "drache", "burg", "wald", "fluss", "berg", "strand", "sand", "welle", "fisch", "hase", "fuchs",
+    "eule", "biene", "banane", "zitrone", "kuchen", "bonbon", "musik", "gitarre", "klavier", "trommel", "ball",
+    "fahrrad", "laster", "weg", "tunnel", "stern", "planet", "komet", "galaxie", "bild", "tastatur", "maus",
+    "kabel", "pixel", "code", "kiste", "sack", "reis", "turm", "tiger", "affe", "zebra", "giraffe", "panda",
+    "koala", "kuh", "ente", "schwein", "milch", "brot", "ei", "meer", "insel",
+};
+// Japonais : en romaji, le clavier ne tape pas les kana
+const char* const WORDS_JA[] = {
+    "neko", "inu", "sakura", "yama", "kawa", "sora", "umi", "hana", "tsuki", "hoshi",
+    "ame", "yuki", "kaze", "mori", "tori", "sakana", "uma", "kuma", "saru", "kitsune",
+    "kaeru", "kame", "ringo", "mikan", "momo", "budou", "ichigo", "gohan", "sushi", "ocha",
+    "mizu", "pan", "tamago", "niku", "yasai", "hon", "kami", "pen", "tsukue", "isu",
+    "mado", "doa", "ie", "heya", "niwa", "michi", "eki", "densha", "kuruma", "fune",
+    "hikouki", "gakkou", "sensei", "tomodachi", "kazoku", "chichi", "haha", "ani", "ane", "asa",
+    "hiru", "yoru", "haru", "natsu", "aki", "fuyu", "aka", "ao", "shiro", "kuro",
+    "midori"};
+// Dans l'ordre de I18n::Lang
+const struct {
+    const char* const* words;
+    int count;
+} WORD_LISTS[] = {{WORDS_EN, sizeof(WORDS_EN) / sizeof(char*)}, {WORDS_FR, sizeof(WORDS_FR) / sizeof(char*)},
+                  {WORDS_ES, sizeof(WORDS_ES) / sizeof(char*)}, {WORDS_DE, sizeof(WORDS_DE) / sizeof(char*)},
+                  {WORDS_JA, sizeof(WORDS_JA) / sizeof(char*)}};
+static_assert(sizeof(WORD_LISTS) / sizeof(WORD_LISTS[0]) == I18n::COUNT, "une liste de mots par langue");
 
 struct Falling {
     const char* word;
@@ -29,15 +77,15 @@ struct Falling {
 void banner(const String& text, uint16_t ink, const String& score) {
     auto& lcd = M5Cardputer.Display;
     lcd.fillScreen(BLACK);
-    lcd.setFont(&fonts::FreeSansBold12pt7b);
+    lcd.setFont(&Fonts::bold12);
     lcd.setTextColor(ink);
-    lcd.drawCentreString(text, 120, 50);
-    lcd.setFont(&fonts::Font2);
+    lcd.drawCentreString(tr(text.c_str()), 120, 50);
+    lcd.setFont(&Fonts::small);
     lcd.setTextColor(WHITE);
     lcd.drawCentreString(score, 120, 92);
     lcd.setTextColor(DARKGREY);
     lcd.drawString("Ctrl", 4, 119);
-    lcd.drawRightString("Space", 236, 119);
+    lcd.drawRightString(tr("Space"), 236, 119);
 }
 
 }  // namespace
@@ -126,8 +174,8 @@ void runBricks() {
             }
             g.fillScreen(BACK);
             g.setTextColor(LIGHT);
-            g.drawString("Score : " + String(score), 4, 0);
-            g.drawRightString("Balls : " + String(lives), 236, 0);
+            g.drawString(String(tr("Score")) + " : " + String(score), 4, 0);
+            g.drawRightString(String(tr("Balls")) + " : " + String(lives), 236, 0);
             for (int r = 0; r < ROWS; r++) {
                 for (int c = 0; c < COLS; c++) {
                     if (brick[r][c]) g.fillRect(c * 24 + 1, 18 + r * 9, 22, 7, r % 2 ? SKY : THEME);
@@ -135,11 +183,11 @@ void runBricks() {
             }
             g.fillRoundRect(pad, 122, PADDLE, 5, 2, LIGHT);
             g.fillCircle(x, y, 2, SUN);
-            if (!served) g.drawCentreString("Left or Right : Launch", 120, 80);
+            if (!served) g.drawCentreString(tr("Left or Right : Launch"), 120, 80);
             g.show();
             delay(5);
         }
-        if (!again("Game over", "Score : " + String(score), "Best : " + String(best("brickBest", score)))) return;
+        if (!again("Game over", String(tr("Score")) + " : " + String(score), String(tr("Best")) + " : " + String(best("brickBest", score)))) return;
     }
 }
 
@@ -186,12 +234,12 @@ void runReflexDuel() {
             } else {
                 points[winner]++;
                 beep(early ? 200 : 1200, 200);
-                banner(early ? "Too early !" : winner ? "Space wins" : "Ctrl wins", early ? RED : Player::color(),
+                banner(early ? N_("Too early !") : winner ? N_("Space wins") : N_("Ctrl wins"), early ? RED : Player::color(),
                        String(points[0]) + "  -  " + String(points[1]));
             }
             if (!wait(1400)) return;
         }
-        if (!again(points[1] >= 5 ? "Space wins !" : "Ctrl wins !",
+        if (!again(points[1] >= 5 ? N_("Space wins !") : N_("Ctrl wins !"),
                    String(points[0]) + "  -  " + String(points[1]))) {
             return;
         }
@@ -202,7 +250,7 @@ void runWordRain() {
     Widgets::openApp();
     Canvas g;
     if (!g.ok) return noMemory("Word Rain");
-    static const char* const RULES[] = {"French words are falling.", "Type them before they land.",
+    static const char* const RULES[] = {"Words are falling.", "Type them before they land.",
                                         "Del : Erase a letter", "Esc : Quit        3 lives."};
     if (!intro("WORD RAIN", RULES, 4)) return;
     for (;;) {
@@ -221,7 +269,8 @@ void runWordRain() {
             const float dt = min(0.05f, (micros() - last) / 1e6f);
             last = micros();
             if (int32_t(millis() - next) > 0 || words.empty()) {
-                const char* word = WORDS[esp_random() % WORD_COUNT];
+                const auto& list = WORD_LISTS[I18n::lang()];
+                const char* word = list.words[esp_random() % list.count];
                 words.push_back({word, float(4 + esp_random() % (228 - strlen(word) * 8)), 0});
                 next = millis() + max(1100, 2800 - score * 45);
             }
@@ -250,10 +299,10 @@ void runWordRain() {
             g.setTextColor(THEME);
             g.drawString("> " + typed, 4, 119);
             g.setTextColor(GREY);
-            g.drawRightString(String(score) + "   lives : " + String(lives), 236, 119);
+            g.drawRightString(String(score) + "   " + tr("lives") + " : " + String(lives), 236, 119);
             g.show();
             delay(10);
         }
-        if (!again("Game over", "Words : " + String(score), "Best : " + String(best("rainBest", score)))) return;
+        if (!again("Game over", String(tr("Words")) + " : " + String(score), String(tr("Best")) + " : " + String(best("rainBest", score)))) return;
     }
 }

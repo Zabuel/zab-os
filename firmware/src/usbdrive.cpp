@@ -9,6 +9,7 @@
 #include <WiFi.h>
 
 #include "apps.h"
+#include "i18n.h"
 #include "player.h"
 #include "usbport.h"
 #include "widgets.h"
@@ -74,9 +75,9 @@ void drawScreen() {
     lcd.fillScreen(BLACK);
     drawHeader("USB DRIVE", String(uint32_t(SD.cardSize() / (1024 * 1024 * 1024.0) + 0.5)) + " GB");
     lcd.setTextColor(WHITE);
-    lcd.drawCentreString("Plug the USB cable into the PC", 120, 36);
+    lcd.drawCentreString(tr("Plug the USB cable into the PC"), 120, 36);
     lcd.setTextColor(DARKGREY);
-    lcd.drawCentreString("Eject the drive on the PC first", 120, 100);
+    lcd.drawCentreString(tr("Eject the drive on the PC first"), 120, 100);
     drawFooter("Esc : Restart");
 }
 
@@ -141,11 +142,11 @@ void runUsbDrive() {
             shown = "";
         }
         const bool reading = lastRead && now - lastRead < 500;
-        const String status = now < refused ? "Wait, the PC is writing"
-                              : ejected     ? "Ejected : you can leave"
-                              : writing     ? "Writing..."
-                              : reading     ? "Reading..."
-                                            : "Ready";
+        const String status = tr(now < refused ? N_("Wait, the PC is writing")
+                              : ejected     ? N_("Ejected : you can leave")
+                              : writing     ? N_("Writing...")
+                              : reading     ? N_("Reading...")
+                                            : N_("Ready"));
         if (!help && status != shown) {
             shown = status;
             drawStatus(status, writing || now < refused ? RED : Player::color());

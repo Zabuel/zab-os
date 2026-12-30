@@ -10,6 +10,7 @@
 #include <atomic>
 
 #include "apps.h"
+#include "i18n.h"
 #include "config.h"
 #include "player.h"
 #include "stations.h"
@@ -233,7 +234,7 @@ void paintHeader() {
     auto& lcd = CardputerWifi::gfx();
     lcd.fillRect(0, 0, 240, 19, BLACK);
     lcd.setTextColor(DARKGREY);
-    String title = listName.substring(0, 10);
+    String title = cut(listName, 10);
     title.toUpperCase();
     lcd.drawString(title, 8, 2);
     if (kbps) lcd.drawCentreString(String((int)kbps) + " kb/s", 118, 2);
@@ -260,10 +261,10 @@ void paintInfo() {
     lcd.drawString(String((int)kbps) + "k " + String(out.getRate() / 1000) + "kHz buf " + String((int)bufferPercent) + "% " +
                        String(streamSize / 1024) + "K",
                    36 + x, 64 + y);
-    lcd.drawString("Net cuts " + String((unsigned)cuts) + "  gaps " +
+    lcd.drawString(String(tr("Net cuts")) + " " + String((unsigned)cuts) + "  " + tr("gaps") + " " +
                        String((unsigned)out.getGaps()),
                    36 + x, 79 + y);
-    lcd.drawString("Signal : " + String(WiFi.RSSI()) + " dBm", 36 + x, 94 + y);
+    lcd.drawString(String(tr("Signal")) + " : " + String(WiFi.RSSI()) + " dBm", 36 + x, 94 + y);
 }
 
 void drawInfo() {
@@ -376,16 +377,16 @@ Next loopUi() {
                 seen = generation;
                 clearMiddle();
                 if (paused) {
-                    drawMessage("Paused", AMBER);
+                    drawMessage(tr("Paused"), AMBER);
                 } else if (actual == State::Connecting) {
-                    drawMessage("Connecting...", DARKGREY);
+                    drawMessage(tr("Connecting..."), DARKGREY);
                 } else if (actual == State::Error) {
-                    drawMessage("Stream unavailable", RED);
+                    drawMessage(tr("Stream unavailable"), RED);
                 }
             }
             if (!paused && actual == State::Playing) updateVisualizer();
             if (!paused && actual == State::Buffering) {
-                drawMessage("Buffering " + String((int)bufferPercent) + "%", DARKGREY);
+                drawMessage(String(tr("Buffering")) + " " + String((int)bufferPercent) + "%", DARKGREY);
             }
         }
         if (now - lastGauge > 500) {
@@ -410,7 +411,7 @@ void stopAudio() {
     stopRequested = true;
     lcd.setTextColor(DARKGREY);
     lcd.fillRect(0, 116, 240, 19, BLACK);
-    lcd.drawString("Stopping...", 8, 119);
+    lcd.drawString(tr("Stopping..."), 8, 119);
     while (!taskDone) delay(10);
 }
 

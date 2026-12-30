@@ -1,6 +1,8 @@
 // Metronome. Les clics sont joues par une tache a part : le dessin de l'ecran
 // ne les retarde pas.
 #include <M5Cardputer.h>
+#include "fonts_latin.h"
+#include "i18n.h"
 #include <CardputerWifi.h>
 #include <CardputerWifiUI.h>
 #include <atomic>
@@ -56,17 +58,17 @@ void paintTempo() {
     const int o = CardputerWifi::dy();
     lcd.fillRect(0, o, 206, 19, BLACK);
     lcd.setTextColor(DARKGREY);
-    lcd.drawString("METRONOME", 8, 2 + o);
+    lcd.drawString(tr("METRONOME"), 8, 2 + o);
     lcd.drawRightString(tempoName(bpm), 184, 2 + o);
     lcd.fillRect(0, 23 + o, 240, 52, BLACK);
     lcd.drawString("<", 40, 36 + o);
     lcd.drawRightString(">", 200, 36 + o);
     lcd.setTextColor(WHITE);
-    lcd.setFont(&fonts::FreeSansBold24pt7b);
+    lcd.setFont(&Fonts::bold24);
     lcd.drawCentreString(String((int)bpm), 120, 24 + o);
-    lcd.setFont(&fonts::Font2);
+    lcd.setFont(&Fonts::small);
     lcd.setTextColor(DARKGREY);
-    lcd.drawCentreString(running ? "BPM" : "BPM - stopped", 120, 63 + o);
+    lcd.drawCentreString(tr(running ? N_("BPM") : N_("BPM - stopped")), 120, 63 + o);
 }
 
 void drawTempo() {

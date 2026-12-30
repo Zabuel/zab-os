@@ -3,6 +3,8 @@
 //  - 6 Axis : comme un manche a balai, le pointeur avance du cote ou l'appareil
 //    penche, d'autant plus vite qu'il penche, jusqu'a ce qu'on le redresse.
 #include <M5Cardputer.h>
+#include "fonts_latin.h"
+#include "i18n.h"
 #include <CardputerWifi.h>
 #include <CardputerWifiUI.h>
 #include <WiFi.h>
@@ -114,31 +116,32 @@ void drawScreen(const View& view) {
         lcd.fillScreen(BLACK);
         drawHeader("AIR MOUSE", view.ble ? "Bluetooth" : "USB");
         lcd.setTextColor(color());
-        lcd.setFont(&fonts::FreeSansBold12pt7b);
-        lcd.drawCentreString(view.air ? "6 Axis" : "Jiggler", 120, 28);
-        lcd.setFont(&fonts::Font2);
+        lcd.setFont(&Fonts::bold12);
+        lcd.drawCentreString(tr(view.air ? N_("6 Axis") : N_("Jiggler")), 120, 28);
+        lcd.setFont(&Fonts::small);
         lcd.setTextColor(view.connected ? WHITE : DARKGREY);
-        char text[48] = "Plug the USB cable";
+        char text[64];
+        snprintf(text, sizeof(text), "%s", tr("Plug the USB cable"));
         if (view.ble) BleLink::report(text, sizeof(text));
         // Jamais appaire : la marche a suivre ; sinon le diagnostic
-        if (view.ble && strcmp(text, "Paired : 0") == 0) strcpy(text, "Pair \"ZAB Input\" on the PC");
-        lcd.drawCentreString(view.connected ? "Connected" : text, 120, 56);
+        if (view.ble && BleLink::unpaired(text)) snprintf(text, sizeof(text), "%s", tr("Pair \"ZAB Input\" on the PC"));
+        lcd.drawCentreString(view.connected ? tr("Connected") : text, 120, 56);
         if (view.air) {
             lcd.setTextColor(WHITE);
-            lcd.drawCentreString("Speed : " + String(view.speed), 120, 74);
+            lcd.drawCentreString(String(tr("Speed")) + " : " + String(view.speed), 120, 74);
             for (int i = 0; i < 2; i++) {
                 const bool on = view.buttons & (i ? RIGHT_BUTTON : LEFT_BUTTON);
                 const int left = i ? 124 : 36;
                 if (on) lcd.fillRoundRect(left, 93, 80, 20, 4, color());
                 else lcd.drawRoundRect(left, 93, 80, 20, 4, DARKGREY);
                 lcd.setTextColor(on ? BLACK : DARKGREY);
-                lcd.drawCentreString(i ? "Right" : "Left", left + 40, 95);
+                lcd.drawCentreString(tr(i ? N_("Right click") : N_("Left click")), left + 40, 95);
             }
         } else {
             lcd.setTextColor(WHITE);
-            lcd.drawCentreString("Every : " + String(view.seconds) + " s", 120, 78);
+            lcd.drawCentreString(String(tr("Every")) + " : " + String(view.seconds) + " s", 120, 78);
             lcd.setTextColor(view.running ? color() : DARKGREY);
-            lcd.drawCentreString(view.running ? "Moving" : "Paused", 120, 96);
+            lcd.drawCentreString(tr(view.running ? N_("Moving") : N_("Paused")), 120, 96);
         }
         drawFooter(view.air ? "M : Mode   C : Center" : "M : Mode   Esc : Restart");
     });
@@ -333,7 +336,7 @@ void runAirMouse() {
         ESP.restart();
     }
     M5Cardputer.Display.fillScreen(BLACK);
-    M5Cardputer.Display.setFont(&fonts::Font2);
+    M5Cardputer.Display.setFont(&Fonts::small);
     if (link.ble) BleLink::begin("ZAB Input");
     else UsbLink::beginMouse();
     loopUi(link);

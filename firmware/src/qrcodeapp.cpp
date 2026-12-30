@@ -8,6 +8,7 @@
 #include <vector>
 
 #include "apps.h"
+#include "i18n.h"
 #include "player.h"
 #include "storage.h"
 #include "widgets.h"
@@ -69,7 +70,7 @@ void drawHelpScreen() {
         "Typing : Fn + H help",
         "Scan it with a phone camera",
         "Wi-Fi codes ask for the PIN",
-        "Del : Back",
+        tr("Del : Back"),
         "Esc : Return to menu",
     };
     drawHelp(LINES, sizeof(LINES) / sizeof(LINES[0]), 0);
@@ -106,8 +107,8 @@ Next showCode(const String& content, const String& label) {
                 lcd.drawString(label.substring(i * 11, i * 11 + 11), 144, 30 + i * 17);
             }
             lcd.setTextColor(DARKGREY);
-            lcd.drawString("Del : Back", 144, 101);
-            lcd.drawString("H : Help", 144, 119);
+            lcd.drawString(tr("Del : Back"), 144, 101);
+            lcd.drawString(tr("H : Help"), 144, 119);
         }
         const CardputerWifi::Keys keys = CardputerWifi::readKeys();
         if (keys.del || keys.enter) return Next::Back;
@@ -143,8 +144,8 @@ Next typeText(String& text) {
                     lcd.drawString(shown.substring(i * PER_LINE, (i + 1) * PER_LINE), 12, 32 + (i - first) * 17);
                 }
                 lcd.setTextColor(DARKGREY);
-                lcd.drawString("Enter : Show", 8, 119);
-                lcd.drawRightString("Fn + H : Help", 232, 119);
+                lcd.drawString(tr("Enter : Show"), 8, 119);
+                lcd.drawRightString(tr("Fn + H : Help"), 232, 119);
             });
         }
         const CardputerWifi::Keys keys = CardputerWifi::readKeys();
@@ -152,7 +153,7 @@ Next typeText(String& text) {
         if (keys.esc) return Next::Menu;
         if (keys.del) {
             if (!text.length()) return Next::Back;
-            text.remove(text.length() - 1);
+            dropLast(text);
             redraw = true;
         }
         for (char c : keys.word) {
@@ -214,8 +215,8 @@ void drawList(const std::vector<String>& texts, int selected, int first) {
         for (int row = 0; row < VISIBLE && first + row < count; row++) {
             const int i = first + row;
             const int y = 24 + row * ROW;
-            String label = i == 0 ? "+ New text" : i == 1 ? "+ Share a Wi-Fi" : texts[i - 2];
-            while (lcd.textWidth(label) > 220) label.remove(label.length() - 1);
+            String label = i == 0 ? String(tr("+ New text")) : i == 1 ? String(tr("+ Share a Wi-Fi")) : texts[i - 2];
+            while (lcd.textWidth(label) > 220) dropLast(label);
             if (i == selected) lcd.fillRect(4, y, 232, 17, color());
             lcd.setTextColor(i == selected ? BLACK : i < 2 ? color() : WHITE);
             lcd.drawString(label, 10, y + 1);

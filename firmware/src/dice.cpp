@@ -1,6 +1,8 @@
 // Des : on choisit leur nombre, chacun tourne en 3D, ralentit, s'arrete sur sa
 // valeur puis rejoint le bandeau du bas.
 #include <M5Cardputer.h>
+#include "fonts_latin.h"
+#include "i18n.h"
 #include <CardputerWifiUI.h>
 #include <math.h>
 
@@ -176,12 +178,12 @@ void drawSides(const Table& table, bool rolling) {
         const int y = CardputerWifi::dy();
         g.fillRect(CardputerWifi::dx(), 21 + y, AREA_X, AREA_H, BLACK);
         g.setTextColor(DARKGREY);
-        g.drawCentreString(rolling ? "Die" : "Dice", 30 + CardputerWifi::dx(), 40 + y);
-        g.setFont(&fonts::FreeSansBold12pt7b);
+        g.drawCentreString(tr(rolling ? N_("Die") : N_("Dice")), 30 + CardputerWifi::dx(), 40 + y);
+        g.setFont(&Fonts::bold12);
         g.setTextColor(color());
         g.drawCentreString(rolling ? String(table.thrown + 1) + "/" + String(table.count) : String(table.count),
                            30 + CardputerWifi::dx(), 62 + y);
-        g.setFont(&fonts::Font2);
+        g.setFont(&Fonts::small);
     });
     CardputerWifi::buffered(240 - AREA_X, 21, AREA_X, AREA_H, [&]() {
         auto& g = CardputerWifi::gfx();
@@ -190,16 +192,16 @@ void drawSides(const Table& table, bool rolling) {
         g.setTextColor(DARKGREY);
         if (!rolling && !table.thrown) {
             g.drawCentreString("Enter", 210 + x, 46 + y);
-            g.drawCentreString("to roll", 210 + x, 64 + y);
+            g.drawCentreString(tr("to roll"), 210 + x, 64 + y);
             return;
         }
         int total = 0;
         for (int i = 0; i < table.thrown; i++) total += table.values[i];
-        g.drawCentreString("Total", 210 + x, 40 + y);
-        g.setFont(&fonts::FreeSansBold12pt7b);
+        g.drawCentreString(tr("Total"), 210 + x, 40 + y);
+        g.setFont(&Fonts::bold12);
         g.setTextColor(WHITE);
         g.drawCentreString(String(total), 210 + x, 62 + y);
-        g.setFont(&fonts::Font2);
+        g.setFont(&Fonts::small);
     });
 }
 
@@ -211,7 +213,7 @@ void drawBand(const Table& table) {
         g.drawFastHLine(CardputerWifi::dx(), 101 + y, 240, DIM);
         for (int i = 0; i < table.count; i++) drawSmall(i, i < table.thrown ? table.values[i] : 0);
         g.setTextColor(DARKGREY);
-        g.drawRightString("H : Help", 232 + CardputerWifi::dx(), 119 + y);
+        g.drawRightString(tr("H : Help"), 232 + CardputerWifi::dx(), 119 + y);
     });
 }
 

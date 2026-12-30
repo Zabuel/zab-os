@@ -5,6 +5,7 @@
 #include <algorithm>
 
 #include "apps.h"
+#include "i18n.h"
 
 using CardputerWifi::Keys;
 using CardputerWifi::Network;
@@ -29,7 +30,7 @@ auto& lcd = M5Cardputer.Display;
 void title(const String& text) {
     lcd.fillScreen(BLACK);
     lcd.setTextColor(CardputerWifi::accentColor(), BLACK);
-    lcd.drawString(text, 4, 0);
+    lcd.drawString(tr(text.c_str()), 4, 0);
     lcd.setTextColor(WHITE, BLACK);
 }
 
@@ -39,7 +40,7 @@ void line(int row, const String& text) {
 
 void hint(const String& text) {
     lcd.setTextColor(DARKGREY, BLACK);
-    lcd.drawString(text, 4, lcd.height() - 16);
+    lcd.drawString(tr(text.c_str()), 4, lcd.height() - 16);
     lcd.setTextColor(WHITE, BLACK);
 }
 
@@ -68,14 +69,14 @@ void statusScreen() {
     while (true) {
         if (!drawn || millis() - drawn > 3000) {
             bool connected = WiFi.status() == WL_CONNECTED;
-            title(connected ? "Connected" : "Not connected");
+            title(connected ? N_("Connected") : N_("Not connected"));
             if (connected) {
                 line(0, WiFi.SSID());
                 line(1, "IP : " + WiFi.localIP().toString());
                 drawBars(4, 68, bars(WiFi.RSSI()));
                 lcd.drawString(String(WiFi.RSSI()) + " dBm", 70, 78);
             }
-            hint("Enter : menu");
+            hint(N_("Enter : menu"));
             drawn = millis();
         }
         const Keys keys = readKeys();
@@ -115,10 +116,10 @@ int chooseStored(const String& heading, std::vector<Network>& networks,
 void storedWifi() {
     std::vector<Network> networks;
     int selected = 0;
-    while ((selected = chooseStored("Stored Wi-Fi", networks, selected)) >= 0) {
+    while ((selected = chooseStored(N_("Stored Wi-Fi"), networks, selected)) >= 0) {
         const Network& net = networks[selected];
-        message("Connecting...", net.ssid);
-        hint("Del : cancel");
+        message(N_("Connecting..."), net.ssid);
+        hint(N_("Del : cancel"));
         if (CardputerWifi::connectStored(net, []() {
                 const Keys keys = readKeys();
                 return keys.del || keys.esc;
@@ -133,10 +134,10 @@ void storedWifi() {
 void removeWifi() {
     std::vector<Network> networks;
     int selected = 0;
-    while ((selected = chooseStored("Remove Wi-Fi", networks, selected)) >= 0) {
+    while ((selected = chooseStored(N_("Remove Wi-Fi"), networks, selected)) >= 0) {
         const String ssid = networks[selected].ssid;
-        message("Remove this network?", ssid);
-        hint("Enter : remove  Del : cancel");
+        message(N_("Remove this network?"), ssid);
+        hint(N_("Enter : remove  Del : cancel"));
         while (true) {
             Keys keys = readKeys();
             if (keys.del || keys.esc) break;
@@ -152,7 +153,7 @@ void removeWifi() {
 }
 
 std::vector<AccessPoint> scan() {
-    message("Scanning...", "");
+    message(N_("Scanning..."), "");
     WiFi.persistent(false);
     WiFi.mode(WIFI_STA);
     // Une connexion etablie est conservee pendant le scan
@@ -206,7 +207,7 @@ bool enterPassword(const String& ssid, String& password) {
     while (true) {
         if (redraw) {
             title(ssid);
-            line(0, "Password : ");
+            line(0, tr("Password : "));
             String shown = password;
             if (hidden) {
                 for (size_t i = 0; i < shown.length(); i++) shown.setCharAt(i, '*');
@@ -215,7 +216,7 @@ bool enterPassword(const String& ssid, String& password) {
             for (size_t i = 0, row = 1; i < shown.length(); i += 24, row++) {
                 line(row, shown.substring(i, i + 24));
             }
-            hint("Enter : OK  Tab : hide  Del : back");
+            hint(N_("Enter : OK  Tab : hide  Del : back"));
             redraw = false;
         }
         Keys keys = readKeys();
@@ -245,7 +246,7 @@ bool addNetwork(const AccessPoint& ap) {
     String password;
     while (true) {
         if (!ap.open && !enterPassword(ap.ssid, password)) return false;
-        message("Connecting...", ap.ssid);
+        message(N_("Connecting..."), ap.ssid);
         if (CardputerWifi::connect(ap.ssid, password)) break;
         showAndWait("Connection failed", "Wrong password or weak signal?");
         if (ap.open) return false;
@@ -273,10 +274,10 @@ void scanWifi() {
     while (true) {
         std::vector<String> items;
         for (const AccessPoint& ap : found) {
-            items.push_back(ap.ssid.substring(0, 22) + (ap.open ? " (open)" : ""));
+            items.push_back(ap.ssid.substring(0, 22) + (ap.open ? tr(" (open)") : ""));
         }
-        items.push_back("[Scan again]");
-        selected = selectFromList("Scan Wi-Fi (" + String(found.size()) + ")", items,
+        items.push_back(tr("[Scan again]"));
+        selected = selectFromList(String(tr("Scan Wi-Fi")) + " (" + String(found.size()) + ")", items,
                                   selected);
         if (selected < 0) return;
         if (selected == (int)found.size()) {
@@ -297,12 +298,12 @@ void setupMenu(bool atStart) {
     CardputerWifi::clearEscape();
     int selected = 0;
     while (!CardputerWifi::escaped() && !(atStart && WiFi.status() == WL_CONNECTED)) {
-        const String heading = atStart ? String("Wi-Fi - Esc : local mode")
+        const String heading = atStart ? String(tr("Wi-Fi - Esc : local mode"))
                                : WiFi.status() == WL_CONNECTED
                                    ? "Wi-Fi - " + WiFi.SSID().substring(0, 20)
-                                   : String("Wi-Fi - not connected");
+                                   : String(tr("Wi-Fi - not connected"));
         const int choice = selectFromList(
-            heading, {"Connection test", "Stored Wi-Fi", "Remove Wi-Fi", "Scan Wi-Fi", "Change PIN"},
+            heading, {tr("Connection test"), tr("Stored Wi-Fi"), tr("Remove Wi-Fi"), tr("Scan Wi-Fi"), tr("Change PIN")},
             selected);
         if (choice < 0) return;
         selected = choice;

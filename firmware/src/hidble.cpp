@@ -1,4 +1,5 @@
 #include "hidlink.h"
+#include "i18n.h"
 #include "gamepadmap.h"
 
 #include <BLE2902.h>
@@ -116,15 +117,21 @@ void media(uint16_t usage) {
     consumer->notify();
 }
 
+bool unpaired(const char* text) {
+    char none[64];
+    snprintf(none, sizeof(none), tr("Paired : %d"), 0);
+    return !strcmp(text, none);
+}
+
 void report(char* text, int size) {
     // Memoire interne pleine : l'appairage serait oublie au redemarrage.
     // La pile garde toujours une page de 126 places en reserve.
     nvs_stats_t stats = {};
     if (nvs_get_stats(nullptr, &stats) == ESP_OK && stats.free_entries < 126 + 60) {
-        snprintf(text, size, "Memory full : can't pair");
+        snprintf(text, size, tr("Memory full : can't pair"));
         return;
     }
-    int length = snprintf(text, size, "Paired : %d", esp_ble_get_bond_device_num());
+    int length = snprintf(text, size, tr("Paired : %d"), esp_ble_get_bond_device_num());
     if (authError) length += snprintf(text + length, size - length, "  Auth : 0x%02X", authError);
     if (linkError) snprintf(text + length, size - length, "  Link : 0x%02X", linkError);
 }

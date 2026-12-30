@@ -2,6 +2,8 @@
 // Le PC applique sa propre disposition aux codes recus : on choisit ici laquelle
 // (FR ou US) pour que le caractere imprime sur la touche soit celui qui sort.
 #include <M5Cardputer.h>
+#include "fonts_latin.h"
+#include "i18n.h"
 #include <CardputerWifi.h>
 #include <CardputerWifiUI.h>
 #include <WiFi.h>
@@ -130,10 +132,10 @@ void drawStatus(bool connected) {
         auto& lcd = CardputerWifi::gfx();
         const int top = 34 + CardputerWifi::dy();
         lcd.fillRect(0, top, 240, 30, BLACK);
-        lcd.setFont(&fonts::FreeSansBold12pt7b);
+        lcd.setFont(&Fonts::bold12);
         lcd.setTextColor(connected ? Player::color() : DARKGREY);
-        lcd.drawCentreString(connected ? "Connected" : "Waiting...", 120, top + 4);
-        lcd.setFont(&fonts::Font2);
+        lcd.drawCentreString(tr(connected ? N_("Connected") : N_("Waiting...")), 120, top + 4);
+        lcd.setFont(&Fonts::small);
     });
 }
 
@@ -143,14 +145,15 @@ void drawScreen(const Link& link, bool french) {
     drawHeader("KEYBOARD", link.ble ? "Bluetooth" : "USB");
     drawStatus(link.connected());
     lcd.setTextColor(WHITE);
-    lcd.drawCentreString(String("PC layout : ") + (french ? "FR" : "US"), 120, 72);
+    lcd.drawCentreString(String(tr("PC layout")) + " : " + (french ? "FR" : "US"), 120, 72);
     lcd.setTextColor(DARKGREY);
-    char text[48] = "Plug the USB cable";
+    char text[64];
+        snprintf(text, sizeof(text), "%s", tr("Plug the USB cable"));
     if (link.ble) BleLink::report(text, sizeof(text));
-    if (link.ble && strcmp(text, "Paired : 0") == 0) strcpy(text, "Pair \"ZAB Input\" on the PC");
+    if (link.ble && BleLink::unpaired(text)) snprintf(text, sizeof(text), "%s", tr("Pair \"ZAB Input\" on the PC"));
     lcd.drawCentreString(text, 120, 92);
-    lcd.drawString("Fn + Esc : Restart", 8, 119);
-    lcd.drawRightString("Fn + H : Help", 232, 119);
+    lcd.drawString(tr("Fn + Esc : Restart"), 8, 119);
+    lcd.drawRightString(tr("Fn + H : Help"), 232, 119);
 }
 
 void drawHelpScreen() {
@@ -316,7 +319,7 @@ void runKeyboard() {
         ESP.restart();
     }
     M5Cardputer.Display.fillScreen(BLACK);
-    M5Cardputer.Display.setFont(&fonts::Font2);
+    M5Cardputer.Display.setFont(&Fonts::small);
     if (link.ble) BleLink::begin("ZAB Input");
     else UsbLink::begin();
     loopUi(link);

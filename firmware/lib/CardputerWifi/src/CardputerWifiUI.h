@@ -50,6 +50,10 @@ void setLandscape();
 // "footer" remplace l'aide affichee sous la saisie d'un code existant
 bool promptUnlock(bool allowSetup = true, const char* footer = nullptr);
 // Appele a chaque lecture du clavier (nullptr : rien)
+// Traduction des textes de cette bibliotheque (nullptr : ils restent en anglais)
+void setTranslator(const char* (*translate)(const char*));
+// Police des ecrans de cette bibliotheque (Font2 par defaut)
+void setUiFont(const lgfx::IFont* font);
 void setIdle(void (*idle)());
 // Comme setIdle, mais jamais remplace par un ecran : pour ce qui doit marcher partout
 void setAlways(void (*always)());

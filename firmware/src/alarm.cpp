@@ -10,6 +10,7 @@
 #include <time.h>
 
 #include "apps.h"
+#include "i18n.h"
 #include "config.h"
 #include "dates.h"
 #include "player.h"
@@ -46,7 +47,7 @@ bool syncTime() {
     if (!ensureWifi()) return false;
     M5Cardputer.Display.fillScreen(BLACK);
     M5Cardputer.Display.setTextColor(DARKGREY);
-    M5Cardputer.Display.drawCentreString("Getting the time...", 120, 60);
+    M5Cardputer.Display.drawCentreString(tr("Getting the time..."), 120, 60);
     configTime(0, 0, "pool.ntp.org", "time.google.com");
     const uint32_t start = millis();
     delay(1500);  // laisse une reponse corriger une heure deja connue
@@ -155,20 +156,20 @@ void drawLine(int y, const String& text, uint16_t tint) {
 void drawScreen(State state, int minutes, time_t target, int cursor) {
     drawHeader("ALARM", state == State::Ringing ? String("Wake up !")
                         : state == State::Armed ? String("Armed")
-                                                : "Now : " + clockText(time(nullptr)));
+                                                : String(tr("Now")) + " : " + clockText(time(nullptr)));
     const time_t now = time(nullptr);
     if (state == State::Ringing) {
         drawTime(42, DIGITS_H + 6, clockText(now), -1, millis() / 400 % 2 == 0);
-        drawLine(98, "Space : Snooze " + String(SNOOZE_MIN) + " min", color());
+        drawLine(98, String(tr("Space : Snooze")) + " " + String(SNOOZE_MIN) + " min", color());
         drawFooter("Any key : Stop");
     } else if (state == State::Armed) {
         drawTime(42, DIGITS_H + 6, clockText(target), -1, true);
         const long left = max(0L, long(target - now + 59) / 60);
-        drawLine(98, "Rings in " + String(left / 60) + " h " + String(left % 60) + " min", color());
+        drawLine(98, String(tr("Rings in")) + " " + String(left / 60) + " h " + String(left % 60) + " min", color());
         drawFooter("Enter : Sleep  Del : Off");
     } else {
         drawTime(42, DIGITS_H + 6, hourMinute(minutes), cursor, true);
-        drawLine(98, "Type the time, or use arrows", DARKGREY);
+        drawLine(98, tr("Type the time, or use arrows"), DARKGREY);
         drawFooter("Enter : Arm   W : Sync");
     }
 }

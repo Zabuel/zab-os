@@ -2,6 +2,8 @@
 // Les fusees partent seules (ou avec Espace), trois jets jaillissent du sol (J) ; les sons sont calcules
 // au fil de l'eau.
 #include <SD.h>
+#include "fonts_latin.h"
+#include "i18n.h"
 #include <freertos/queue.h>
 #include <math.h>
 #include <atomic>
@@ -231,7 +233,7 @@ struct Picture : M5Canvas {
                                           0xFEA0, 0xFB56, 0x3EFF, 0x47E8, 0xBB9F, 0xFC60,   // vives
                                           0x6260, 0x608A, 0x01EA, 0x0261, 0x40AD, 0x6980};  // halos
         for (int i = 0; i < 16; i++) setPaletteColor(i, INKS[i]);
-        setFont(&fonts::Font2);
+        setFont(&Fonts::small);
         pixels = static_cast<uint8_t*>(getBuffer());
     }
 
@@ -297,7 +299,7 @@ struct Picture : M5Canvas {
             span(x - half, y + row, 2 * half + 1, ink);
         }
     }
-    void text(const String& words, int x, int y) { drawCentreString(words, x, y - top); }
+    void text(const String& words, int x, int y) { drawCentreString(tr(words.c_str()), x, y - top); }
 };
 
 struct Rocket {
@@ -595,8 +597,9 @@ void bench(Show& show, Picture& g) {
     lcd.setFont(&fonts::Font0);
     lcd.setTextColor(WHITE);
     for (int i = 0; i < COUNT + 2; i++) lcd.drawString(lines[i], 2, 8 + i * 14);
-    lcd.drawString("Any key : back", 2, 120);
-    lcd.setFont(&fonts::Font2);
+    lcd.setFont(&Fonts::small);  // Font0 n'a pas les accents
+    lcd.drawString(tr("Any key : back"), 2, 120);
+    lcd.setFont(&Fonts::small);
     for (;;) {
         const CardputerWifi::Keys keys = CardputerWifi::readKeys();
         if (!keys.word.empty() || keys.enter || keys.del) return;
@@ -628,7 +631,7 @@ void runFireworks() {
     if (!g.ok || !show || !show->mixer.begin()) return Game::noMemory("Fireworks");
     M5Cardputer.Speaker.setChannelVolume(CHANNEL, 255);
     bool automatic = true, helping = false;
-    String note = "Space : Launch    H : Help";
+    String note = N_("Space : Launch    H : Help");
     uint32_t noteUntil = millis() + 3500, launchAt = millis() + 400, pourAt = millis() + 5000, drawnAt = 0, frame = 0;
     for (bool quit = false; !quit;) {
         const CardputerWifi::Keys keys = CardputerWifi::readKeys();
@@ -665,14 +668,14 @@ void runFireworks() {
             }
             if (c == 'a' || c == 'A') {
                 automatic = !automatic;
-                note = automatic ? "Automatic : On" : "Automatic : Off";
+                note = automatic ? N_("Automatic : On") : N_("Automatic : Off");
             } else if (c == ';' || c == '.') {
                 Player::volume = constrain(Player::volume + (c == ';' ? 5 : -5), 0, 100);
                 Player::applySettings();
-                note = "Volume : " + String(Player::volume) + " %";
+                note = String(tr("Volume")) + " : " + String(Player::volume) + " %";
             } else if (c == ',' || c == '/') {
                 Player::stepBrightness(c == '/');
-                note = "Brightness : " + String(Player::brightness) + " %";
+                note = String(tr("Brightness")) + " : " + String(Player::brightness) + " %";
             } else {
                 continue;
             }

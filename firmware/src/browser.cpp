@@ -1,4 +1,5 @@
 #include "browser.h"
+#include "i18n.h"
 
 #include <M5Cardputer.h>
 #include <CardputerWifiUI.h>
@@ -75,14 +76,14 @@ Pick browse(String& target, String here, String from, const char* extension, boo
     while (true) {
         lcd.fillScreen(BLACK);
         lcd.setTextColor(DARKGREY);
-        lcd.drawString("Reading...", 8, 60);
+        lcd.drawString(tr("Reading..."), 8, 60);
         const std::vector<String> folders = scan(here, true, extension);
         const std::vector<String> found = scan(here, false, extension);
         const int files = found.size();
 
         std::vector<String> rows;
         if (pickDir) {
-            rows.push_back(files ? "Play this folder (" + String(files) + ")" : String("No file here"));
+            rows.push_back(files ? String(tr("Play this folder")) + " (" + String(files) + ")" : String(tr("No file here")));
         }
         if (here != "/") rows.push_back("..");
         const int firstFolder = rows.size();
@@ -91,7 +92,7 @@ Pick browse(String& target, String here, String from, const char* extension, boo
         if (!pickDir) {
             for (const String& name : found) rows.push_back(Player::plainText(name));
         }
-        if (rows.empty()) rows.push_back("No file here");
+        if (rows.empty()) rows.push_back(tr("No file here"));
 
         const int count = rows.size();
         int selected = !pickDir || files || count == 1 ? 0 : 1;
@@ -123,10 +124,10 @@ Pick browse(String& target, String here, String from, const char* extension, boo
                         const int y = 24 + row * ROW;
                         if (index == selected) lcd.fillRect(4, y, 232, 17, Player::AMBER);
                         lcd.setTextColor(index == selected ? BLACK : WHITE);
-                        lcd.drawString(rows[index].substring(0, 32), 10, y + 1);
+                        lcd.drawString(cut(rows[index], 32), 10, y + 1);
                     }
                     lcd.setTextColor(DARKGREY);
-                    lcd.drawString("Enter : OK  Del : back  Esc : menu", 8, 119);
+                    lcd.drawString(tr("Enter : OK  Del : back  Esc : menu"), 8, 119);
                 });
             }
 

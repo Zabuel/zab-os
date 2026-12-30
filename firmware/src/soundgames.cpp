@@ -1,5 +1,7 @@
 // Echo (suite a repeter, en couleurs ou en lettres) et Vocalize (chanter des notes).
 #include <math.h>
+#include "fonts_latin.h"
+#include "i18n.h"
 #include <algorithm>
 #include <memory>
 #include <vector>
@@ -37,10 +39,10 @@ void drawPads(int lit, const String& note) {
 void drawLetter(char letter, const String& note) {
     auto& lcd = M5Cardputer.Display;
     lcd.fillRect(0, 24, 240, 111, BLACK);
-    lcd.setFont(&fonts::FreeSansBold24pt7b);
+    lcd.setFont(&Fonts::bold24);
     lcd.setTextColor(Player::color());
     lcd.drawCentreString(String(letter), 120, 45);
-    lcd.setFont(&fonts::Font2);
+    lcd.setFont(&Fonts::small);
     lcd.setTextColor(DARKGREY);
     lcd.drawCentreString(note, 120, 116);
 }
@@ -71,13 +73,13 @@ void card(const String& title, const String& big, const String& note, uint16_t i
     auto& lcd = M5Cardputer.Display;
     lcd.fillScreen(BLACK);
     lcd.setTextColor(DARKGREY);
-    lcd.drawCentreString(title, 120, 6);
-    lcd.setFont(&fonts::FreeSansBold24pt7b);
+    lcd.drawCentreString(tr(title.c_str()), 120, 6);
+    lcd.setFont(&Fonts::bold24);
     lcd.setTextColor(ink);
     lcd.drawCentreString(big, 120, 40);
-    lcd.setFont(&fonts::Font2);
+    lcd.setFont(&Fonts::small);
     lcd.setTextColor(WHITE);
-    lcd.drawCentreString(note, 120, 100);
+    lcd.drawCentreString(tr(note.c_str()), 120, 100);
 }
 
 // Ecart en demi-tons entre ce qu'on chante (a n'importe quelle octave) et la note
@@ -116,22 +118,22 @@ void runEcho() {
             M5Cardputer.Display.fillScreen(BLACK);
             while (!lost) {
                 sequence.push_back(letters ? char('A' + esp_random() % 26) : char(esp_random() % 4));
-                const String round = "Round " + String(sequence.size());
-                if (letters) drawLetter(' ', round + " : listen");
-                else drawPads(-1, round + " : listen");
+                const String round = String(tr("Round")) + " " + String(sequence.size());
+                if (letters) drawLetter(' ', round + tr(" : listen"));
+                else drawPads(-1, round + tr(" : listen"));
                 if (!wait(700)) return;
                 for (char item : sequence) {
-                    flash(letters, item, max(220, 550 - int(sequence.size()) * 25), round + " : listen");
+                    flash(letters, item, max(220, 550 - int(sequence.size()) * 25), round + tr(" : listen"));
                     if (!wait(150)) return;
                 }
-                if (letters) drawLetter('?', round + " : your turn");
-                else drawPads(-1, round + " : your turn");
+                if (letters) drawLetter('?', round + tr(" : your turn"));
+                else drawPads(-1, round + tr(" : your turn"));
                 uint32_t unlight = 0;  // sans attente : aucune touche perdue
                 for (size_t i = 0; i < sequence.size() && !lost;) {
                     if (unlight && int32_t(millis() - unlight) > 0) {
                         unlight = 0;
-                        if (letters) drawLetter('?', round + " : your turn");
-                        else drawPads(-1, round + " : your turn");
+                        if (letters) drawLetter('?', round + tr(" : your turn"));
+                        else drawPads(-1, round + tr(" : your turn"));
                     }
                     const CardputerWifi::Keys keys = CardputerWifi::readKeys();
                     if (leaving(keys)) return;
@@ -142,8 +144,8 @@ void runEcho() {
                             lost = true;
                             expected = sequence[i];
                         } else {
-                            if (letters) drawLetter(item, round + " : your turn");
-                            else drawPads(item, round + " : your turn");
+                            if (letters) drawLetter(item, round + tr(" : your turn"));
+                            else drawPads(item, round + tr(" : your turn"));
                             beep(letters ? 300 + (item - 'A') * 30 : TONES[item], 120);
                             unlight = millis() + 120;
                             i++;
@@ -156,8 +158,8 @@ void runEcho() {
             beep(160, 500);
             const int score = sequence.size() - 1;
             const String key = letters ? "echoLetters" : "echoColors";
-            if (!again("Missed !", "Score : " + String(score) + (letters ? "  (it was " + String(expected) + ")" : String()),
-                       "Best : " + String(best(key.c_str(), score)))) {
+            if (!again("Missed !", String(tr("Score")) + " : " + String(score) + (letters ? "  (" + String(tr("it was")) + " " + String(expected) + ")" : String()),
+                       String(tr("Best")) + " : " + String(best(key.c_str(), score)))) {
                 return;
             }
         } while (true);
@@ -180,14 +182,14 @@ void runVocalize() {
             name[i] = (esp_random() % 2 ? SHARPS : FLATS)[note[i]];
         }
         for (int i = 0; i < NOTES; i++) {
-            card("Listen " + String(i + 1) + " / " + String(NOTES), name[i], "", Player::color());
+            card(String(tr("Listen")) + " " + String(i + 1) + " / " + String(NOTES), name[i], "", Player::color());
             beep(frequency(note[i]), 1000);
             if (!wait(1300)) return;
         }
         float total = 0;
         String detail;
         for (int i = 0; i < NOTES; i++) {
-            card("Sing " + String(i + 1) + " / " + String(NOTES), name[i], "Now !", GREEN);
+            card(String(tr("Sing")) + " " + String(i + 1) + " / " + String(NOTES), name[i], N_("Now !"), GREEN);
             if (!wait(350)) return;
             // Micro et haut-parleur ne marchent pas ensemble
             M5Cardputer.Speaker.end();
@@ -205,13 +207,13 @@ void runVocalize() {
             const float mark = heard ? constrain((2.0f - fabsf(away)) / 1.8f * 20, 0.0f, 20.0f) : 0;
             total += mark;
             detail += String(int(roundf(mark))) + (i < NOTES - 1 ? "  " : "");
-            const String said = !heard ? "No voice heard"
-                                       : fabsf(away) < 0.25f ? "In tune !"
-                                                             : String(away > 0 ? "Too high : " : "Too low : ") +
+            const String said = !heard ? String(tr("No voice heard"))
+                                       : fabsf(away) < 0.25f ? String(tr("In tune !"))
+                                                             : String(tr(away > 0 ? N_("Too high") : N_("Too low"))) + " : " +
                                                                    String(int(fabsf(away) * 100)) + " cents";
-            card("Note " + name[i], String(int(roundf(mark))), said, mark >= 14 ? GREEN : mark >= 8 ? YELLOW : RED);
+            card(String(tr("Note")) + " " + name[i], String(int(roundf(mark))), said, mark >= 14 ? GREEN : mark >= 8 ? YELLOW : RED);
             if (!wait(1500)) return;
         }
-        if (!again("Mark : " + String(total / NOTES, 1) + " / 20", detail)) return;
+        if (!again(String(tr("Mark")) + " : " + String(total / NOTES, 1) + " / 20", detail)) return;
     }
 }

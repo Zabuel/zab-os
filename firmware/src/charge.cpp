@@ -6,6 +6,7 @@
 #include <WiFi.h>
 
 #include "apps.h"
+#include "i18n.h"
 #include "player.h"
 
 namespace {
@@ -21,7 +22,7 @@ void drawBattery(int level) {
         auto& lcd = CardputerWifi::gfx();
         lcd.fillScreen(BLACK);
         lcd.setTextColor(color());
-        lcd.drawString("Charge", 8, 2);
+        lcd.drawString(tr("Charge"), 8, 2);
         lcd.drawFastHLine(0, 20, 240, DIM);
 
         lcd.drawRoundRect(38, 30, 156, 58, 8, WHITE);
@@ -35,13 +36,13 @@ void drawBattery(int level) {
         lcd.setTextColor(WHITE);
         lcd.drawCentreString(level < 0 ? String("-- %") : String(level) + " %", 120, 94);
         lcd.setTextColor(DARKGREY);
-        lcd.drawCentreString("Plug USB, power switch ON", 120, 114);
+        lcd.drawCentreString(tr("Plug USB, power switch ON"), 120, 114);
     });
 }
 
 int drawHelpScreen(int first) {
     static const char* const LINES[] = {
-        "Plug USB, power switch ON",
+        tr("Plug USB, power switch ON"),
         "Screen turns off after 30 s",
         "Any key : Screen on",
         "Del : Back",

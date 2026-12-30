@@ -1,4 +1,6 @@
 #include "game.h"
+#include "i18n.h"
+#include "fonts_latin.h"
 
 #include <math.h>
 
@@ -13,7 +15,7 @@ Canvas::Canvas() : M5Canvas(&M5Cardputer.Display) {
     if (!ok) return;
     const uint16_t inks[] = {BLACK, Player::color(), WHITE, 0x52AA, RED, GREEN, 0x365D, YELLOW, 0xFDD2, 0xAB67, 0x3B7B};
     for (size_t i = 0; i < sizeof(inks) / sizeof(inks[0]); i++) setPaletteColor(i, inks[i]);
-    setFont(&fonts::Font2);
+    setFont(&Fonts::small);
 }
 
 bool leaving(const CardputerWifi::Keys& keys) {
@@ -27,14 +29,14 @@ bool leaving(const CardputerWifi::Keys& keys) {
 bool intro(const char* title, const char* const* lines, int count, const char* extra, char* pressed) {
     auto& lcd = M5Cardputer.Display;
     lcd.fillScreen(BLACK);
-    lcd.setFont(&fonts::Font2);
+    lcd.setFont(&Fonts::small);
     lcd.setTextColor(Player::color());
-    lcd.drawString(title, 6, 2);
+    lcd.drawString(tr(title), 6, 2);
     lcd.drawFastHLine(0, 20, 240, 0x3186);
     lcd.setTextColor(WHITE);
-    for (int i = 0; i < count; i++) lcd.drawString(lines[i], 6, 25 + i * 17);
+    for (int i = 0; i < count; i++) lcd.drawString(tr(lines[i]), 6, 25 + i * 17);
     lcd.setTextColor(DARKGREY);
-    lcd.drawCentreString("Enter : Start    Del : Back", 120, 119);
+    lcd.drawCentreString(tr("Enter : Start    Del : Back"), 120, 119);
     for (;;) {
         const CardputerWifi::Keys keys = CardputerWifi::readKeys();
         if (leaving(keys)) return false;
@@ -52,15 +54,15 @@ bool intro(const char* title, const char* const* lines, int count, const char* e
 bool again(const String& title, const String& line, const String& second) {
     auto& lcd = M5Cardputer.Display;
     lcd.fillScreen(BLACK);
-    lcd.setFont(&fonts::FreeSansBold12pt7b);
+    lcd.setFont(&Fonts::bold12);
     lcd.setTextColor(Player::color());
-    lcd.drawCentreString(title, 120, 22);
-    lcd.setFont(&fonts::Font2);
+    lcd.drawCentreString(tr(title.c_str()), 120, 22);
+    lcd.setFont(&Fonts::small);
     lcd.setTextColor(WHITE);
-    lcd.drawCentreString(line, 120, 62);
-    lcd.drawCentreString(second, 120, 82);
+    lcd.drawCentreString(tr(line.c_str()), 120, 62);
+    lcd.drawCentreString(tr(second.c_str()), 120, 82);
     lcd.setTextColor(DARKGREY);
-    lcd.drawCentreString("Enter : Again    Del : Back", 120, 119);
+    lcd.drawCentreString(tr("Enter : Again    Del : Back"), 120, 119);
     if (!wait(600)) return false;  // le temps de lacher les touches
     for (;;) {
         const CardputerWifi::Keys keys = CardputerWifi::readKeys();

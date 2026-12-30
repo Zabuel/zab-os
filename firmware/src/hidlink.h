@@ -32,6 +32,8 @@ void send(uint8_t modifiers, const uint8_t keys[6]);
 void gamepad(const uint8_t* report);
 void mouse(uint8_t buttons, int8_t x, int8_t y, int8_t wheel = 0, int8_t pan = 0);
 void media(uint16_t usage);
+// Vrai si le diagnostic de report() dit qu'aucun appareil n'est appaire
+bool unpaired(const char* text);
 // Diagnostic d'une connexion qui ne tient pas : appareils appaires, dernier
 // echec d'authentification et derniere cause de coupure
 void report(char* text, int size);

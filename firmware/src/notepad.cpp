@@ -1,6 +1,8 @@
 // Bloc-notes : des fichiers texte UTF-8 dans /zab/notepad. La police est a
 // chasse fixe et sans accents : ils sont dessines par-dessus la lettre.
 #include <M5Cardputer.h>
+#include "fonts_latin.h"
+#include "i18n.h"
 #include <CardputerWifi.h>
 #include <CardputerWifiUI.h>
 #include <SD.h>
@@ -38,14 +40,14 @@ bool ask(const String& question, const String& detail, const char* footer) {
         auto& lcd = CardputerWifi::gfx();
         lcd.fillScreen(BLACK);
         lcd.setTextColor(color());
-        lcd.drawString("NOTEPAD", 8, 2);
+        lcd.drawString(tr("NOTEPAD"), 8, 2);
         lcd.drawFastHLine(0, 20, 240, color());
         lcd.setTextColor(WHITE);
-        lcd.drawCentreString(question, 120, 50);
+        lcd.drawCentreString(tr(question.c_str()), 120, 50);
         lcd.setTextColor(color());
-        lcd.drawCentreString(detail, 120, 74);
+        lcd.drawCentreString(tr(detail.c_str()), 120, 74);
         lcd.setTextColor(DARKGREY);
-        lcd.drawString(footer, 8, 119);
+        lcd.drawString(tr(footer), 8, 119);
     });
     while (true) {
         const CardputerWifi::Keys keys = CardputerWifi::readKeys();
@@ -55,7 +57,7 @@ bool ask(const String& question, const String& detail, const char* footer) {
     }
 }
 
-void message(const String& text, const String& detail = "") { ask(text, detail, "Enter : OK"); }
+void message(const String& text, const String& detail = "") { ask(text, detail, N_("Enter : OK")); }
 
 // Nom d'une note ; vide si abandon (Esc)
 String askName(const String& title, String name) {
@@ -68,17 +70,17 @@ String askName(const String& title, String name) {
                 auto& lcd = CardputerWifi::gfx();
                 lcd.fillScreen(BLACK);
                 lcd.setTextColor(color());
-                lcd.drawString(title, 8, 2);
+                lcd.drawString(tr(title.c_str()), 8, 2);
                 lcd.drawFastHLine(0, 20, 240, color());
                 lcd.setTextColor(DARKGREY);
-                lcd.drawString("Note name", 12, 34);
+                lcd.drawString(tr("Note name"), 12, 34);
                 lcd.drawRoundRect(8, 54, 224, 24, 4, color());
                 lcd.setTextColor(WHITE);
                 lcd.drawString(name + "_", 14, 58);
                 lcd.setTextColor(color());
-                lcd.drawString(warning, 12, 88);
+                lcd.drawString(tr(warning.c_str()), 12, 88);
                 lcd.setTextColor(DARKGREY);
-                lcd.drawString("Enter : OK   Esc : cancel", 8, 119);
+                lcd.drawString(tr("Enter : OK   Esc : cancel"), 8, 119);
             });
         }
         const CardputerWifi::Keys keys = CardputerWifi::readKeys();
@@ -97,9 +99,9 @@ String askName(const String& title, String name) {
             String wanted = name;
             wanted.trim();
             if (!SafePath::validName(std::string(wanted.c_str()) + ".txt") || wanted.startsWith(".")) {
-                warning = "Name not allowed";
+                warning = N_("Name not allowed");
             } else if (SD.exists(notePath(wanted))) {
-                warning = "This name already exists";
+                warning = N_("This name already exists");
             } else {
                 return wanted;
             }
@@ -164,12 +166,12 @@ std::string encode(uint32_t c) {
 bool load(Note& note) {
     File file = SD.open(notePath(note.name), FILE_READ);
     if (!file) {
-        message("Cannot read this note");
+        message(N_("Cannot read this note"));
         return false;
     }
     if (file.size() > MAX_BYTES) {
         file.close();
-        message("Note too long", "Edit it on the PC");
+        message(N_("Note too long"), N_("Edit it on the PC"));
         return false;
     }
     std::string bytes(file.size(), '\0');
@@ -177,7 +179,7 @@ bool load(Note& note) {
                           file.read(reinterpret_cast<uint8_t*>(&bytes[0]), bytes.size()) == int(bytes.size());
     file.close();
     if (!complete) {
-        message("Cannot read this note");
+        message(N_("Cannot read this note"));
         return false;
     }
     note.text = decode(bytes);
@@ -317,10 +319,10 @@ void drawEditor(const Note& note, const std::vector<Line>& lines, size_t cursor,
                 g.fillRect(x, y, 2, CELL_H, color());
             }
         }
-        g.setFont(&fonts::Font2);
+        g.setFont(&Fonts::small);
         g.setTextColor(DARKGREY);
-        g.drawString("Line " + String(current + 1) + "/" + String(lines.size()), 8 + ox, 119 + oy);
-        g.drawRightString("Fn + H : Help", 232 + ox, 119 + oy);
+        g.drawString(String(tr("Line")) + " " + String(current + 1) + "/" + String(lines.size()), 8 + ox, 119 + oy);
+        g.drawRightString(tr("Fn + H : Help"), 232 + ox, 119 + oy);
     });
 }
 
@@ -396,7 +398,7 @@ void edit(Note& note) {
     };
     // Quitter sans pouvoir enregistrer ne se fait que sur confirmation
     auto canLeave = [&]() {
-        return store() || ask("Cannot save the note", "Leave and lose changes ?", "Enter : leave   Del : stay");
+        return store() || ask(N_("Cannot save the note"), N_("Leave and lose changes ?"), N_("Enter : leave   Del : stay"));
     };
 
     while (true) {
@@ -509,12 +511,12 @@ void drawList(const std::vector<String>& files, int selected, int first) {
         const int count = files.size();
         lcd.fillScreen(BLACK);
         lcd.setTextColor(color());
-        lcd.drawString("NOTEPAD  " + String(count ? selected + 1 : 0) + "/" + String(count), 8, 2);
+        lcd.drawString(String(tr("NOTEPAD")) + "  " + String(count ? selected + 1 : 0) + "/" + String(count), 8, 2);
         drawWifiIcon();
         lcd.drawFastHLine(0, 20, 240, color());
         if (!count) {
             lcd.setTextColor(DARKGREY);
-            lcd.drawCentreString("No note yet", 120, 60);
+            lcd.drawCentreString(tr("No note yet"), 120, 60);
         }
         for (int row = 0; row < LIST_VISIBLE && first + row < count; row++) {
             const int index = first + row;
@@ -553,11 +555,11 @@ void loopUi() {
                     if (help() == Next::Menu) return;
                     redraw = true;
                 } else if (c == 'n' || c == 'N') {
-                    const String name = askName("NEW NOTE", "");
+                    const String name = askName(N_("NEW NOTE"), "");
                     if (name.length()) {
                         note.name = name;
                         if (save(note)) open = true;
-                        else message("Cannot write on the card");
+                        else message(N_("Cannot write on the card"));
                     }
                     redraw = true;
                 } else if (!count) {
@@ -569,16 +571,16 @@ void loopUi() {
                     selected = (selected + 1) % count;
                     redraw = true;
                 } else if (c == 'r' || c == 'R') {
-                    const String name = askName("RENAME", note.name);
+                    const String name = askName(N_("RENAME"), note.name);
                     if (name.length()) {
                         if (SD.rename(notePath(note.name), notePath(name))) wanted = name;
-                        else message("Cannot rename the note");
+                        else message(N_("Cannot rename the note"));
                     }
                     redraw = true;
                 } else if (c == 'd' || c == 'D') {
-                    if (ask("Delete this note ?", plainText(note.name), "Enter : yes   Del : no") &&
+                    if (ask(N_("Delete this note ?"), plainText(note.name), N_("Enter : yes   Del : no")) &&
                         !SD.remove(notePath(note.name))) {
-                        message("Cannot delete the note");
+                        message(N_("Cannot delete the note"));
                     }
                     redraw = true;
                 }

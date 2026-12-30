@@ -2,6 +2,8 @@
 // le debut du nom donne la touche ("a - Police siren.wav", "tab - ...wav").
 // Toutes les touches sont lues ici, Opt et les modificateurs compris.
 #include <M5Cardputer.h>
+#include "fonts_latin.h"
+#include "i18n.h"
 #include <CardputerWifi.h>
 #include <CardputerWifiUI.h>
 #include <SD.h>
@@ -138,7 +140,7 @@ void drawTitleBox(const String& key, const String& name) {
         lcd.fillRect(0, 24 + y, 240, 36, BLACK);
         int left = 8;
         if (key.length()) {
-            lcd.setFont(&fonts::FreeSansBold12pt7b);
+            lcd.setFont(&Fonts::bold12);
             const int width = max(30, int(lcd.textWidth(key)) + 12);
             lcd.fillRoundRect(8, 27 + y, width, 30, 5, color());
             lcd.setTextColor(BLACK);
@@ -146,16 +148,16 @@ void drawTitleBox(const String& key, const String& name) {
             left = 18 + width;
         }
         lcd.setTextColor(WHITE);
-        lcd.setFont(&fonts::FreeSansBold12pt7b);
-        if (lcd.textWidth(name) > 236 - left) lcd.setFont(&fonts::Font2);
+        lcd.setFont(&Fonts::bold12);
+        if (lcd.textWidth(name) > 236 - left) lcd.setFont(&Fonts::small);
         lcd.drawString(name, left, 32 + y);
-        lcd.setFont(&fonts::Font2);
+        lcd.setFont(&Fonts::small);
     });
 }
 
 void drawScreen(size_t count, const String& key, const String& name) {
     M5Cardputer.Display.fillScreen(BLACK);
-    drawHeader("SOUND BOX", String(count) + " sounds");
+    drawHeader("SOUND BOX", String(count) + " " + tr("sounds"));
     drawTitleBox(key, name);
     clearMiddle();
     drawVolume();
@@ -178,14 +180,14 @@ std::vector<uint8_t> newKeys(std::vector<Point2D_t>& previous) {
 
 void loopUi(const std::vector<Clip>& clips, Voice& voice) {
     // L'aide donne la touche de chaque son
-    std::vector<String> texts = {"Enter : Random sound", "Same key : Stop", "Up / Down : Volume"};
+    std::vector<String> texts = {tr("Enter : Random sound"), tr("Same key : Stop"), tr("Up / Down : Volume")};
     for (const Clip& clip : clips) texts.push_back(labelOf(clip.key) + " : " + clip.name);
     std::vector<const char*> lines;
     for (const String& text : texts) lines.push_back(text.c_str());
 
     std::vector<Point2D_t> previous;
     newKeys(previous);  // la touche qui a lance l'appli ne compte pas
-    String shownKey, shown = "Press a key";
+    String shownKey, shown = tr("Press a key");
     bool help = false;
     int helpLine = 0, current = -1;
     uint32_t lastFrame = 0;
@@ -196,7 +198,7 @@ void loopUi(const std::vector<Clip>& clips, Voice& voice) {
         const bool ok = voice.start(String(ZAB_SOUNDBOX) + "/" + clips[index].file);
         current = index;
         shownKey = labelOf(clips[index].key);
-        shown = ok ? clips[index].name : String("Cannot read this file");
+        shown = ok ? clips[index].name : String(tr("Cannot read this file"));
         drawTitleBox(shownKey, shown);
     };
 
@@ -246,7 +248,7 @@ void runSoundBox() {
     openApp();
     const std::vector<Clip> clips = loadClips();
     if (clips.empty()) {
-        CardputerWifi::showAndWait("Sound Box", "Copy sounds to /zab/soundbox");
+        CardputerWifi::showAndWait("Sound Box", N_("Copy sounds to /zab/soundbox"));
         return;
     }
     std::unique_ptr<int16_t[]> memory(new (std::nothrow) int16_t[CHUNKS * CHUNK]);

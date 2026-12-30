@@ -1,0 +1,58 @@
+# Transfert Wi-Fi : ecran et page web
+WI-FI TRANSFER|TRANSFERT WI-FI|TRANSFERENCIA WI-FI|WLAN-TRANSFER|WI-FI転送
+Locked : too many wrong codes|Bloqué : trop de codes faux|Bloqueado : demasiados errores|Gesperrt : zu viele Fehlversuche|ロック中 : コード誤り多数
+User|Compte|Usuario|Benutzer|ユーザー
+Code|Code|Código|Code|コード
+Received|Reçus|Recibidos|Empfangen|受信
+Sent|Envoyés|Enviados|Gesendet|送信
+Same Wi-Fi on both devices|Même Wi-Fi sur les deux|La misma Wi-Fi en ambos|Beide im selben WLAN|両方を同じWi-Fiに接続
+Type the address in a browser|Tapez l'adresse au navigateur|Abre la dirección en el navegador|Adresse im Browser eingeben|ブラウザでアドレスを入力
+User zab + code on screen|Compte zab + code affiché|Usuario zab + código visible|Benutzer zab + Code am Display|ユーザー zab + 画面のコード
+Drop to send, click to get|Glisser : envoyer, clic : prendre|Soltar : enviar, clic : bajar|Ziehen : senden, Klick : laden|ドロップで送信、クリックで取得
+Del : Return to transfer|Del : Retour au transfert|Del : Volver a la transferencia|Del : Zurück zum Transfer|Del : 転送画面へ
+Cannot start the server|Serveur impossible à lancer|No se puede iniciar el servidor|Server startet nicht|サーバーを起動できません
+Wrong code|Code faux|Código incorrecto|Falscher Code|コードが違います
+Invalid path|Chemin invalide|Ruta no válida|Ungültiger Pfad|無効なパス
+No such folder|Dossier introuvable|No existe la carpeta|Ordner nicht gefunden|フォルダがありません
+No such file|Fichier introuvable|No existe el archivo|Datei nicht gefunden|ファイルがありません
+Invalid name|Nom invalide|Nombre no válido|Ungültiger Name|無効な名前
+Stopped on the device|Arrêté sur l'appareil|Detenido en el aparato|Am Gerät abgebrochen|本体で停止されました
+Connection lost|Connexion perdue|Conexión perdida|Verbindung verloren|接続が切れました
+Cannot replace the file|Remplacement impossible|No se puede sustituir|Ersetzen nicht möglich|ファイルを置き換えできません
+Cannot create the folder|Création du dossier impossible|No se puede crear la carpeta|Ordner nicht anlegbar|フォルダを作成できません
+Cannot delete|Suppression impossible|No se puede borrar|Löschen nicht möglich|削除できません
+No such item|Élément introuvable|No existe el elemento|Element nicht gefunden|項目がありません
+A folder cannot go into itself|Un dossier ne peut aller dans lui-même|Una carpeta no cabe en sí misma|Ordner kann nicht in sich selbst|フォルダを自分の中には移せません
+Name already used|Nom déjà pris|Nombre ya usado|Name schon vergeben|その名前は使用中です
+Copy incomplete|Copie incomplète|Copia incompleta|Kopie unvollständig|コピーが不完全です
+Cannot move|Déplacement impossible|No se puede mover|Verschieben nicht möglich|移動できません
+Wi-Fi Transfer|Transfert Wi-Fi|Transferencia Wi-Fi|WLAN-Transfer|Wi-Fi転送
+Send files|Envoyer des fichiers|Enviar archivos|Dateien senden|ファイルを送る
+New folder|Nouveau dossier|Nueva carpeta|Neuer Ordner|新しいフォルダ
+Delete|Supprimer|Borrar|Löschen|削除
+Cut|Couper|Cortar|Ausschneiden|切り取り
+Copy|Copier|Copiar|Kopieren|コピー
+Paste|Coller|Pegar|Einfügen|貼り付け
+Drop files here|Déposez des fichiers ici|Suelta archivos aquí|Dateien hier ablegen|ここにファイルをドロップ
+Select all|Tout sélectionner|Seleccionar todo|Alle auswählen|すべて選択
+Name|Nom|Nombre|Name|名前
+Size|Taille|Tamaño|Größe|サイズ
+{n} selected|{n} sélectionné(s)|{n} seleccionado(s)|{n} ausgewählt|{n} 件選択
+{n} to move|{n} à déplacer|{n} para mover|{n} zu verschieben|{n} 件を移動
+{n} to copy|{n} à copier|{n} para copiar|{n} zu kopieren|{n} 件をコピー
+Rename|Renommer|Renombrar|Umbenennen|名前変更
+Cannot read the folder|Dossier illisible|No se puede leer la carpeta|Ordner nicht lesbar|フォルダを読めません
+Destination|Destination|Destino|Ziel|移動先
+Drop files here to send them to {n}|Déposez ici pour envoyer vers {n}|Suelta aquí para enviar a {n}|Hier ablegen, um nach {n} zu senden|ここにドロップすると {n} に送ります
+{n} item(s) ready : open a folder, then Paste|{n} élément(s) prêt(s) : ouvrez un dossier puis Coller|{n} elemento(s) listo(s) : abre una carpeta y pulsa Pegar|{n} bereit : Ordner öffnen, dann Einfügen|{n} 件準備完了 : フォルダを開いて貼り付け
+{n} items|{n} éléments|{n} elementos|{n} Elemente|{n} 件
+Folders are deleted with all their content.|Les dossiers sont supprimés avec leur contenu.|Las carpetas se borran con todo su contenido.|Ordner werden samt Inhalt gelöscht.|フォルダは中身ごと削除されます。
+Delete {n} from the SD card?|Supprimer {n} de la carte SD ?|¿Borrar {n} de la tarjeta SD?|{n} von der SD-Karte löschen?|SDカードから {n} を削除しますか？
+This cannot be undone.|Impossible de revenir en arrière.|No se puede deshacer.|Das ist endgültig.|元に戻せません。
+Deleting|Suppression|Borrando|Lösche|削除中
+New name|Nouveau nom|Nuevo nombre|Neuer Name|新しい名前
+Renaming|Renommage|Renombrando|Benenne um|名前を変更中
+Moving files|Déplacement|Moviendo|Verschiebe|ファイルを移動中
+Copying|Copie|Copiando|Kopiere|コピー中
+{n} file(s) sent|{n} fichier(s) envoyé(s)|{n} archivo(s) enviado(s)|{n} Datei(en) gesendet|{n} 個のファイルを送信しました
+Folder name|Nom du dossier|Nombre de la carpeta|Name des Ordners|フォルダ名

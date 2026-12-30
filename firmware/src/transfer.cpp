@@ -2,6 +2,8 @@
 // recuperer, sur toute la carte. Le serveur tourne dans sa propre tache et elle
 // seule accede a la carte ; la boucle principale affiche.
 #include <M5Cardputer.h>
+#include "fonts_latin.h"
+#include "i18n.h"
 #include <ArduinoJson.h>
 #include <CardputerWifi.h>
 #include <CardputerWifiUI.h>
@@ -33,8 +35,8 @@ char current[48] = "";  // fichier en cours, pour l'ecran
 
 esp_err_t fail(httpd_req_t* req, const char* status, const char* text) {
     httpd_resp_set_status(req, status);
-    httpd_resp_set_type(req, "text/plain");
-    httpd_resp_sendstr(req, text);
+    httpd_resp_set_type(req, "text/plain; charset=utf-8");
+    httpd_resp_sendstr(req, tr(text));
     return ESP_FAIL;  // ferme la connexion : le corps n'a peut-etre pas ete lu
 }
 
@@ -48,7 +50,7 @@ bool allowedUser(httpd_req_t* req) {
         delay(1000);
     }
     httpd_resp_set_hdr(req, "WWW-Authenticate", "Basic realm=\"zab-os\"");
-    fail(req, "401 Unauthorized", "Wrong code");
+    fail(req, "401 Unauthorized", N_("Wrong code"));
     return false;
 }
 
@@ -91,18 +93,71 @@ bool askedForm(httpd_req_t* req, String& path, String* to = nullptr) {
     return !to || (pathFrom(form.get(), "to", *to) && *to != "/");
 }
 
+// Textes de la page web : traduits ici, puis repris par son script (transfer_page.h)
+const char* const WEB_LINES[] = {
+    "Wi-Fi Transfer",
+    "Send files",
+    "New folder",
+    "Delete",
+    "Cut",
+    "Copy",
+    "Paste",
+    "Drop files here",
+    "Select all",
+    "Name",
+    "Size",
+    "{n} selected",
+    "{n} to move",
+    "{n} to copy",
+    "Rename",
+    "Cannot read the folder",
+    "Destination",
+    "Drop files here to send them to {n}",
+    "Connection lost",
+    "{n} item(s) ready : open a folder, then Paste",
+    "{n} items",
+    "Folders are deleted with all their content.",
+    "Delete {n} from the SD card?",
+    "This cannot be undone.",
+    "Deleting",
+    "New name",
+    "Renaming",
+    "Moving files",
+    "Copying",
+    N_("A folder cannot go into itself"),
+    "{n} file(s) sent",
+    "Folder name",
+};
+
+// « {"anglais":"traduction",...} »
+String dictionary() {
+    String out = "<script>const LANG={";
+    for (const char* key : WEB_LINES) {
+        String value = tr(key);
+        value.replace("\\", "\\\\");
+        value.replace("\"", "\\\"");
+        out += String("\"") + key + "\":\"" + value + "\",";
+    }
+    return out + "};</script>\n";
+}
+
 esp_err_t getPage(httpd_req_t* req) {
     if (!allowedUser(req)) return ESP_FAIL;
     httpd_resp_set_type(req, "text/html; charset=utf-8");
-    return httpd_resp_sendstr(req, TRANSFER_PAGE);
+    const char* script = strstr(TRANSFER_PAGE, "<script>");
+    const String words = dictionary();
+    httpd_resp_send_chunk(req, TRANSFER_PAGE, script - TRANSFER_PAGE);
+    httpd_resp_send_chunk(req, words.c_str(), words.length());
+    httpd_resp_send_chunk(req, script, strlen(script));
+    return httpd_resp_send_chunk(req, nullptr, 0);
 }
 
 esp_err_t getList(httpd_req_t* req) {
     if (!allowedUser(req)) return ESP_FAIL;
     String path;
-    if (!askedPath(req, path)) return fail(req, "400 Bad Request", "Invalid path");
+    if (!askedPath(req, path)) return fail(req, "400 Bad Request", N_("Invalid path"));
     File folder = SD.open(path);
-    if (!folder || !folder.isDirectory()) return fail(req, "404 Not Found", "No such folder");
+    if (!folder || !folder.isDirectory()) return fail(req, "404 Not Found", N_("No such folder"));
     httpd_resp_set_type(req, "application/json");
     httpd_resp_sendstr_chunk(req, "[");
     bool first = true;
@@ -132,11 +187,11 @@ void startProgress(const String& path, uint32_t size) {
 esp_err_t getFile(httpd_req_t* req) {
     if (!allowedUser(req)) return ESP_FAIL;
     String path;
-    if (!askedPath(req, path)) return fail(req, "400 Bad Request", "Invalid path");
+    if (!askedPath(req, path)) return fail(req, "400 Bad Request", N_("Invalid path"));
     File file = SD.open(path, FILE_READ);
-    if (!file || file.isDirectory()) return fail(req, "404 Not Found", "No such file");
+    if (!file || file.isDirectory()) return fail(req, "404 Not Found", N_("No such file"));
     std::unique_ptr<uint8_t[]> block(new (std::nothrow) uint8_t[BLOCK]);
-    if (!block) return fail(req, "500 Internal Server Error", "Not enough memory");
+    if (!block) return fail(req, "500 Internal Server Error", N_("Not enough memory"));
 
     // Nom propose par le navigateur, accents compris
     String disposition = "attachment; filename*=UTF-8''";
@@ -173,13 +228,13 @@ esp_err_t postUpload(httpd_req_t* req) {
     if (!allowedUser(req)) return ESP_FAIL;
     String path;
     if (!fromOurPage(req) || !askedPath(req, path) || path == "/") {
-        return fail(req, "400 Bad Request", "Invalid name");
+        return fail(req, "400 Bad Request", N_("Invalid name"));
     }
     std::unique_ptr<uint8_t[]> block(new (std::nothrow) uint8_t[BLOCK]);
-    if (!block) return fail(req, "500 Internal Server Error", "Not enough memory");
+    if (!block) return fail(req, "500 Internal Server Error", N_("Not enough memory"));
     const String part = path + ".part";
     File file = SD.open(part, FILE_WRITE);
-    if (!file) return fail(req, "500 Internal Server Error", "Cannot write on the card");
+    if (!file) return fail(req, "500 Internal Server Error", N_("Cannot write on the card"));
 
     startProgress(path, req->content_len);
     receiving = true;
@@ -193,11 +248,11 @@ esp_err_t postUpload(httpd_req_t* req) {
             const int got = httpd_req_recv(req, (char*)block.get() + filled,
                                            min(left, BLOCK - filled));
             if (leaving) {
-                error = "Stopped on the device";
+                error = N_("Stopped on the device");
             } else if (got == HTTPD_SOCK_ERR_TIMEOUT && ++waits < 4) {
                 continue;
             } else if (got <= 0) {
-                error = "Connection lost";
+                error = N_("Connection lost");
             } else {
                 waits = 0;
                 filled += got;
@@ -205,11 +260,11 @@ esp_err_t postUpload(httpd_req_t* req) {
                 done += got;
             }
         }
-        if (!error && file.write(block.get(), filled) != filled) error = "Card full";
+        if (!error && file.write(block.get(), filled) != filled) error = N_("Card full");
     }
     file.close();
-    if (!error && SD.exists(path) && !SD.remove(path)) error = "Cannot replace the file";
-    if (!error && !SD.rename(part, path)) error = "Cannot save the file";
+    if (!error && SD.exists(path) && !SD.remove(path)) error = N_("Cannot replace the file");
+    if (!error && !SD.rename(part, path)) error = N_("Cannot save the file");
     current[0] = 0;
     if (error) {
         SD.remove(part);
@@ -223,9 +278,9 @@ esp_err_t postFolder(httpd_req_t* req) {
     if (!allowedUser(req)) return ESP_FAIL;
     String path;
     if (!fromOurPage(req) || !askedPath(req, path)) {
-        return fail(req, "400 Bad Request", "Invalid name");
+        return fail(req, "400 Bad Request", N_("Invalid name"));
     }
-    if (!SD.mkdir(path)) return fail(req, "500 Internal Server Error", "Cannot create the folder");
+    if (!SD.mkdir(path)) return fail(req, "500 Internal Server Error", N_("Cannot create the folder"));
     return httpd_resp_sendstr(req, "OK");
 }
 
@@ -310,9 +365,9 @@ esp_err_t postDelete(httpd_req_t* req) {
     if (!allowedUser(req)) return ESP_FAIL;
     String path;
     if (!fromOurPage(req) || !askedForm(req, path)) {
-        return fail(req, "400 Bad Request", "Invalid name");
+        return fail(req, "400 Bad Request", N_("Invalid name"));
     }
-    if (!removeTree(path)) return fail(req, "500 Internal Server Error", "Cannot delete");
+    if (!removeTree(path)) return fail(req, "500 Internal Server Error", N_("Cannot delete"));
     return httpd_resp_sendstr(req, "OK");
 }
 
@@ -321,12 +376,12 @@ esp_err_t moveOrCopy(httpd_req_t* req, bool copy) {
     if (!allowedUser(req)) return ESP_FAIL;
     String from, to;
     if (!fromOurPage(req) || !askedForm(req, from, &to)) {
-        return fail(req, "400 Bad Request", "Invalid name");
+        return fail(req, "400 Bad Request", N_("Invalid name"));
     }
-    if (!SD.exists(from)) return fail(req, "404 Not Found", "No such item");
-    if (isInside(to, from)) return fail(req, "400 Bad Request", "A folder cannot go into itself");
+    if (!SD.exists(from)) return fail(req, "404 Not Found", N_("No such item"));
+    if (isInside(to, from)) return fail(req, "400 Bad Request", N_("A folder cannot go into itself"));
     const bool caseOnly = !copy && from != to && samePath(from, to);
-    if (!caseOnly && SD.exists(to)) return fail(req, "409 Conflict", "Name already used");
+    if (!caseOnly && SD.exists(to)) return fail(req, "409 Conflict", N_("Name already used"));
     bool ok;
     if (copy) {
         ok = copyTree(from, to);
@@ -337,7 +392,7 @@ esp_err_t moveOrCopy(httpd_req_t* req, bool copy) {
         ok = SD.rename(from, to);
     }
     if (!ok) {
-        return fail(req, "500 Internal Server Error", copy ? "Copy incomplete" : "Cannot move");
+        return fail(req, "500 Internal Server Error", copy ? N_("Copy incomplete") : N_("Cannot move"));
     }
     return httpd_resp_sendstr(req, "OK");
 }
@@ -371,19 +426,19 @@ void drawScreen(const String& code) {
         auto& lcd = CardputerWifi::gfx();
         lcd.fillScreen(BLACK);
         lcd.setTextColor(color());
-        lcd.drawString("WI-FI TRANSFER", 8, 2);
+        lcd.drawString(tr("WI-FI TRANSFER"), 8, 2);
         drawWifiIcon();
         lcd.drawFastHLine(0, 20, 240, color());
         if (failures >= MAX_FAILURES) {
             lcd.setTextColor(RED);
-            lcd.drawCentreString("Locked : too many wrong codes", 120, 50);
+            lcd.drawCentreString(tr("Locked : too many wrong codes"), 120, 50);
         } else {
-            lcd.setFont(&fonts::FreeSansBold9pt7b);
+            lcd.setFont(&Fonts::bold9);
             lcd.setTextColor(WHITE);
             lcd.drawCentreString("http://" + WiFi.localIP().toString(), 120, 36);
-            lcd.setFont(&fonts::Font2);
+            lcd.setFont(&Fonts::small);
             lcd.setTextColor(color());
-            lcd.drawCentreString("User : zab    Code : " + code, 120, 60);
+            lcd.drawCentreString(String(tr("User")) + " : zab    " + tr("Code") + " : " + code, 120, 60);
         }
         if (current[0]) {
             const int percent = total ? uint64_t(done) * 100 / total : 100;
@@ -393,11 +448,11 @@ void drawScreen(const String& code) {
             lcd.fillRect(8, 101, percent * 224 / 100, 6, color());
         } else {
             lcd.setTextColor(DARKGREY);
-            lcd.drawCentreString("Received : " + String(unsigned(sentFiles)) +
-                                     "    Sent : " + String(unsigned(takenFiles)), 120, 88);
+            lcd.drawCentreString(String(tr("Received")) + " : " + String(unsigned(sentFiles)) +
+                                     "    " + String(tr("Sent")) + " : " + String(unsigned(takenFiles)), 120, 88);
         }
         lcd.setTextColor(DARKGREY);
-        lcd.drawRightString("H : Help", 232, 119);
+        lcd.drawRightString(tr("H : Help"), 232, 119);
     });
 }
 

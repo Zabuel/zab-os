@@ -1,6 +1,8 @@
 // Calendar : un mois en grille, les evenements d'un jour, ceux a venir. Les
 // donnees sont dans agenda.cpp, partagees avec l'assistant.
 #include <M5Cardputer.h>
+#include "fonts_latin.h"
+#include "i18n.h"
 #include <CardputerWifi.h>
 #include <CardputerWifiUI.h>
 #include <algorithm>
@@ -20,9 +22,6 @@ using Agenda::Entry;
 
 constexpr int VISIBLE = 5, ROW = 18;
 constexpr uint16_t DIM_INK = 0x4208;
-const char* const MONTHS[] = {"January", "February", "March",     "April",   "May",      "June",
-                              "July",    "August",   "September", "October", "November", "December"};
-
 struct Date {
     int year, month, day;
 };
@@ -64,7 +63,7 @@ bool help() {  // vrai : retour au menu demande
         "List : D delete",
         "List : Up / Down select",
         "Time : empty = all day",
-        "Y : Every year",
+        tr("Y : Every year"),
         "Name : Fn + H help",
         "Del : Back",
         "Esc : Return to menu",
@@ -87,10 +86,9 @@ void drawMonth(const std::vector<Entry>& entries, const Date& selected) {
         auto& lcd = CardputerWifi::gfx();
         const int ox = CardputerWifi::dx(), oy = CardputerWifi::dy();
         lcd.fillScreen(BLACK);
-        drawHeader("CALENDAR", String(MONTHS[selected.month - 1]).substring(0, 3) + " " + selected.year);
-        static const char* const WEEK[] = {"Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"};
+        drawHeader("CALENDAR", I18n::monthYear(selected.month - 1, selected.year));
         lcd.setTextColor(DARKGREY);
-        for (int i = 0; i < 7; i++) lcd.drawCentreString(WEEK[i], 18 + i * 34 + ox, 22 + oy);
+        for (int i = 0; i < 7; i++) lcd.drawCentreString(I18n::weekday((i + 1) % 7), 18 + i * 34 + ox, 22 + oy);
         const Date today = now();
         // Colonne du premier du mois, lundi a gauche (le 1er janvier 2024 en etait un)
         const int first =
@@ -107,7 +105,7 @@ void drawMonth(const std::vector<Entry>& entries, const Date& selected) {
             lcd.setTextColor(chosen ? BLACK : WHITE);
             lcd.setFont(&fonts::Font0);
             lcd.drawCentreString(String(day), x + 15 + ox, y + 3 + oy);
-            lcd.setFont(&fonts::Font2);
+            lcd.setFont(&Fonts::small);
             for (const Entry& e : entries) {
                 if (!Agenda::fallsOn(e, selected.year, selected.month, day)) continue;
                 lcd.fillRect(x + 25 + ox, y + 2 + oy, 4, 4, chosen ? BLACK : color());
@@ -137,15 +135,15 @@ bool typeName(String& name, bool& leave) {
                 lcd.fillScreen(BLACK);
                 drawHeader("NEW EVENT", String(name.length()) + " / " + String(Agenda::MAX_NAME));
                 lcd.setTextColor(DARKGREY);
-                lcd.drawString("Name of the event", 8 + ox, 34 + oy);
+                lcd.drawString(tr("Name of the event"), 8 + ox, 34 + oy);
                 lcd.drawRoundRect(4 + ox, 56 + oy, 232, 28, 4, color());
                 lcd.setTextColor(WHITE);
                 String shown = name + "_";
                 while (lcd.textWidth(shown) > 220) shown.remove(0, 1);
                 lcd.drawString(shown, 12 + ox, 62 + oy);
                 lcd.setTextColor(DARKGREY);
-                lcd.drawString("Enter : Next", 8 + ox, 119 + oy);
-                lcd.drawRightString("Fn + H : Help", 232 + ox, 119 + oy);
+                lcd.drawString(tr("Enter : Next"), 8 + ox, 119 + oy);
+                lcd.drawRightString(tr("Fn + H : Help"), 232 + ox, 119 + oy);
             });
         }
         const CardputerWifi::Keys keys = CardputerWifi::readKeys();
@@ -156,7 +154,7 @@ bool typeName(String& name, bool& leave) {
         }
         if (keys.del) {
             if (!name.length()) return false;
-            name.remove(name.length() - 1);
+            dropLast(name);
             redraw = true;
         }
         for (char c : keys.word) {
@@ -192,14 +190,14 @@ bool typeDetails(Entry& e, bool& leave) {
                 String text = digits;
                 while (text.length() < 4) text += '-';
                 lcd.setTextColor(DARKGREY);
-                lcd.drawString("Time", 20 + ox, 42 + oy);
+                lcd.drawString(tr("Time"), 20 + ox, 42 + oy);
                 lcd.setTextColor(WHITE);
-                lcd.drawString(digits.length() ? text.substring(0, 2) + " : " + text.substring(2) : String("All day"),
+                lcd.drawString(digits.length() ? text.substring(0, 2) + " : " + text.substring(2) : String(tr("All day")),
                                130 + ox, 42 + oy);
                 lcd.setTextColor(DARKGREY);
-                lcd.drawString("Y : Every year", 20 + ox, 72 + oy);
+                lcd.drawString(tr("Y : Every year"), 20 + ox, 72 + oy);
                 lcd.setTextColor(e.yearly ? color() : WHITE);
-                lcd.drawString(e.yearly ? "Yes" : "No", 130 + ox, 72 + oy);
+                lcd.drawString(tr(e.yearly ? N_("Yes") : N_("No")), 130 + ox, 72 + oy);
                 drawFooter("Enter : Save");
             });
         }
@@ -272,7 +270,7 @@ bool list(const Date* day) {
                 drawHeader(day ? "DAY" : "COMING", day ? String(day->day) + "/" + day->month : String());
                 if (shown.empty()) {
                     lcd.setTextColor(DARKGREY);
-                    lcd.drawCentreString("No event", 120 + ox, 58 + oy);
+                    lcd.drawCentreString(tr("No event"), 120 + ox, 58 + oy);
                 }
                 for (int row = 0; row < VISIBLE && first + row < int(shown.size()); row++) {
                     const int i = first + row, y = 24 + row * ROW;
@@ -282,10 +280,12 @@ bool list(const Date* day) {
                     String when = timeText(e.minutes);
                     if (!day) {
                         const long left = Agenda::daysUntil(e);
-                        when = left == 0 ? String("Today") : String("in ") + left + " d";
+                        char in[24];
+                        snprintf(in, sizeof(in), tr("in %d d"), int(left));
+                        when = left == 0 ? String(tr("Today")) : String(in);
                     }
                     String name = plainText(e.name);
-                    while (lcd.textWidth(name) > 222 - lcd.textWidth(when)) name.remove(name.length() - 1);
+                    while (lcd.textWidth(name) > 222 - lcd.textWidth(when)) dropLast(name);
                     lcd.drawString(name, 10 + ox, y + 1 + oy);
                     lcd.drawRightString(when, 230 + ox, y + 1 + oy);
                 }

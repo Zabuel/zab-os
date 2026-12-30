@@ -16,6 +16,7 @@
 #include <memory>
 
 #include "agenda.h"
+#include "i18n.h"
 #include "apps.h"
 #include "dates.h"
 #include "config.h"
@@ -311,12 +312,12 @@ bool fetchNotes(String& more) {
 void send(Request& request) {
     if (!found) found = findServer();
     if (!found) {
-        request.error = "PC not found : start the server";
+        request.error = N_("PC not found : start the server");
         return;
     }
     File question = SD.open(QUESTION_PATH, FILE_READ);
     if (!question) {
-        request.error = "Cannot read the card";
+        request.error = N_("Cannot read the card");
         return;
     }
     const String signature = sign("", &question);
@@ -358,7 +359,7 @@ void send(Request& request) {
         File answer = SD.open(ANSWER_PATH, FILE_WRITE);
         const int expected = http.getSize();  // a lire avant le telechargement
         const bool received = answer && http.writeToStream(&answer) > 0;
-        if (!received) request.error = "Answer lost";
+        if (!received) request.error = N_("Answer lost");
         if (answer) answer.close();
         request.emotion = emotionFrom(http.header("X-Emotion"));
         request.follow = http.header("X-Follow") == "1";
@@ -386,14 +387,14 @@ void send(Request& request) {
         if (request.order == "read=notes") {
             http.end();
             request.more = "";
-            if (!fetchNotes(request.more)) request.error = "Cannot read the notes";
+            if (!fetchNotes(request.more)) request.error = N_("Cannot read the notes");
         }
     } else if (code == 204) {
         request.ignored = true;
     } else if (code == 403) {
-        request.error = "Wrong secret code";
+        request.error = N_("Wrong secret code");
     } else {
-        request.error = "No answer from the PC";
+        request.error = N_("No answer from the PC");
         found = false;  // son adresse a peut-etre change
     }
     http.end();
@@ -406,10 +407,10 @@ constexpr size_t NOTES_MAX = 11500;
 const char* addNote(const String& line) {
     SD.mkdir(ZAB_NOTEPAD);
     File file = SD.open(NOTES_PATH, FILE_APPEND);
-    if (!file) return "Note not saved";
+    if (!file) return N_("Note not saved");
     const char* problem = nullptr;
-    if (file.size() + line.length() > NOTES_MAX) problem = "Notes full : clean it in Notepad";
-    else if (file.print(line + "\n") != line.length() + 1) problem = "Note not saved";
+    if (file.size() + line.length() > NOTES_MAX) problem = N_("Notes full : clean it in Notepad");
+    else if (file.print(line + "\n") != line.length() + 1) problem = N_("Note not saved");
     file.close();
     return problem;
 }
@@ -519,20 +520,20 @@ void footer(const String& text, uint16_t ink = DARKGREY) {
     auto& lcd = M5Cardputer.Display;
     lcd.fillRect(0, 119, 240, 16, BLACK);
     lcd.setTextColor(ink, BLACK);
-    lcd.drawCentreString(text, 120, 119);
+    lcd.drawCentreString(tr(text.c_str()), 120, 119);
 }
 
 bool listening = false;  // « Pixel » active (P) ; choix garde d'une fois a l'autre
 
 const char* hint() {
-    static char text[40];
+    static char text[64];
     const uint32_t left = countdown.left();
-    if (asleep && !left) return listening ? "Zzz...    Say : Pixel" : "Zzz...    Hold R : Talk";
+    if (asleep && !left) return listening ? N_("Zzz...    Say : Pixel") : N_("Zzz...    Hold R : Talk");
     if (left) {
-        snprintf(text, sizeof(text), "Timer : %u:%02u    H : Help", unsigned(left / 60), unsigned(left % 60));
+        snprintf(text, sizeof(text), tr("Timer : %u:%02u    H : Help"), unsigned(left / 60), unsigned(left % 60));
         return text;
     }
-    return listening ? "Say : Pixel    H : Help" : "Hold R : Talk    H : Help";
+    return listening ? N_("Say : Pixel    H : Help") : N_("Hold R : Talk    H : Help");
 }
 
 void drawScreen(Screen& screen) {
@@ -646,7 +647,7 @@ uint32_t record(Screen& screen) {
     if (!file) return 0;
     screen.pose.state = face::LISTENING;
     screen.pose.emotion = face::NEUTRAL;
-    footer("Listening...", color());
+    footer(N_("Listening..."), color());
 
     while (M5Cardputer.Mic.isRecording()) delay(1);  // le bloc a vide en cours
     uint32_t queued = 0, written = 0, size = 0;
@@ -752,7 +753,7 @@ struct Ear {
         feed(first);
         screen.pose.state = face::LISTENING;
         screen.pose.emotion = face::NEUTRAL;
-        if (!asleep) footer("Listening...", color());
+        if (!asleep) footer(N_("Listening..."), color());
         feed(first);
         const size_t bytes = CHUNK * sizeof(int16_t);
         uint32_t size = 0;
@@ -813,13 +814,13 @@ Next speak(Screen& screen, face::Emotion emotion, const String& path = ANSWER_PA
     file.seek(wave.start);
     screen.pose.state = face::SPEAKING;
     screen.pose.emotion = emotion;
-    footer("R : Stop", color());
+    footer(N_("R : Stop"), color());
 
     uint32_t sent = 0, start = 0;
     int slot = 0;
     Next next = Next::Home;
     bool stop = false;
-    const char* cut = wave.missing ? "Voice cut : incomplete file" : nullptr;  // pourquoi il s'arrete
+    const char* cut = wave.missing ? N_("Voice cut : incomplete file") : nullptr;  // pourquoi il s'arrete
     int failures = 0;
     const uint32_t begin = millis();
     while (!stop && (sent < wave.size || M5Cardputer.Speaker.isPlaying(CHANNEL) ||
@@ -831,7 +832,7 @@ Next speak(Screen& screen, face::Emotion emotion, const String& path = ANSWER_PA
             if (bytes < 2) {
                 // La carte a parfois un rate : on revient au meme endroit avant d'abandonner
                 if (++failures > 5) {
-                    cut = "Voice cut : card read";
+                    cut = N_("Voice cut : card read");
                     sent = wave.size;
                 } else {
                     delay(5);
@@ -882,7 +883,7 @@ Next speak(Screen& screen, face::Emotion emotion, const String& path = ANSWER_PA
 
 // Joue les numeros demandes, l'un apres l'autre. Une touche les arrete.
 Next perform(Screen& screen, const String& names) {
-    footer("Any key : Stop", color());
+    footer(N_("Any key : Stop"), color());
     for (int start = 0; start < int(names.length());) {
         int comma = names.indexOf(',', start);
         if (comma < 0) comma = names.length();
@@ -1128,7 +1129,7 @@ Next speakAll(Screen& screen, face::Emotion emotion, String more, bool& follow) 
         }
         if (!again || stopped) return next;
         if (!part.ok) {
-            footer("Voice cut : download", WHITE);
+            footer(N_("Voice cut : download"), WHITE);
             delay(1500);
             return next;
         }
@@ -1165,8 +1166,8 @@ bool fetchFile(const char* route, const String& body, const char* path) {
 // ------------------------------------------------------ voix et vitesse (ecran Options)
 
 const char* const VOICE_IDS[] = {"normale", "robot", "geant", "ogre", "souris", "lutin", "helium", "fantome"};
-const char* const VOICE_NAMES[] = {"Pixel", "Robot", "Giant", "Ogre", "Mouse", "Elf", "Helium", "Ghost"};
-const char* const SPEED_NAMES[] = {"Very slow", "Slow", "Normal", "Fast", "Very fast"};
+const char* const VOICE_NAMES[] = {N_("Pixel"), N_("Robot"), N_("Giant"), N_("Ogre"), N_("Mouse"), N_("Elf"), N_("Helium"), N_("Ghost")};
+const char* const SPEED_NAMES[] = {N_("Very slow"), N_("Slow"), N_("Normal"), N_("Fast"), N_("Very fast")};
 constexpr int VOICE_COUNT = 8, SPEED_COUNT = 5;
 
 // Le PC garde les reglages : "options" les lit, "options voix=robot" en change un
@@ -1199,15 +1200,15 @@ void drawOptions(int row, int voice, int speed) {
     lcd.fillScreen(BLACK);
     lcd.setTextSize(1);  // la police de base fait deja 16 points
     lcd.setTextColor(color(), BLACK);
-    lcd.drawString("OPTIONS", 8, 8);
-    const String lines[] = {String("Voice : ") + VOICE_NAMES[voice], String("Speed : ") + SPEED_NAMES[speed]};
+    lcd.drawString(tr("OPTIONS"), 8, 8);
+    const String lines[] = {String(tr("Voice")) + " : " + tr(VOICE_NAMES[voice]), String(tr("Speed")) + " : " + tr(SPEED_NAMES[speed])};
     for (int i = 0; i < 2; i++) {
         lcd.setTextColor(i == row ? BLACK : WHITE, i == row ? color() : BLACK);
         lcd.drawString(lines[i], 8, 40 + i * 24);
     }
     lcd.setTextColor(DARKGREY, BLACK);
-    lcd.drawCentreString("Up / Down, then Left / Right", 120, 98);
-    footer("Enter : Listen    Del : Back");
+    lcd.drawCentreString(tr("Up / Down, then Left / Right"), 120, 98);
+    footer(N_("Enter : Listen    Del : Back"));
 }
 
 // Renvoie Menu si on quitte l'application avec Esc
@@ -1215,7 +1216,7 @@ Next optionsScreen(Screen& screen) {
     if (!found) found = findServer();
     int voice = 0, speed = 2, row = 0;
     if (!found || !askOptions("options", voice, speed)) {
-        footer("PC not found : start the server", RED);
+        footer(N_("PC not found : start the server"), RED);
         delay(1500);
         return Next::Home;
     }
@@ -1242,7 +1243,7 @@ Next optionsScreen(Screen& screen) {
                     ? String("options voix=") + VOICE_IDS[(voice + step + VOICE_COUNT) % VOICE_COUNT]
                     : String("options vitesse=") + (constrain(speed + step, 0, SPEED_COUNT - 1) + 1);
                 if (!askOptions(body, voice, speed)) {
-                    footer("PC not found : start the server", RED);
+                    footer(N_("PC not found : start the server"), RED);
                     delay(1500);
                 }
             } else {
@@ -1264,7 +1265,7 @@ Next tell(Screen& screen, const String& what, face::Emotion emotion) {
 }
 
 void showImport(int done, int total) {
-    if (done % 5 == 0 || done == total) footer("Import : " + String(done) + " / " + String(total), color());
+    if (done % 5 == 0 || done == total) footer(String(tr("Import")) + " : " + String(done) + " / " + String(total), color());
 }
 
 // Attend que le PC ait lu l'agenda (2 minutes au plus), puis le fusionne
@@ -1276,13 +1277,13 @@ Next syncCalendar(Screen& screen, const char*& problem, face::Emotion& mood) {
     };
     screen.pose.state = face::WAITING;
     screen.pose.emotion = face::FOCUS;
-    footer("Reading Google...  Esc : Stop", color());
+    footer(N_("Reading Google...  Esc : Stop"), color());
     const uint32_t began = millis();
     const char* body = "start";
     bool told = false;
     String head;
     while (true) {
-        if (!fetchFile("/calendar", body, SYNC_PATH)) return fail("pc", "No answer from the PC");
+        if (!fetchFile("/calendar", body, SYNC_PATH)) return fail("pc", N_("No answer from the PC"));
         body = "poll";
         File file = SD.open(SYNC_PATH, FILE_READ);
         char start[64] = "";
@@ -1297,16 +1298,16 @@ Next syncCalendar(Screen& screen, const char*& problem, face::Emotion& mood) {
                                : head.indexOf("refused") >= 0 ? "refused"
                                : head.indexOf("library") >= 0 ? "library"
                                                               : "internet";
-            return fail(what, "Sync failed");
+            return fail(what, N_("Sync failed"));
         }
         if (!told && head.indexOf("\"state\":\"address\"") >= 0) {
             told = true;
             const Next next = tell(screen, "address x", face::NEUTRAL);
             if (next == Next::Menu) return next;
             screen.pose.state = face::WAITING;
-            footer("Paste the address on the PC", color());
+            footer(N_("Paste the address on the PC"), color());
         }
-        if (millis() - began > 120000) return fail("internet", "Sync : too long");
+        if (millis() - began > 120000) return fail("internet", N_("Sync : too long"));
         const uint32_t asked = millis();
         while (millis() - asked < 2500) {
             for (char c : CardputerWifi::readKeys().word) {
@@ -1326,12 +1327,12 @@ Next syncCalendar(Screen& screen, const char*& problem, face::Emotion& mood) {
     screen.pose.state = face::WAITING;
     screen.pose.emotion = face::FOCUS;
     screen.animate();
-    footer("Import...", color());
+    footer(N_("Import..."), color());
     int omitted = 0;
     const int added = Agenda::importGoogle(SYNC_PATH, omitted, showImport);
     SD.remove(SYNC_PATH);
-    if (added == -1) return fail("pc", "Sync : incomplete answer");
-    if (added < 0) return fail("card", "Calendar not saved");
+    if (added == -1) return fail("pc", N_("Sync : incomplete answer"));
+    if (added < 0) return fail("card", N_("Calendar not saved"));
     mood = face::JOY;
     return tell(screen, "done " + String(added) + " " + String(omitted), face::JOY);
 }
@@ -1343,7 +1344,7 @@ Next exchange(Screen& screen, Request& request, const char*& problem, face::Emot
     auto think = [&screen]() {
         screen.pose.state = face::WAITING;
         screen.pose.emotion = face::FOCUS;
-        footer("Thinking...", color());
+        footer(N_("Thinking..."), color());
     };
     if (request.wake) {
         screen.pose.state = face::IDLE;
@@ -1353,7 +1354,7 @@ Next exchange(Screen& screen, Request& request, const char*& problem, face::Emot
     }
 
     if (xTaskCreatePinnedToCore(requestTask, "ask", 10240, &request, 1, nullptr, 0) != pdPASS) {
-        problem = "Not enough memory";
+        problem = N_("Not enough memory");
         return Next::Home;
     }
     bool leave = false, shown = !request.wake;
@@ -1368,7 +1369,7 @@ Next exchange(Screen& screen, Request& request, const char*& problem, face::Emot
         for (char c : CardputerWifi::readKeys().word) {
             if (isEscape(c)) {
                 leave = true;
-                footer("Leaving...");
+                footer(N_("Leaving..."));
             } else if (request.wake) {
                 pendingKey = c;
             }
@@ -1401,7 +1402,7 @@ Next exchange(Screen& screen, Request& request, const char*& problem, face::Emot
     } else if (order == "event" || order == "unevent") {
         const bool done = order == "event" ? Agenda::addFromText(value) : Agenda::remove(value.toInt());
         if (!done) {
-            problem = "Calendar not saved";
+            problem = N_("Calendar not saved");
             mood = face::SAD;
             return Next::Home;
         }
@@ -1435,7 +1436,7 @@ Next exchange(Screen& screen, Request& request, const char*& problem, face::Emot
 // Question posee en maintenant R ; "follow" : le PC attend une reponse
 Next converse(Screen& screen, const char*& problem, face::Emotion& mood, bool& follow) {
     if (record(screen) < MIN_BYTES) {
-        problem = "Hold R while you talk";
+        problem = N_("Hold R while you talk");
         return Next::Home;
     }
     Request request;
@@ -1456,7 +1457,7 @@ Next overheard(Screen& screen, Ear& ear, const char*& problem, face::Emotion& mo
             while (!heard) {
                 screen.pose.state = face::LISTENING;
                 screen.pose.emotion = face::NEUTRAL;
-                footer("Your answer ?", color());
+                footer(N_("Your answer ?"), color());
                 while (!ear.started()) {
                     for (char c : CardputerWifi::readKeys().word) {
                         if (isEscape(c)) return Next::Menu;
@@ -1494,7 +1495,7 @@ Next announce(Screen& screen, int index) {
     startSpeaker();
     // Sans la voix (PC eteint a la commande), un bip pour ne pas finir en silence
     if (last && !SD.exists(reminderPath(index))) {
-        footer("Timer done", color());
+        footer(N_("Timer done"), color());
         M5Cardputer.Speaker.tone(1320, 200);
         delay(1500);
     }
@@ -1519,26 +1520,26 @@ const char* runAssistant() {
     if (secret) secret.close();
     token.trim();
     if (token.length() < 16) {
-        CardputerWifi::showAndWait("Assistant", "No secret code on the card");
+        CardputerWifi::showAndWait("Assistant", N_("No secret code on the card"));
         return nullptr;
     }
     std::unique_ptr<int16_t[]> memory(new (std::nothrow) int16_t[MEMORY]);
     if (!memory) {
-        CardputerWifi::showAndWait("Assistant", "Not enough memory");
+        CardputerWifi::showAndWait("Assistant", N_("Not enough memory"));
         return nullptr;
     }
     audio = memory.get();
     Screen screen;
     screen.begin();
     drawScreen(screen);
-    footer("Looking for the PC...");
+    footer(N_("Looking for the PC..."));
     found = findServer();
     if (!startMic()) {
         CardputerWifi::showAndWait("Assistant", "Microphone unavailable");
         return nullptr;
     }
     drawScreen(screen);
-    if (!found) footer("PC not found : start the server", RED);
+    if (!found) footer(N_("PC not found : start the server"), RED);
 
     face::Emotion mood = face::NEUTRAL;
     Ear ear;
@@ -1548,7 +1549,7 @@ const char* runAssistant() {
     listening = Config::getInt("wakeListening", 0) != 0;
     Dates::readClock("Assistant");  // pour l'agenda
     drawScreen(screen);
-    if (!found) footer("PC not found : start the server", RED);
+    if (!found) footer(N_("PC not found : start the server"), RED);
     uint32_t used = millis();  // dernier echange : sans rien, l'ecran s'eteint
     bool dozed = false, hearing = false;
     uint32_t shownLeft = 0;
@@ -1767,7 +1768,7 @@ const char* runAssistant() {
             } else if (listening && (c == ',' || c == '/')) {
                 ear.sensitivity = constrain(ear.sensitivity + (c == '/' ? 1 : -1), 1, 5);
                 Config::set("wakeSensitivity", ear.sensitivity);
-                footer("Sensitivity : " + String(ear.sensitivity) + " / 5", color());
+                footer(String(tr("Sensitivity")) + " : " + String(ear.sensitivity) + " / 5", color());
                 overlayEnd = millis() + 1200;
             } else if (c == 'c' || c == 'C') {
                 stepColor();

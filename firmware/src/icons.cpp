@@ -530,3 +530,13 @@ void fireworksIcon(lgfx::LGFXBase& g, int x, int y, uint16_t ink, uint16_t paper
     }
     (void)paper;
 }
+
+// Deux bulles de dialogue
+void languageIcon(lgfx::LGFXBase& g, int x, int y, uint16_t ink, uint16_t paper) {
+    g.fillRoundRect(x - 23, y - 21, 32, 24, 6, ink);
+    g.fillTriangle(x - 18, y + 1, x - 8, y + 1, x - 20, y + 10, ink);
+    g.fillRoundRect(x - 8, y - 7, 33, 24, 6, paper);
+    g.fillRoundRect(x - 6, y - 5, 29, 20, 5, ink);
+    g.fillTriangle(x + 8, y + 13, x + 18, y + 13, x + 19, y + 22, ink);
+    for (int i = 0; i < 3; i++) g.fillRect(x + i * 8 - 1, y + 3, 4, 4, paper);
+}

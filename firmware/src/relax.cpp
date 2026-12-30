@@ -7,6 +7,7 @@
 #include <math.h>
 
 #include "apps.h"
+#include "i18n.h"
 #include "config.h"
 #include "meteosound.h"
 #include "player.h"
@@ -21,8 +22,8 @@ constexpr int TIMERS[] = {0, 15, 30, 60, 90};  // minutes, 0 : sans fin
 constexpr int TIMER_COUNT = sizeof(TIMERS) / sizeof(TIMERS[0]);
 constexpr float FADE_MS = 30000;  // le son baisse avant l'arret
 
-const char* const SOUNDS[] = {"White Noise", "Pink Noise", "Brown Noise", "Rain", "Thunderstorm",
-                              "Ocean Waves", "Wind",       "Campfire",    "Fan"};
+const char* const SOUNDS[] = {N_("White Noise"), N_("Pink Noise"), N_("Brown Noise"), N_("Rain"), N_("Thunderstorm"),
+                              N_("Ocean Waves"), N_("Wind"),       N_("Campfire"),    N_("Fan")};
 constexpr int SOUND_COUNT = sizeof(SOUNDS) / sizeof(SOUNDS[0]);
 enum { WHITE_NOISE, PINK_NOISE, BROWN_NOISE, RAIN, STORM, OCEAN, WIND, FIRE, FAN };
 
@@ -168,14 +169,16 @@ void drawTimer() {
     auto& lcd = M5Cardputer.Display;
     lcd.fillRect(128, 116, 54, 19, BLACK);
     lcd.setTextColor(duration ? color() : DARKGREY);
-    lcd.drawString(duration ? String((remaining + 59999) / 60000) + " min" : String("No end"), 132, 119);
+    const String left = duration ? String((remaining + 59999) / 60000) + " min" : String(tr("No end"));
+    // Avant « H : Help », plus large dans certaines langues
+    lcd.drawString(left, max(120, min(132, 232 - int(lcd.textWidth(tr("H : Help"))) - 5 - int(lcd.textWidth(left)))), 119);
 }
 
 void drawScreen() {
     M5Cardputer.Display.fillScreen(BLACK);
     drawHeader();
     drawProgress();
-    drawTitle(SOUNDS[sound]);
+    drawTitle(tr(SOUNDS[sound]));
     drawVolume();
     drawTimer();
     clearMiddle();
@@ -226,7 +229,7 @@ void loopUi() {
                 sound = (sound + (c == '/' ? 1 : SOUND_COUNT - 1)) % SOUND_COUNT;
                 Config::set("relaxSound", sound);
                 drawHeader();
-                drawTitle(SOUNDS[sound]);
+                drawTitle(tr(SOUNDS[sound]));
                 redraw = true;
             } else if (isPause(c)) {
                 if (done) restartTimer();
@@ -278,7 +281,7 @@ void loopUi() {
                 if (redraw) {
                     redraw = false;
                     clearMiddle();
-                    if (paused) drawMessage(done ? "Timer done" : "Paused", AMBER);
+                    if (paused) drawMessage(tr(done ? N_("Timer done") : N_("Paused")), AMBER);
                 }
                 if (!paused) updateVisualizer();
             }

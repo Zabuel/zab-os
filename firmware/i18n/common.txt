@@ -1,0 +1,124 @@
+# Menu, reglages et ecrans communs. anglais|français|español|deutsch
+# Les noms des touches restent ceux du clavier : Enter, Del, Esc, Opt, Fn, Ctrl, Tab.
+H : Help|H : Aide|H : Ayuda|H : Hilfe|H : ヘルプ
+HELP|AIDE|AYUDA|HILFE|ヘルプ
+Opt : Screen off|Opt : Écran éteint|Opt : Apagar pantalla|Opt : Bildschirm aus|Opt : 画面オフ
+Language|Langue|Idioma|Sprache|言語
+Brightness|Luminosité|Brillo|Helligkeit|明るさ
+ : local| : local| : local| : lokal| : ローカル
+Connecting...|Connexion...|Conectando...|Verbinden...|接続中...
+Del : cancel|Del : annuler|Del : cancelar|Del : Abbruch|Del : 中止
+Left / Right : Choose|Gauche / Droite : Choisir|Izq / Der : Elegir|Links / Rechts : Wählen|Left / Right : 選ぶ
+Enter : Open or launch|Enter : Ouvrir ou lancer|Enter : Abrir o iniciar|Enter : Öffnen oder starten|Enter : 開く・起動
+Down : Open a folder|Bas : Ouvrir un dossier|Abajo : Abrir carpeta|Unten : Ordner öffnen|Down : フォルダを開く
+Up : Go back|Haut : Revenir|Arriba : Volver|Oben : Zurück|Up : 上へ戻る
+Del : Go back|Del : Revenir|Del : Volver|Del : Zurück|Del : 戻る
+- / = : Brightness|- / = : Luminosité|- / = : Brillo|- / = : Helligkeit|- / = : 明るさ
+C : Change the color|C : Changer la couleur|C : Cambiar el color|C : Farbe wechseln|C : 色を変える
+G0 : Screenshot|G0 : Capture d'écran|G0 : Captura de pantalla|G0 : Bildschirmfoto|G0 : スクリーンショット
+Esc : First level|Esc : Premier niveau|Esc : Primer nivel|Esc : Oberste Ebene|Esc : 最初の階層
+# Menu
+Web Radio|Web Radio|Radio web|Webradio|ラジオ
+Music Player|Musique|Música|Musik|音楽
+Voice Memo|Dictaphone|Grabadora|Diktiergerät|ボイスメモ
+Sound Meter|Sonomètre|Sonómetro|Schallpegel|騒音計
+Morse|Morse|Morse|Morsen|モールス
+Sound Box|Boîte à sons|Caja de sonidos|Geräuschbox|効果音
+Moo Box|Boîte à meuh|Caja de mugidos|Muh-Box|モーボックス
+Guitar Tuner|Accordeur|Afinador|Stimmgerät|チューナー
+Metronome|Métronome|Metrónomo|Metronom|メトロノーム
+Relax|Relax|Relax|Entspannen|リラックス
+Car Travel|Voyage voiture|Viaje en coche|Autofahrt|ドライブ
+Fireworks|Feu d'artifice|Fuegos artificiales|Feuerwerk|花火
+Player|Lecteur|Reproductor|Player|プレーヤー
+Tools|Outils|Herramientas|Werkzeuge|ツール
+Fun|Fun|Diversión|Spaß|遊び
+Guitar|Guitare|Guitarra|Gitarre|ギター
+Relaxation|Détente|Relajación|Erholung|癒し
+Keyboard|Clavier|Teclado|Tastatur|キーボード
+Air Mouse|Souris aérienne|Ratón aéreo|Luftmaus|エアマウス
+ShortCut|Raccourcis|Atajos|Kurzbefehle|ショートカット
+Gamepad|Manette|Mando|Gamepad|ゲームパッド
+Spirit Level|Niveau à bulle|Nivel de burbuja|Wasserwaage|水準器
+TV Remote|Télécommande|Mando TV|Fernbedienung|テレビリモコン
+PC|PC|PC|PC|PC
+QR Code|QR Code|Código QR|QR-Code|QRコード
+Notepad|Bloc-notes|Bloc de notas|Notizblock|メモ帳
+Calculator|Calculatrice|Calculadora|Rechner|電卓
+Converter|Convertisseur|Conversor|Umrechner|単位変換
+Dice|Dés|Dados|Würfel|サイコロ
+PassBomb|Patate chaude|Pasa la bomba|Bombe weiter|爆弾回し
+Marble Maze|Labyrinthe|Laberinto|Kugellabyrinth|ビー玉迷路
+Tightrope|Funambule|Funambulista|Seiltänzer|綱渡り
+Brick Breaker|Casse-briques|Rompeladrillos|Steinbrecher|ブロック崩し
+Echo|Écho|Eco|Echo|エコー
+Vocalize|Vocalises|Vocalizar|Singtrainer|発声練習
+Reflex Duel|Duel réflexe|Duelo de reflejos|Reaktionsduell|早押し対決
+Word Rain|Pluie de mots|Lluvia de letras|Wortregen|単語の雨
+Alarm|Réveil|Alarma|Wecker|目覚まし
+Countdown|Minuteur|Cuenta atrás|Timer|カウントダウン
+Stopwatch|Chronomètre|Cronómetro|Stoppuhr|ストップウォッチ
+Pomodoro|Pomodoro|Pomodoro|Pomodoro|ポモドーロ
+World Clock|Horloge mondiale|Hora mundial|Weltzeituhr|世界時計
+Days Left|Jours restants|Cuenta de días|Countdown-Tage|残り日数
+Calendar|Calendrier|Calendario|Kalender|カレンダー
+Wi-Fi Setup|Réglage Wi-Fi|Ajustes Wi-Fi|WLAN-Einrichtung|Wi-Fi設定
+Wi-Fi Transfer|Transfert Wi-Fi|Transferencia Wi-Fi|WLAN-Transfer|Wi-Fi転送
+USB Drive|Clé USB|Memoria USB|USB-Laufwerk|USBドライブ
+Charge|Charge|Carga|Laden|充電
+Weather|Météo|Tiempo|Wetter|天気
+Audio|Audio|Audio|Audio|オーディオ
+Assistant|Assistant|Asistente|Assistent|アシスタント
+Clock|Horloge|Reloj|Uhr|時計
+Game|Jeux|Juegos|Spiele|ゲーム
+System|Système|Sistema|System|システム
+Service|Services|Servicios|Dienste|サービス
+ZAB-OS|ZAB-OS|ZAB-OS|ZAB-OS|ZAB-OS
+# Ecrans communs (Wi-Fi, code PIN)
+No SD card|Pas de carte SD|Sin tarjeta SD|Keine SD-Karte|SDカードがありません
+Insert a card|Insérez une carte|Inserta una tarjeta|Karte einlegen|カードを入れてください
+Insert the card|Insérez la carte|Inserta la tarjeta|Karte einlegen|カードを入れてください
+No saved network|Aucun réseau enregistré|Sin redes guardadas|Kein Netz gespeichert|保存されたWi-Fiがありません
+Run Wi-Fi Setup first|Faites le réglage Wi-Fi|Configura antes el Wi-Fi|Erst WLAN einrichten|先にWi-Fi設定をしてください
+Wi-Fi|Wi-Fi|Wi-Fi|WLAN|Wi-Fi
+Not connected|Non connecté|Sin conexión|Nicht verbunden|未接続
+Enter : OK    Esc : Skip|Enter : OK    Esc : Passer|Enter : OK    Esc : Omitir|Enter : OK    Esc : Weiter|Enter : 決定    Esc : 省略
+Wi-Fi networks|Réseaux Wi-Fi|Redes Wi-Fi|WLAN-Netze|Wi-Fiネットワーク
+Wi-Fi : not connected|Wi-Fi : non connecté|Wi-Fi : sin conexión|WLAN : nicht verbunden|Wi-Fi : 未接続
+At least %d characters|%d caractères minimum|Mínimo %d caracteres|Mindestens %d Zeichen|%d文字以上
+Press Enter|Appuyez sur Enter|Pulsa Enter|Enter drücken|Enterを押してください
+Wi-Fi connection|Connexion Wi-Fi|Conexión Wi-Fi|WLAN-Verbindung|Wi-Fi接続
+Del : stop|Del : arrêter|Del : parar|Del : Stopp|Del : 中止
+Searching...|Recherche...|Buscando...|Suchen...|検索中...
+Testing|Essai|Probando|Teste|テスト中
+Fail|Échec|Fallo|Fehler|失敗
+Forgot PIN?|Code PIN oublié ?|¿Olvidaste el PIN?|PIN vergessen?|PINを忘れましたか？
+Erase saved networks?|Effacer les réseaux ?|¿Borrar las redes?|Netze löschen?|保存したWi-Fiを消しますか？
+Enter : erase  Del : cancel|Enter : effacer  Del : annuler|Enter : borrar  Del : cancelar|Enter : löschen  Del : Abbruch|Enter : 消去  Del : 中止
+Enter : OK  Del : back  Esc : menu|Enter : OK  Del : retour  Esc : menu|Enter : OK  Del : volver  Esc : menú|Enter : OK  Del : zurück  Esc : Menü|Enter : 決定  Del : 戻る  Esc : 終了
+No Wi-Fi available|Wi-Fi indisponible|Wi-Fi no disponible|Kein WLAN verfügbar|Wi-Fiがありません
+Press Enter to retry|Enter pour réessayer|Enter para reintentar|Enter : neuer Versuch|Enterで再試行
+PIN code|Code PIN|Código PIN|PIN-Code|PINコード
+Enter : OK  Del : back|Enter : OK  Del : retour|Enter : OK  Del : volver|Enter : OK  Del : zurück|Enter : 決定  Del : 戻る
+Checking...|Vérification...|Comprobando...|Prüfen...|確認中...
+Wrong PIN|Code PIN faux|PIN incorrecto|Falsche PIN|PINが違います
+Enter : OK  Tab : forgot PIN|Enter : OK  Tab : PIN oublié|Enter : OK  Tab : olvidé el PIN|Enter : OK  Tab : PIN vergessen|Enter : 決定  Tab : PINを忘れた
+Enter : OK|Enter : OK|Enter : OK|Enter : OK|Enter : 決定
+Error|Erreur|Error|Fehler|エラー
+Cannot read SD card|Lecture SD impossible|No se puede leer la SD|SD-Karte nicht lesbar|SDカードを読めません
+Create a PIN|Créez un code PIN|Crea un PIN|PIN festlegen|PINを作成
+PIN too short|Code PIN trop court|PIN demasiado corto|PIN zu kurz|PINが短すぎます
+Confirm PIN|Confirmez le code PIN|Confirma el PIN|PIN bestätigen|PINを確認
+PINs do not match|Les codes diffèrent|Los PIN no coinciden|PINs verschieden|PINが一致しません
+Try again|Réessayez|Inténtalo de nuevo|Erneut versuchen|もう一度
+Creating...|Création...|Creando...|Erstellen...|作成中...
+Cannot write to SD card|Écriture SD impossible|No se puede escribir en la SD|SD-Karte nicht beschreibbar|SDカードに書き込めません
+Change PIN|Changer le PIN|Cambiar el PIN|PIN ändern|PINを変更
+No PIN yet|Aucun code PIN|Aún no hay PIN|Noch keine PIN|PINがありません
+Current PIN|Code PIN actuel|PIN actual|Aktuelle PIN|現在のPIN
+New PIN|Nouveau code PIN|Nuevo PIN|Neue PIN|新しいPIN
+Confirm new PIN|Confirmez le nouveau PIN|Confirma el nuevo PIN|Neue PIN bestätigen|新しいPINを確認
+Encrypting...|Chiffrement...|Cifrando...|Verschlüsseln...|暗号化中...
+PIN changed|Code PIN changé|PIN cambiado|PIN geändert|PINを変更しました
+PIN not changed|PIN inchangé|PIN sin cambios|PIN nicht geändert|PINを変更できません
+Check the SD card|Vérifiez la carte SD|Revisa la tarjeta SD|SD-Karte prüfen|SDカードを確認してください

@@ -6,6 +6,7 @@
 #include <vector>
 
 #include "apps.h"
+#include "i18n.h"
 #include "config.h"
 #include "player.h"
 #include "widgets.h"
@@ -68,14 +69,14 @@ void drawList(const std::vector<uint32_t>& laps, int first) {
         const int y = CardputerWifi::dy();
         lcd.fillRect(0, y, 240, 135, BLACK);
         lcd.setTextColor(color());
-        lcd.drawString("TIMES", 8, 2 + y);
+        lcd.drawString(tr("TIMES"), 8, 2 + y);
         drawWifiIcon();
         lcd.drawFastHLine(0, 20 + y, 240, DIM);
         lcd.setTextColor(WHITE);
         const int count = laps.size();
         if (!count) {
             lcd.setTextColor(DARKGREY);
-            lcd.drawCentreString("No time yet", 120, 60 + y);
+            lcd.drawCentreString(tr("No time yet"), 120, 60 + y);
         }
         for (int i = first * 2; i < count && i < (first + LIST_ROWS) * 2; i++) {
             lcd.drawString(lapLabel(laps, i), i % 2 ? 124 : 4, 23 + y + (i / 2 - first) * LIST_PITCH);
@@ -84,8 +85,8 @@ void drawList(const std::vector<uint32_t>& laps, int first) {
         if (first > 0) lcd.drawString("^", 190, 2 + y);
         if (first + LIST_ROWS < lapRows(laps)) lcd.drawString("v", 202, 2 + y);
         lcd.setTextColor(DARKGREY);
-        lcd.drawString("Del : Back", 8, 119 + y);
-        lcd.drawRightString("H : Help", 232, 119 + y);
+        lcd.drawString(tr("Del : Back"), 8, 119 + y);
+        lcd.drawRightString(tr("H : Help"), 232, 119 + y);
     });
 }
 
@@ -179,7 +180,7 @@ void countdownHelp(bool pomodoro) {
 
 void runDown(bool pomodoro) {
     openApp();
-    const char* title = pomodoro ? "POMODORO" : "COUNTDOWN";
+    const char* title = pomodoro ? N_("POMODORO") : N_("COUNTDOWN");
     const char* key = pomodoro ? "pomodoro" : "countdown";
     uint32_t length = pomodoro ? constrain(Config::getInt(key, 25), 1, 99) * 60
                                : constrain(Config::getInt(key, 300), 0, 359999);

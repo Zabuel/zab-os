@@ -2,8 +2,19 @@
 
 #include <algorithm>
 
+#define N_(text) text  // texte a traduire, repere par l'outil de traduction
+
 namespace CardputerWifi {
 namespace {
+
+const char* (*translator)(const char*) = nullptr;
+const lgfx::IFont* uiFont = &fonts::Font2;
+const char* T(const char* text) { return translator ? translator(text) : text; }
+String atLeast() {
+    char text[64];
+    snprintf(text, sizeof(text), T("At least %d characters"), int(MIN_PIN));
+    return text;
+}
 
 constexpr size_t MAX_PIN = 32;
 uint16_t accent = YELLOW;
@@ -22,16 +33,16 @@ void show(const String& heading, const String& body, const String& footer) {
     auto& lcd = gfx();
     lcd.fillScreen(BLACK);
     lcd.setTextColor(accent, BLACK);
-    lcd.drawString(heading, 4, 0);
+    lcd.drawString(T(heading.c_str()), 4, 0);
     lcd.setTextColor(WHITE, BLACK);
-    lcd.drawString(body, 4, 40);
+    lcd.drawString(T(body.c_str()), 4, 40);
     lcd.setTextColor(DARKGREY, BLACK);
-    lcd.drawString(footer, 4, lcd.height() - 16);
+    lcd.drawString(T(footer.c_str()), 4, lcd.height() - 16);
     lcd.setTextColor(WHITE, BLACK);
 }
 
 void pause(const String& heading, const String& body) {
-    show(heading, body, "Press Enter");
+    show(heading, body, N_("Press Enter"));
     while (true) {
         const Keys keys = readKeys();
         if (keys.enter || keys.esc) return;
@@ -73,19 +84,19 @@ bool testSaved() {
     auto& lcd = M5Cardputer.Display;
     std::vector<String> lines;
     auto draw = [&]() {
-        show("Wi-Fi connection", "", "Del : stop");
+        show(N_("Wi-Fi connection"), "", N_("Del : stop"));
         size_t first = lines.size() > 6 ? lines.size() - 6 : 0;
         for (size_t i = first; i < lines.size(); i++) {
             lcd.drawString(lines[i], 4, 20 + (i - first) * 17);
         }
     };
-    show("Searching...", "", "");
+    show(N_("Searching..."), "", "");
 
     bool connected = connectSaved(
         [&](const String& ssid, Attempt attempt) {
-            const String text = "Testing [" + ssid.substring(0, 16) + "]...";
+            const String text = String(T("Testing")) + " [" + ssid.substring(0, 16) + "]...";
             if (attempt == Attempt::Testing) lines.push_back(text);
-            else lines.back() = text + (attempt == Attempt::Ok ? "OK" : "Fail");
+            else lines.back() = text + (attempt == Attempt::Ok ? "OK" : T("Fail"));
             draw();
         },
         []() {
@@ -97,7 +108,7 @@ bool testSaved() {
 }
 
 bool confirmErase() {
-    show("Forgot PIN?", "Erase saved networks?", "Enter : erase  Del : cancel");
+    show(N_("Forgot PIN?"), N_("Erase saved networks?"), N_("Enter : erase  Del : cancel"));
     while (true) {
         Keys keys = readKeys();
         if (keys.enter) return true;
@@ -211,6 +222,8 @@ void setAccentColor(uint16_t color) { accent = color; }
 uint16_t accentColor() { return accent; }
 void clearEscape() { escapeSeen = false; }
 void setIdle(void (*idle)()) { idling = idle; }
+void setTranslator(const char* (*translate)(const char*)) { translator = translate; }
+void setUiFont(const lgfx::IFont* font) { uiFont = font; }
 void setAlways(void (*always)()) { everywhere = always; }
 bool escaped() { return escapeSeen; }
 
@@ -231,7 +244,7 @@ int selectFromList(const String& title, const std::vector<String>& items,
             first = std::min(first, selected);
             first = std::max(first, selected - VISIBLE + 1);
             buffered(0, 0, 240, 135, [&]() {
-                show(title, "", "Enter : OK  Del : back  Esc : menu");
+                show(title, "", N_("Enter : OK  Del : back  Esc : menu"));
                 for (int row = 0; row < VISIBLE && first + row < count; row++) {
                     int index = first + row;
                     gfx().drawString((index == selected ? "> " : "  ") + items[index], 4,
@@ -255,10 +268,10 @@ int selectFromList(const String& title, const std::vector<String>& items,
 bool autoConnect() {
     setLandscape();
     auto& lcd = M5Cardputer.Display;
-    lcd.setFont(&fonts::Font2);
+    lcd.setFont(uiFont);
 
     if (!beginSD()) {
-        pause("No SD card", "No Wi-Fi available");
+        pause(N_("No SD card"), N_("No Wi-Fi available"));
         return false;
     }
     if (!promptUnlock()) return false;
@@ -269,16 +282,16 @@ bool autoConnect() {
 
 void connectWifi() {
     setLandscape();
-    M5Cardputer.Display.setFont(&fonts::Font2);
+    M5Cardputer.Display.setFont(uiFont);
     while (true) {
         if (!beginSD()) {
-            pause("No SD card", "Insert the card");
+            pause(N_("No SD card"), N_("Insert the card"));
         } else if (!hasPin() || !promptUnlock(false) || load().empty()) {
-            pause("No saved network", "Run Wi-Fi Setup first");
+            pause(N_("No saved network"), N_("Run Wi-Fi Setup first"));
         } else if (testSaved()) {
             return;
         } else {
-            pause("Not connected", "Press Enter to retry");
+            pause(N_("Not connected"), N_("Press Enter to retry"));
         }
     }
 }
@@ -294,11 +307,11 @@ bool confirmPin() {
     int failures = 0;
     while (true) {
         String pin;
-        if (!enterPin("PIN code", "Enter : OK  Del : back", pin, true)) return false;
-        show("Checking...", "", "");
+        if (!enterPin(N_("PIN code"), N_("Enter : OK  Del : back"), pin, true)) return false;
+        show(N_("Checking..."), "", "");
         if (unlock(pin)) return true;
         failures++;
-        show("Wrong PIN", "", "");
+        show(N_("Wrong PIN"), "", "");
         delay(1000 * std::min(failures, 10));
     }
 }
@@ -309,45 +322,45 @@ bool promptUnlock(bool allowSetup, const char* custom) {
         String pin;
         if (!hasPin() && !allowSetup) return false;
         if (hasPin()) {
-            const char* footer = custom ? custom : allowSetup ? "Enter : OK  Tab : forgot PIN" : "Enter : OK";
-            if (!enterPin("PIN code", footer, pin)) {
+            const char* footer = custom ? custom : allowSetup ? N_("Enter : OK  Tab : forgot PIN") : N_("Enter : OK");
+            if (!enterPin(N_("PIN code"), footer, pin)) {
                 if (escaped()) return false;
                 if (!allowSetup) continue;
                 if (confirmErase() && !erase()) {
-                    pause("Error", "Cannot read SD card");
+                    pause(N_("Error"), N_("Cannot read SD card"));
                     return false;
                 }
                 continue;
             }
-            show("Checking...", "", "");
+            show(N_("Checking..."), "", "");
             if (!unlock(pin)) {
                 // Attente croissante entre les essais
                 failures++;
-                show("Wrong PIN", "", "");
+                show(N_("Wrong PIN"), "", "");
                 delay(1000 * std::min(failures, 10));
             }
         } else {
-            if (!enterPin("Create a PIN",
-                          "At least " + String(MIN_PIN) + " characters", pin)) {
+            if (!enterPin(N_("Create a PIN"),
+                          atLeast(), pin)) {
                 if (escaped()) return false;
                 continue;
             }
             if (pin.length() < MIN_PIN) {
-                pause("PIN too short", "At least " + String(MIN_PIN) + " characters");
+                pause(N_("PIN too short"), atLeast());
                 continue;
             }
             String again;
-            if (!enterPin("Confirm PIN", "Enter : OK", again)) {
+            if (!enterPin(N_("Confirm PIN"), N_("Enter : OK"), again)) {
                 if (escaped()) return false;
                 continue;
             }
             if (again != pin) {
-                pause("PINs do not match", "Try again");
+                pause(N_("PINs do not match"), N_("Try again"));
                 continue;
             }
-            show("Creating...", "", "");
+            show(N_("Creating..."), "", "");
             if (!createPin(pin)) {
-                pause("Error", "Cannot write to SD card");
+                pause(N_("Error"), N_("Cannot write to SD card"));
                 return false;
             }
         }
@@ -357,40 +370,40 @@ bool promptUnlock(bool allowSetup, const char* custom) {
 
 void promptChangePin() {
     if (!hasPin()) {
-        showAndWait("Change PIN", "No PIN yet");
+        showAndWait(N_("Change PIN"), N_("No PIN yet"));
         return;
     }
     // Le code actuel est redemande meme s'il a deja ete saisi
     int failures = 0;
     String current;
     while (true) {
-        if (!enterPin("Current PIN", "Enter : OK  Del : back", current, true)) return;
-        show("Checking...", "", "");
+        if (!enterPin(N_("Current PIN"), N_("Enter : OK  Del : back"), current, true)) return;
+        show(N_("Checking..."), "", "");
         if (unlock(current)) break;
         failures++;
-        show("Wrong PIN", "", "");
+        show(N_("Wrong PIN"), "", "");
         delay(1000 * std::min(failures, 10));
     }
     while (true) {
         String pin, again;
-        if (!enterPin("New PIN", "At least " + String(MIN_PIN) + " characters", pin, true)) return;
+        if (!enterPin(N_("New PIN"), atLeast(), pin, true)) return;
         if (pin.length() < MIN_PIN) {
-            pause("PIN too short", "At least " + String(MIN_PIN) + " characters");
+            pause(N_("PIN too short"), atLeast());
             continue;
         }
-        if (!enterPin("Confirm new PIN", "Enter : OK  Del : back", again, true)) {
+        if (!enterPin(N_("Confirm new PIN"), N_("Enter : OK  Del : back"), again, true)) {
             if (escaped()) return;
             continue;
         }
         if (again != pin) {
-            pause("PINs do not match", "Try again");
+            pause(N_("PINs do not match"), N_("Try again"));
             continue;
         }
-        show("Encrypting...", "", "");
+        show(N_("Encrypting..."), "", "");
         if (changePin(pin)) {
-            showAndWait("Change PIN", "PIN changed");
+            showAndWait(N_("Change PIN"), N_("PIN changed"));
         } else {
-            showAndWait("PIN not changed", "Check the SD card");
+            showAndWait(N_("PIN not changed"), N_("Check the SD card"));
         }
         return;
     }

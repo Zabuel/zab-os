@@ -1,6 +1,8 @@
 // Jouet sonore : la boite a meuh (canard, cochon) qu'on pivote.
 // Les cris sont des WAV de /zab/moobox.
 #include <SD.h>
+#include "fonts_latin.h"
+#include "i18n.h"
 #include <math.h>
 #include <memory>
 
@@ -15,17 +17,17 @@ using namespace Game;
 
 namespace {
 
-const char* const ANIMALS[] = {"Cow", "Duck", "Pig"};
+const char* const ANIMALS[] = {N_("Cow"), N_("Duck"), N_("Pig")};
 const char* const FILES[] = {"cow", "duck", "pig"};
 
 void drawAnimal(int animal, bool shouting) {
     auto& lcd = M5Cardputer.Display;
     lcd.fillRect(0, 22, 240, 96, BLACK);
-    lcd.setFont(&fonts::FreeSansBold24pt7b);
+    lcd.setFont(&Fonts::bold24);
     lcd.setTextColor(shouting ? WHITE : Player::color());
-    static const char* const CRIES[] = {"Moooo !", "Quack !", "Oink !"};
-    lcd.drawCentreString(shouting ? CRIES[animal] : ANIMALS[animal], 120, 48);
-    lcd.setFont(&fonts::Font2);
+    static const char* const CRIES[] = {N_("Moooo !"), N_("Quack !"), N_("Oink !")};
+    lcd.drawCentreString(tr(shouting ? CRIES[animal] : ANIMALS[animal]), 120, 48);
+    lcd.setFont(&Fonts::small);
 }
 
 }  // namespace
@@ -39,7 +41,7 @@ void runMooBox() {
     lcd.fillScreen(BLACK);
     Widgets::drawHeader("MOO BOX", "");
     lcd.setTextColor(DARKGREY);
-    lcd.drawCentreString("Turn it left or right    < >", 120, 119);
+    lcd.drawCentreString(tr("Turn it left or right    < >"), 120, 119);
     int animal = 0, slot = 0;
     drawAnimal(animal, false);
     bool upright = false, shouting = false;
@@ -87,7 +89,7 @@ void runMooBox() {
                 if (file) file.close();
                 drawAnimal(animal, false);
                 lcd.setTextColor(DARKGREY);
-                lcd.drawCentreString("No file : " + path, 120, 96);
+                lcd.drawCentreString(String(tr("No file")) + " : " + path, 120, 96);
             }
         }
         if (file && M5Cardputer.Speaker.isPlaying(CHANNEL) < 2) {

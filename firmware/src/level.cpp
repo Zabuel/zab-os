@@ -1,5 +1,7 @@
 // Niveau a bulle, avec le capteur de mouvement du Cardputer ADV.
 #include <M5Cardputer.h>
+#include "fonts_latin.h"
+#include "i18n.h"
 #include <CardputerWifiUI.h>
 #include <math.h>
 
@@ -43,13 +45,13 @@ void drawBubble(float x, float y) {
             const int top = 30 + i * 32 + o;
             lcd.setTextColor(DARKGREY);
             lcd.drawString(i ? "Y :" : "X :", 126, top + 8);
-            lcd.setFont(&fonts::FreeSansBold12pt7b);
+            lcd.setFont(&Fonts::bold12);
             lcd.setTextColor(WHITE);
             lcd.drawRightString(String(values[i], 1), 230, top + 4);
-            lcd.setFont(&fonts::Font2);
+            lcd.setFont(&Fonts::small);
         }
         lcd.setTextColor(flat ? GREEN : DARKGREY);
-        lcd.drawString(flat ? "LEVEL" : "degrees", 126, 96 + o);
+        lcd.drawString(tr(flat ? N_("LEVEL") : N_("degrees")), 126, 96 + o);
     });
 }
 

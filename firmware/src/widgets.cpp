@@ -1,5 +1,6 @@
 // Elements d'ecran communs a plusieurs applis.
 #include "widgets.h"
+#include "i18n.h"
 
 #include <M5Cardputer.h>
 #include <CardputerWifi.h>
@@ -89,9 +90,9 @@ void drawHeader(const char* title, const String& right) {
         const int y = CardputerWifi::dy();
         lcd.fillRect(0, y, 240, 21, BLACK);
         lcd.setTextColor(color());
-        lcd.drawString(title, 8, 2 + y);
+        lcd.drawString(tr(title), 8, 2 + y);
         lcd.setTextColor(DARKGREY);
-        lcd.drawRightString(right, 184, 2 + y);
+        lcd.drawRightString(tr(right.c_str()), 184, 2 + y);
         drawWifiIcon();
         lcd.drawFastHLine(0, 20 + y, 240, DIM);
     });
@@ -103,8 +104,8 @@ void drawFooter(const String& left) {
         const int y = CardputerWifi::dy();
         lcd.fillRect(0, 118 + y, 240, 17, BLACK);
         lcd.setTextColor(DARKGREY);
-        lcd.drawString(left, 8, 119 + y);
-        lcd.drawRightString("H : Help", 232, 119 + y);
+        lcd.drawString(tr(left.c_str()), 8, 119 + y);
+        lcd.drawRightString(tr("H : Help"), 232, 119 + y);
     });
 }
 

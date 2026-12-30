@@ -3,6 +3,7 @@
 #include <memory>
 
 #include "apps.h"
+#include "i18n.h"
 #include "bomb.h"
 #include "config.h"
 #include "game.h"
@@ -25,15 +26,15 @@ void bombOptions() {
         if (redraw) {
             lcd.fillScreen(BLACK);
             lcd.setTextColor(Player::color());
-            lcd.drawString("OPTIONS : Fuse", 6, 2);
-            const String lines[] = {"Shortest : " + String(low) + " s", "Longest : " + String(high) + " s"};
+            lcd.drawString(tr("OPTIONS : Fuse"), 6, 2);
+            const String lines[] = {String(tr("Shortest")) + " : " + String(low) + " s", String(tr("Longest")) + " : " + String(high) + " s"};
             for (int i = 0; i < 2; i++) {
                 lcd.setTextColor(i == row ? BLACK : WHITE, i == row ? Player::color() : BLACK);
                 lcd.drawString(lines[i], 6, 36 + i * 24);
             }
             lcd.setTextColor(DARKGREY, BLACK);
-            lcd.drawCentreString("Up / Down, then Left / Right", 120, 98);
-            lcd.drawCentreString("Del : Back", 120, 119);
+            lcd.drawCentreString(tr("Up / Down, then Left / Right"), 120, 98);
+            lcd.drawCentreString(tr("Del : Back"), 120, 119);
             redraw = false;
         }
         const CardputerWifi::Keys keys = CardputerWifi::readKeys();
@@ -116,7 +117,7 @@ void bombHelp() {
         "Left / Right : Brightness",
         "Opt : Screen off / on",
         "O : Fuse length (start screen)",
-        "Del : Back",
+        tr("Del : Back"),
         "Esc : Back to Game menu",
     };
     Player::drawHelp(LINES, sizeof(LINES) / sizeof(LINES[0]), 0, false);
@@ -127,11 +128,11 @@ String bombSetting(char c) {
     if (c == ';' || c == '.') {
         Player::volume = constrain(Player::volume + (c == ';' ? 5 : -5), 0, 100);
         Player::applySettings();
-        return "Volume : " + String(Player::volume) + " %";
+        return String(tr("Volume")) + " : " + String(Player::volume) + " %";
     }
     if (c == ',' || c == '/') {
         Player::stepBrightness(c == '/');
-        return "Brightness : " + String(Player::brightness) + " %";
+        return String(tr("Brightness")) + " : " + String(Player::brightness) + " %";
     }
     return String();
 }
@@ -183,7 +184,7 @@ void drawBomb(Canvas& g, int wobble, int frame, const String& note = String()) {
         g.fillRect(left + (BOMB_SPARK_X + spark[0]) * S, TOP + (BOMB_SPARK_Y + spark[1]) * S, S, S, spark[2] ? SUN : BAD);
     }
     g.setTextColor(THEME);
-    g.drawCentreString("Pass it on !", 120, 2);
+    g.drawCentreString(tr("Pass it on !"), 120, 2);
     g.setTextColor(LIGHT);
     g.drawCentreString(note, 120, 119);
     g.show();
@@ -480,8 +481,8 @@ void runMarbleMaze() {
             delay(8);
         }
         beep(1800, 200);
-        if (!again("Well done !", "Time : " + String((millis() - start) / 1000) + " s",
-                   "Falls : " + String(falls))) {
+        if (!again("Well done !", String(tr("Duration")) + " : " + String((millis() - start) / 1000) + " s",
+                   String(tr("Falls")) + " : " + String(falls))) {
             return;
         }
     }
@@ -523,7 +524,7 @@ void runTightrope() {
         }
         beep(200, 400);
         const int score = held;
-        if (!again("Fallen !", "You held : " + String(score) + " s", "Best : " + String(best("ropeBest", score)) + " s")) {
+        if (!again("Fallen !", String(tr("You held")) + " : " + String(score) + " s", String(tr("Best")) + " : " + String(best("ropeBest", score)) + " s")) {
             return;
         }
     }

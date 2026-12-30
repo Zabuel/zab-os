@@ -1,0 +1,166 @@
+# Calculatrice, convertisseur, meteo, reglage Wi-Fi, bloc-notes, feu d'artifice
+CALCULATOR|CALCULATRICE|CALCULADORA|RECHNER|電卓
+HISTORY|HISTORIQUE|HISTORIAL|VERLAUF|履歴
+Nothing yet|Rien pour l'instant|Aún nada|Noch nichts|まだありません
+H : History|H : Historique|H : Historial|H : Verlauf|H : 履歴
+Fn + H : Help|Fn + H : Aide|Fn + H : Ayuda|Fn + H : Hilfe|Fn + H : ヘルプ
+Enter : Use|Enter : Reprendre|Enter : Usar|Enter : Übernehmen|Enter : 使う
+Del : Back|Del : Retour|Del : Volver|Del : Zurück|Del : 戻る
+Error|Erreur|Error|Fehler|エラー
+0-9 : Type|0-9 : Saisir|0-9 : Escribir|0-9 : Eingeben|0-9 : 入力
+Enter : Compute|Enter : Calculer|Enter : Calcular|Enter : Berechnen|Enter : 計算
+= or + : Add|= ou + : Additionner|= o + : Sumar|= oder + : Addieren|= か + : 足す
+- : Subtract|- : Soustraire|- : Restar|- : Subtrahieren|- : 引く
+x or * : Multiply|x ou * : Multiplier|x o * : Multiplicar|x oder * : Malnehmen|x か * : 掛ける
+/ : Divide|/ : Diviser|/ : Dividir|/ : Teilen|/ : 割る
+[ or ( : Open bracket|[ ou ( : Ouvrir parenthèse|[ o ( : Abrir paréntesis|[ oder ( : Klammer auf|[ か ( : 開きかっこ
+] or ) : Close bracket|] ou ) : Fermer parenthèse|] o ) : Cerrar paréntesis|] oder ) : Klammer zu|] か ) : 閉じかっこ
+, or . : Decimal point|, ou . : Virgule|, o . : Coma decimal|, oder . : Komma|, か . : 小数点
+^ : Power|^ : Puissance|^ : Potencia|^ : Potenz|^ : 累乗
+r : Square root|r : Racine carrée|r : Raíz cuadrada|r : Wurzel|r : 平方根
+% : Divide by 100|% : Diviser par 100|% : Dividir por 100|% : Durch 100 teilen|% : 100で割る
+a : Last result|a : Dernier résultat|a : Último resultado|a : Letztes Ergebnis|a : 直前の答え
+c : Clear|c : Effacer|c : Borrar|c : Löschen|c : クリア
+h : History|h : Historique|h : Historial|h : Verlauf|h : 履歴
+Del : Erase|Del : Effacer|Del : Borrar|Del : Löschen|Del : 消す
+Esc : Menu|Esc : Menu|Esc : Menú|Esc : Menü|Esc : メニュー
+CONVERT|CONVERTIR|CONVERTIR|UMRECHNEN|変換
+Length|Longueur|Longitud|Länge|長さ
+Mass|Masse|Masa|Masse|重さ
+Temperature|Température|Temperatura|Temperatur|温度
+Capacity|Contenance|Capacidad|Volumen|容量
+Speed|Vitesse|Velocidad|Tempo|速さ
+Area|Surface|Superficie|Fläche|面積
+Data|Données|Datos|Daten|データ
+Duration|Durée|Tiempo|Zeit|時間
+Currency|Devises|Divisas|Währung|通貨
+inch|pouce|pulgada|Zoll|インチ
+foot|pied|pie|Fuß|フィート
+yard|yard|yarda|Yard|ヤード
+mile|mile|milla|Meile|マイル
+naut. mile|mille marin|milla náut.|Seemeile|海里
+tonne|tonne|tonelada|Tonne|トン
+ounce|once|onza|Unze|オンス
+pound|livre|libra|Pfund|ポンド
+Celsius|Celsius|Celsius|Celsius|摂氏
+Fahrenheit|Fahrenheit|Fahrenheit|Fahrenheit|華氏
+Kelvin|Kelvin|Kelvin|Kelvin|ケルビン
+tsp (US)|c. à c. (US)|cdta. (US)|TL (US)|小さじ(米)
+cup (US)|tasse (US)|taza (US)|Tasse (US)|カップ(米)
+gal (US)|gal (US)|gal (US)|Gal (US)|ガロン(米)
+gal (UK)|gal (UK)|gal (UK)|Gal (UK)|ガロン(英)
+knot|noeud|nudo|Knoten|ノット
+hectare|hectare|hectárea|Hektar|ヘクタール
+sq foot|pied carré|pie cuadrado|Quadratfuß|平方ft
+acre|acre|acre|Acre|エーカー
+byte|octet|byte|Byte|バイト
+KB|Ko|KB|KB|KB
+MB|Mo|MB|MB|MB
+GB|Go|GB|GB|GB
+TB|To|TB|TB|TB
+second|seconde|segundo|Sekunde|秒
+minute|minute|minuto|Minute|分
+hour|heure|hora|Stunde|時間
+day|jour|día|Tag|日
+week|semaine|semana|Woche|週
+Getting the rates...|Recherche des taux...|Obteniendo las tasas...|Kurse werden geholt...|レートを取得中...
+No rates received|Aucun taux reçu|No llegaron las tasas|Keine Kurse erhalten|レートを受信できません
+Code : |Code : |Código : |Code : |コード : 
+, / : Type|, / : Type|, / : Tipo|, / : Art|, / : 種類
+R : Get the rates|R : Chercher les taux|R : Obtener las tasas|R : Kurse holen|R : レートを取得
+0-9 : Type a value|0-9 : Saisir une valeur|0-9 : Escribir un valor|0-9 : Wert eingeben|0-9 : 数値を入力
+Up / Down : Unit|Haut / Bas : Unité|Arriba / Abajo : Unidad|Hoch / Runter : Einheit|Up / Down : 単位
+Enter : Keep the value|Enter : Garder la valeur|Enter : Conservar el valor|Enter : Wert behalten|Enter : 値を確定
+Left / Right : Type|Gauche / Droite : Type|Izq / Der : Tipo|Links / Rechts : Art|Left / Right : 種類
+Space : Decimal point|Espace : Virgule|Espacio : Coma decimal|Leer : Komma|Space : 小数点
+Fn + , : Decimal point|Fn + , : Virgule|Fn + , : Coma decimal|Fn + , : Komma|Fn + , : 小数点
+- : Positive / Negative|- : Positif / Négatif|- : Positivo / Negativo|- : Plus / Minus|- : 正 / 負
+r : Refresh the rates|r : Actualiser les taux|r : Actualizar las tasas|r : Kurse aktualisieren|r : レートを更新
+Rates : ExchangeRate-API|Taux : ExchangeRate-API|Tasas : ExchangeRate-API|Kurse : ExchangeRate-API|レート : ExchangeRate-API
+Clear|Dégagé|Despejado|Klar|快晴
+Partly cloudy|Peu nuageux|Algo nublado|Leicht bewölkt|薄曇り
+Cloudy|Nuageux|Nublado|Bewölkt|曇り
+Fog|Brouillard|Niebla|Nebel|霧
+Drizzle|Bruine|Llovizna|Nieselregen|霧雨
+Rain|Pluie|Lluvia|Regen|雨
+Snow|Neige|Nieve|Schnee|雪
+Storm|Orage|Tormenta|Gewitter|嵐
+Feels|Ressenti|Sensación|Gefühlt|体感
+Humidity|Humidité|Humedad|Feuchte|湿度
+Wind|Vent|Viento|Wind|風
+WEATHER|MÉTÉO|TIEMPO|WETTER|天気
+City name|Nom de la ville|Nombre de la ciudad|Name der Stadt|都市名
+Enter : search   Esc : cancel|Enter : chercher   Esc : annuler|Enter : buscar   Esc : cancelar|Enter : suchen   Esc : Abbruch|Enter : 検索   Esc : 中止
+Searching...|Recherche...|Buscando...|Suchen...|検索中...
+Min / Max|Min / Max|Mín / Máx|Min / Max|最低 / 最高
+No data - R : retry|Pas de données - R : réessayer|Sin datos - R : reintentar|Keine Daten - R : neu|データなし - R : 再試行
+Loading...|Chargement...|Cargando...|Laden...|読込中...
+Cannot reach the server|Serveur injoignable|No se alcanza el servidor|Server nicht erreichbar|サーバーに接続できません
+No city found|Aucune ville trouvée|No se encontró la ciudad|Keine Stadt gefunden|都市が見つかりません
+Cities|Villes|Ciudades|Städte|都市
+Left / Right : Now|Gauche / Droite : Actuel|Izq / Der : Ahora|Links / Rechts : Jetzt|Left / Right : 現在
+Left / Right : Next days|< > : Jours suivants|Izq / Der : Próximos días|< > : Vorschau|Left / Right : 週間予報
+S : Search a city|S : Chercher une ville|S : Buscar una ciudad|S : Stadt suchen|S : 都市を検索
+Up / Down : Saved cities|Haut / Bas : Villes gardées|Arriba / Abajo : Ciudades|Hoch / Runter : Städte|Up / Down : 保存した都市
+Left / Right : Now / Days|Gauche / Droite : Actuel / Jours|Izq / Der : Ahora / Días|Links / Rechts : Jetzt / Tage|Left / Right : 現在 / 週間
+R : Refresh|R : Actualiser|R : Actualizar|R : Aktualisieren|R : 更新
+Data : open-meteo.com|Données : open-meteo.com|Datos : open-meteo.com|Daten : open-meteo.com|データ : open-meteo.com
+Connected|Connecté|Conectado|Verbunden|接続しました
+Not connected|Non connecté|Sin conexión|Nicht verbunden|未接続
+Enter : menu|Enter : menu|Enter : menú|Enter : Menü|Enter : メニュー
+Stored Wi-Fi|Wi-Fi enregistrés|Redes guardadas|Gespeicherte Netze|保存したWi-Fi
+Remove Wi-Fi|Supprimer un Wi-Fi|Quitar una red|Netz entfernen|Wi-Fiを削除
+Scan Wi-Fi|Chercher des Wi-Fi|Buscar redes|Netze suchen|Wi-Fiを検索
+Connection test|Test de connexion|Probar la conexión|Verbindungstest|接続テスト
+Connection failed|Connexion échouée|Falló la conexión|Verbindung fehlgeschlagen|接続に失敗
+Remove this network?|Supprimer ce réseau ?|¿Quitar esta red?|Netz entfernen?|このネットワークを削除？
+Enter : remove  Del : cancel|Enter : supprimer  Del : annuler|Enter : quitar  Del : cancelar|Enter : weg  Del : Abbruch|Enter : 削除  Del : 中止
+Cannot remove|Suppression impossible|No se puede quitar|Entfernen nicht möglich|削除できません
+Scanning...|Recherche...|Buscando...|Suchen...|検索中...
+Password : |Mot de passe : |Contraseña : |Passwort : |パスワード : 
+Enter : OK  Tab : hide  Del : back|Enter : OK Tab : cacher Del : retour|Enter : OK Tab : ocultar Del : atrás|Enter : OK  Tab : verbergen|Enter : 決定  Tab : 隠す  Del : 戻る
+Wrong password or weak signal?|Mot de passe ou signal faible ?|¿Clave mala o señal débil?|Passwort falsch? Signal schwach?|パスワード違い？電波が弱い？
+Connected, NOT saved|Connecté, NON enregistré|Conectado, NO guardado|Verbunden, NICHT gespeichert|接続済、未保存
+ (open)| (ouvert)| (abierta)| (offen)| (開放)
+[Scan again]|[Chercher à nouveau]|[Buscar otra vez]|[Erneut suchen]|[再検索]
+Wi-Fi - Esc : local mode|Wi-Fi - Esc : mode local|Wi-Fi - Esc : modo local|WLAN - Esc : lokal|Wi-Fi - Esc : ローカル
+Wi-Fi - not connected|Wi-Fi - non connecté|Wi-Fi - sin conexión|WLAN - nicht verbunden|Wi-Fi - 未接続
+NOTEPAD|BLOC-NOTES|BLOC DE NOTAS|NOTIZEN|メモ帳
+Line|Ligne|Línea|Zeile|行
+Note name|Nom de la note|Nombre de la nota|Name der Notiz|メモの名前
+No note yet|Aucune note|Aún no hay notas|Noch keine Notiz|メモがありません
+Name not allowed|Nom interdit|Nombre no permitido|Name nicht erlaubt|使えない名前です
+This name already exists|Ce nom existe déjà|Ese nombre ya existe|Name schon vorhanden|同じ名前があります
+Cannot read this note|Note illisible|No se puede leer la nota|Notiz nicht lesbar|このメモは読めません
+Note too long|Note trop longue|Nota demasiado larga|Notiz zu lang|メモが長すぎます
+Edit it on the PC|Modifiez-la sur le PC|Edítala en el PC|Am PC bearbeiten|PCで編集してください
+Cannot save the note|Enregistrement impossible|No se puede guardar la nota|Notiz nicht speicherbar|メモを保存できません
+Leave and lose changes ?|Sortir et perdre les changements ?|¿Salir y perder los cambios?|Ohne Speichern verlassen?|変更を捨てて終了しますか？
+Enter : leave   Del : stay|Enter : sortir   Del : rester|Enter : salir   Del : seguir|Enter : raus   Del : bleiben|Enter : 終了   Del : 戻る
+NEW NOTE|NOUVELLE NOTE|NUEVA NOTA|NEUE NOTIZ|新規メモ
+RENAME|RENOMMER|RENOMBRAR|UMBENENNEN|名前変更
+Cannot rename the note|Impossible de renommer|No se puede renombrar|Umbenennen nicht möglich|名前を変更できません
+Delete this note ?|Effacer cette note ?|¿Borrar esta nota?|Notiz löschen?|このメモを削除しますか？
+Cannot delete the note|Suppression impossible|No se puede borrar|Löschen nicht möglich|メモを削除できません
+Type to write|Tapez pour écrire|Teclea para escribir|Tippen zum Schreiben|入力して書く
+Fn + ; . , / : Move cursor|Fn + ; . , / : Déplacer|Fn + ; . , / : Mover cursor|Fn + ; . , / : Cursor|Fn + ; . , / : カーソル移動
+Fn + e r a c u : French accents|Fn + e r a c u : Accents français|Fn + e r a c u : Acentos franc.|Fn + e r a c u : Franz. Akzente|Fn + e r a c u : 仏語の文字
+Fn + Del : Erase forward|Fn + Del : Effacer à droite|Fn + Del : Borrar delante|Fn + Del : Vorwärts löschen|Fn + Del : 後ろを消す
+Esc : Save, back to the list|Esc : Enregistrer, liste|Esc : Guardar y volver|Esc : Speichern, zur Liste|Esc : 保存して一覧へ
+N : New note|N : Nouvelle note|N : Nueva nota|N : Neue Notiz|N : 新規メモ
+Enter : Open|Enter : Ouvrir|Enter : Abrir|Enter : Öffnen|Enter : 開く
+R : Rename|R : Renommer|R : Renombrar|R : Umbenennen|R : 名前変更
+D : Delete|D : Effacer|D : Borrar|D : Löschen|D : 削除
+Up / Down : Select|Haut / Bas : Choisir|Arriba / Abajo : Elegir|Hoch / Runter : Wählen|Up / Down : 選ぶ
+Notes : /zab/notepad|Notes : /zab/notepad|Notas : /zab/notepad|Notizen : /zab/notepad|メモ : /zab/notepad
+Space : Launch    H : Help|Espace : Tirer    H : Aide|Espacio : Lanzar    H : Ayuda|Leer : Start    H : Hilfe|Space : 打上げ    H : ヘルプ
+Automatic : On|Automatique : oui|Automático : sí|Automatik : an|自動 : 入
+Automatic : Off|Automatique : non|Automático : no|Automatik : aus|自動 : 切
+Any key : back|Une touche : retour|Cualquier tecla : volver|Beliebige Taste : zurück|キーを押すと戻る
+Space / Enter : Launch|Espace / Enter : Tirer|Espacio / Enter : Lanzar|Leer / Enter : Start|Space / Enter : 打ち上げる
+J : Ground fountains|J : Fontaines au sol|J : Fuentes de suelo|J : Bodenfontänen|J : 噴水花火
+A : Automatic On / Off|A : Automatique oui / non|A : Automático sí / no|A : Automatik an / aus|A : 自動 入 / 切
+B : Benchmark|B : Mesure de vitesse|B : Prueba de velocidad|B : Leistungstest|B : 性能テスト
+Left / Right : Brightness|Gauche / Droite : Luminosité|Izq / Der : Brillo|Links / Rechts : Helligkeit|Left / Right : 明るさ
+Opt : Screen off / on|Opt : Écran éteint / allumé|Opt : Pantalla sí / no|Opt : Bild aus / an|Opt : 画面 切 / 入
+Enter : OK   Esc : cancel|Enter : OK   Esc : annuler|Enter : OK   Esc : cancelar|Enter : OK   Esc : Abbruch|Enter : 決定   Esc : 中止

@@ -1,0 +1,110 @@
+# Assistant : les phrases a dire restent en francais, comme ses reponses
+Say : Minuteur 5 minutes|Dites : Minuteur 5 minutes|Di : Minuteur 5 minutes|Sag : Minuteur 5 minutes|言う : Minuteur 5 minutes
+Say : Dors|Dites : Dors|Di : Dors|Sag : Dors|言う : Dors
+Say : Ouvre le metronome|Dites : Ouvre le metronome|Di : Ouvre le metronome|Sag : Ouvre le metronome|言う : Ouvre le metronome
+Say : Reveille-moi a 7 h|Dites : Reveille-moi a 7 h|Di : Reveille-moi a 7 h|Sag : Reveille-moi a 7 h|言う : Reveille-moi a 7 h
+Say : Fais tes animations|Dites : Fais tes animations|Di : Fais tes animations|Sag : Fais tes animations|言う : Fais tes animations
+Say : Que sais-tu faire|Dites : Que sais-tu faire|Di : Que sais-tu faire|Sag : Que sais-tu faire|言う : Que sais-tu faire
+Timer : Minuteur 5 minutes|Minuterie : Minuteur 5 minutes|Timer : Minuteur 5 minutes|Timer : Minuteur 5 minutes|タイマー : Minuteur 5 minutes
+Game : Chifoumi|Jeu : Chifoumi|Juego : Chifoumi|Spiel : Chifoumi|ゲーム : Chifoumi
+Game : Devine le nombre|Jeu : Devine le nombre|Juego : Devine le nombre|Spiel : Devine le nombre|ゲーム : Devine le nombre
+8 ball : Est-ce que je devrais|Boule 8 : Est-ce que je devrais|Bola 8 : Est-ce que je devrais|8er-Ball : Est-ce que je devrais|8ボール : Est-ce que je devrais
+Dice : Lance un de|Dés : Lance un de|Dado : Lance un de|Würfel : Lance un de|サイコロ : Lance un de
+Coin : Pile ou face|Pièce : Pile ou face|Moneda : Pile ou face|Münze : Pile ou face|コイン : Pile ou face
+Joke : La blague du jour|Blague : La blague du jour|Chiste : La blague du jour|Witz : La blague du jour|冗談 : La blague du jour
+Horoscope : Mon horoscope|Horoscope : Mon horoscope|Horóscopo : Mon horoscope|Horoskop : Mon horoscope|占い : Mon horoscope
+Faces : Fais tes animations|Mines : Fais tes animations|Caras : Fais tes animations|Mimik : Fais tes animations|表情 : Fais tes animations
+Noises : Fais un rot, un pet|Bruits : Fais un rot, un pet|Ruidos : Fais un rot, un pet|Laute : Fais un rot, un pet|音まね : Fais un rot, un pet
+Reminder : Rappelle-moi a 19 h|Rappel : Rappelle-moi a 19 h|Aviso : Rappelle-moi a 19 h|Wecken : Rappelle-moi a 19 h|通知 : Rappelle-moi a 19 h
+Shopping : Ajoute du lait a la liste|Liste : Ajoute du lait a la liste|Lista : Ajoute du lait a la liste|Liste : Ajoute du lait a la liste|買物 : Ajoute du lait a la liste
+Translate : Traduis merci en grec|Traduire : Traduis merci en grec|Traducir : Traduis merci en grec|Dolmet. : Traduis merci en grec|翻訳 : Traduis merci en grec
+Pomodoro : Lance un pomodoro|Pomodoro : Lance un pomodoro|Pomodoro : Lance un pomodoro|Pomodoro : Lance un pomodoro|ポモドーロ : Lance un pomodoro
+Sleep : Dors|Dodo : Dors|Dormir : Dors|Schlaf : Dors|おやすみ : Dors
+Note : Note que...|Note : Note que...|Nota : Note que...|Notiz : Note que...|メモ : Note que...
+Memory : Retiens que...|Mémoire : Retiens que...|Memoria : Retiens que...|Merken : Retiens que...|記憶 : Retiens que...
+Find : Ou est la voiture|Chercher : Ou est la voiture|Buscar : Ou est la voiture|Finden : Ou est la voiture|探す : Ou est la voiture
+Briefing : Fais le briefing|Briefing : Fais le briefing|Resumen : Fais le briefing|Briefing : Fais le briefing|まとめ : Fais le briefing
+Settings : Parle moins fort|Réglage : Parle moins fort|Ajustes : Parle moins fort|Setup : Parle moins fort|設定 : Parle moins fort
+Apps : Ouvre le metronome|Applis : Ouvre le metronome|Apps : Ouvre le metronome|Apps : Ouvre le metronome|アプリ : Ouvre le metronome
+Math : 15 pour cent de 80|Calcul : 15 pour cent de 80|Cálculo : 15 pour cent de 80|Rechnen : 15 pour cent de 80|計算 : 15 pour cent de 80
+Story : Raconte une histoire|Histoire : Raconte une histoire|Cuento : Raconte une histoire|Story : Raconte une histoire|お話 : Raconte une histoire
+Alarm : Reveille-moi a 7 h|Réveil : Reveille-moi a 7 h|Alarma : Reveille-moi a 7 h|Wecker : Reveille-moi a 7 h|目覚まし : Reveille-moi a 7 h
+Sounds : Mets la pluie 20 minutes|Sons : Mets la pluie 20 minutes|Sonidos : Mets la pluie 20 minutes|Klang : Mets la pluie 20 minutes|音 : Mets la pluie 20 minutes
+Sounds : Quoi pour dormir ?|Sons : Quoi pour dormir ?|Sonidos : Quoi pour dormir ?|Klang : Quoi pour dormir ?|音 : Quoi pour dormir ?
+Breathe : Exercice de respiration|Souffle : Exercice de respiration|Respirar : Exercice de respiration|Atmen : Exercice de respiration|呼吸 : Exercice de respiration
+Calendar : Qu'ai-je demain ?|Agenda : Qu'ai-je demain ?|Agenda : Qu'ai-je demain ?|Termine : Qu'ai-je demain ?|予定 : Qu'ai-je demain ?
+Birthday : Retiens l'anniversaire...|Anniv : Retiens l'anniversaire...|Cumple : Retiens l'anniversaire...|Geburtst. : Retiens l'anniversaire...|誕生日 : Retiens l'anniversaire...
+Notes : Lis mes notes|Notes : Lis mes notes|Notas : Lis mes notes|Notizen : Lis mes notes|メモ : Lis mes notes
+Interpreter : Interprete anglais|Interprète : Interprete anglais|Intérprete : Interprete anglais|Dolmetsch : Interprete anglais|通訳 : Interprete anglais
+Voice : Parle comme un robot|Voix : Parle comme un robot|Voz : Parle comme un robot|Stimme : Parle comme un robot|声 : Parle comme un robot
+Voice : Voix normale|Voix : Voix normale|Voz : Voix normale|Stimme : Voix normale|声 : Voix normale
+Fun : Compliment ou clash|Fun : Compliment ou clash|Humor : Compliment ou clash|Spaß : Compliment ou clash|遊び : Compliment ou clash
+Weather : Quelle meteo|Météo : Quelle meteo|Tiempo : Quelle meteo|Wetter : Quelle meteo|天気 : Quelle meteo
+Wikipedia : Qui est...|Wikipédia : Qui est...|Wikipedia : Qui est...|Wikipedia : Qui est...|Wikipedia : Qui est...
+Web : Cherche sur internet|Web : Cherche sur internet|Web : Cherche sur internet|Web : Cherche sur internet|Web : Cherche sur internet
+News : Les actualites|Actus : Les actualites|Noticias : Les actualites|News : Les actualites|ニュース : Les actualites
+All : Que sais-tu faire|Tout : Que sais-tu faire|Todo : Que sais-tu faire|Alles : Que sais-tu faire|全部 : Que sais-tu faire
+R (hold) : Talk|R (maintenu) : Parler|R (mantener) : Hablar|R (halten) : Sprechen|R (長押し) : 話す
+P : Pixel listening|P : Écoute de Pixel|P : Escuchar a Pixel|P : Pixel hört zu|P : ピクセルの待受
+Say : Pixel, then ask|Dites : Pixel, puis demandez|Di : Pixel y pregunta|Sag : Pixel, dann frag|「Pixel」と呼んで質問
+Left / Right : Sensitivity|Gauche / Droite : Sensibilité|Izq / Der : Sensibilidad|Links / Rechts : Empfindlich|左 / 右 : 感度
+Timer speaks in this app only|La minuterie ne sonne qu'ici|El timer solo suena aquí|Timer spricht nur hier|タイマーはこのアプリ内のみ
+App opened by voice : Esc = back|Appli ouverte : Esc = retour|App por voz : Esc = volver|Per Stimme : Esc = zurück|声で開いたアプリ : Esc で戻る
+Alarm armed : it cannot hear|Réveil armé : il n'entend pas|Alarma activa : no oye|Wecker an : er hört nichts|アラーム中は聞こえない
+Shake it : see what happens|Secouez-le : pour voir|Agítalo : a ver qué pasa|Schütteln : mal sehen|振ってみてね
+Lay it flat : it sleeps|Posé à plat : il dort|Ponlo plano : se duerme|Flach hinlegen : er schläft|平らに置くと寝る
+S : Skills list|S : Liste des talents|S : Lista de funciones|S : Liste der Talente|S : できること一覧
+O : Voice and speed|O : Voix et débit|O : Voz y velocidad|O : Stimme und Tempo|O : 声と速さ
+R : Stop the answer|R : Couper la réponse|R : Cortar la respuesta|R : Antwort abbrechen|R : 返事を止める
+SKILLS|TALENTS|FUNCIONES|TALENTE|できること
+Zzz...    Say : Pixel|Zzz...    Dites : Pixel|Zzz...    Di : Pixel|Zzz...    Sag : Pixel|Zzz...    呼ぶ : Pixel
+Zzz...    Hold R : Talk|Zzz...    R maintenu : parler|Zzz...    Mantén R : habla|Zzz...    R halten : reden|Zzz...    R長押しで話す
+Timer : %u:%02u    H : Help|Minuterie : %u:%02u    H : Aide|Timer : %u:%02u    H : Ayuda|Timer : %u:%02u    H : Hilfe|タイマー : %u:%02u    H : ヘルプ
+Say : Pixel    H : Help|Dites : Pixel    H : Aide|Di : Pixel    H : Ayuda|Sag : Pixel    H : Hilfe|呼ぶ : Pixel    H : ヘルプ
+Hold R : Talk    H : Help|R maintenu : parler   H : Aide|Mantén R : habla   H : Ayuda|R halten : reden   H : Hilfe|R長押し : 話す    H : ヘルプ
+Listening...|J'écoute...|Escuchando...|Ich höre...|聞いています...
+R : Stop|R : Stop|R : Parar|R : Stopp|R : 停止
+Voice cut : incomplete file|Voix coupée : fichier partiel|Voz cortada : archivo parcial|Stimme weg : Datei unvollständig|音声中断 : ファイル不完全
+Voice cut : card read|Voix coupée : lecture carte|Voz cortada : lectura SD|Stimme weg : Lesefehler|音声中断 : カード読込
+Voice cut : download|Voix coupée : réseau|Voz cortada : descarga|Stimme weg : Download|音声中断 : 受信
+Import|Import|Importar|Import|取込
+Sensitivity|Sensibilité|Sensibilidad|Empfindlichkeit|感度
+OPTIONS|OPTIONS|OPCIONES|OPTIONEN|設定
+Voice|Voix|Voz|Stimme|声
+Speed|Vitesse|Velocidad|Tempo|速さ
+Pixel|Pixel|Pixel|Pixel|ピクセル
+Robot|Robot|Robot|Roboter|ロボット
+Giant|Géant|Gigante|Riese|巨人
+Ogre|Ogre|Ogro|Oger|鬼
+Mouse|Souris|Ratón|Maus|ネズミ
+Elf|Lutin|Duende|Kobold|妖精
+Helium|Hélium|Helio|Helium|ヘリウム
+Ghost|Fantôme|Fantasma|Geist|おばけ
+Very slow|Très lent|Muy lenta|Sehr langsam|とても遅い
+Slow|Lent|Lenta|Langsam|遅い
+Normal|Normal|Normal|Normal|普通
+Fast|Rapide|Rápida|Schnell|速い
+Very fast|Très rapide|Muy rápida|Sehr schnell|とても速い
+Enter : Listen    Del : Back|Enter : Écouter    Del : Retour|Enter : Oír    Del : Volver|Enter : Hören    Del : Zurück|Enter : 試聴    Del : 戻る
+PC not found : start the server|PC introuvable : serveur ?|PC no hallado : ¿y el servidor?|PC fehlt : Server starten|PCがない : サーバーを起動
+Reading Google...  Esc : Stop|Lecture Google...  Esc : Stop|Leyendo Google...  Esc : Parar|Lese Google...  Esc : Stopp|Google読込中...  Esc : 中止
+Sync failed|Synchro échouée|Falló la sincronización|Sync fehlgeschlagen|同期に失敗
+Paste the address on the PC|Collez l'adresse sur le PC|Pega la dirección en el PC|Adresse am PC einfügen|PCにアドレスを貼り付け
+Sync : too long|Synchro : trop longue|Sinc : demasiado lenta|Sync : zu lange|同期 : 時間切れ
+Import...|Import...|Importando...|Import...|取込中...
+Sync : incomplete answer|Synchro : réponse partielle|Sinc : respuesta incompleta|Sync : Antwort unvollständig|同期 : 返事が不完全
+Calendar not saved|Agenda non enregistré|Agenda no guardada|Kalender nicht gesichert|予定を保存できません
+No answer from the PC|Le PC ne répond pas|El PC no responde|Keine Antwort vom PC|PCから返事がありません
+Thinking...|Je réfléchis...|Pensando...|Ich überlege...|考え中...
+Leaving...|Sortie...|Saliendo...|Beenden...|終了中...
+Hold R while you talk|Gardez R enfoncé en parlant|Mantén R mientras hablas|R beim Sprechen halten|Rを押したまま話してください
+Your answer ?|Votre réponse ?|¿Tu respuesta?|Deine Antwort?|返事は？
+Timer done|Minuterie finie|Tiempo cumplido|Zeit abgelaufen|タイマー終了
+Looking for the PC...|Recherche du PC...|Buscando el PC...|Suche den PC...|PCを探しています...
+Cannot read the card|Carte illisible|No se puede leer la tarjeta|Karte nicht lesbar|カードを読めません
+Answer lost|Réponse perdue|Respuesta perdida|Antwort verloren|返事が失われました
+Cannot read the notes|Notes illisibles|No se pueden leer las notas|Notizen nicht lesbar|メモを読めません
+Wrong secret code|Code secret faux|Código secreto incorrecto|Falscher Geheimcode|秘密コードが違います
+No secret code on the card|Pas de code secret sur la carte|Falta el código secreto|Kein Geheimcode auf der Karte|カードに秘密コードがない
+Notes full : clean it in Notepad|Notes pleines : faites le tri|Notas llenas : límpialas|Notizen voll : aufräumen|メモが一杯 : 整理してください
+Note not saved|Note non enregistrée|Nota no guardada|Notiz nicht gesichert|メモを保存できません

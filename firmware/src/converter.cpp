@@ -10,6 +10,7 @@
 #include <CardputerWifiUI.h>
 
 #include "apps.h"
+#include "i18n.h"
 #include "config.h"
 #include "player.h"
 #include "storage.h"
@@ -30,24 +31,24 @@ struct Unit {
 };
 
 const Unit LENGTH[] = {{"mm", 0.001, 0},   {"cm", 0.01, 0},    {"m", 1, 0},
-                       {"km", 1000, 0},    {"inch", 0.0254, 0}, {"foot", 0.3048, 0},
-                       {"yard", 0.9144, 0}, {"mile", 1609.344, 0}, {"naut. mile", 1852, 0}};
-const Unit MASS[] = {{"g", 0.001, 0}, {"kg", 1, 0}, {"tonne", 1000, 0},
-                     {"ounce", 0.028349523125, 0}, {"pound", 0.45359237, 0}};
-const Unit TEMPERATURE[] = {{"Celsius", 1, 0}, {"Fahrenheit", 5.0 / 9, -160.0 / 9},
+                       {"km", 1000, 0},    {N_("inch"), 0.0254, 0}, {N_("foot"), 0.3048, 0},
+                       {N_("yard"), 0.9144, 0}, {N_("mile"), 1609.344, 0}, {N_("naut. mile"), 1852, 0}};
+const Unit MASS[] = {{"g", 0.001, 0}, {"kg", 1, 0}, {N_("tonne"), 1000, 0},
+                     {N_("ounce"), 0.028349523125, 0}, {N_("pound"), 0.45359237, 0}};
+const Unit TEMPERATURE[] = {{N_("Celsius"), 1, 0}, {"Fahrenheit", 5.0 / 9, -160.0 / 9},
                             {"Kelvin", 1, -273.15}};
 const Unit VOLUME[] = {{"mL", 0.001, 0},          {"cL", 0.01, 0},        {"L", 1, 0},
-                       {"m3", 1000, 0},           {"tsp (US)", 0.00492892159375, 0},
-                       {"cup (US)", 0.2365882365, 0}, {"gal (US)", 3.785411784, 0},
-                       {"gal (UK)", 4.54609, 0}};
+                       {"m3", 1000, 0},           {N_("tsp (US)"), 0.00492892159375, 0},
+                       {N_("cup (US)"), 0.2365882365, 0}, {N_("gal (US)"), 3.785411784, 0},
+                       {N_("gal (UK)"), 4.54609, 0}};
 const Unit SPEED[] = {{"km/h", 1 / 3.6, 0}, {"m/s", 1, 0}, {"mph", 0.44704, 0},
-                      {"knot", 1852.0 / 3600, 0}};
+                      {N_("knot"), 1852.0 / 3600, 0}};
 const Unit AREA[] = {{"cm2", 0.0001, 0}, {"m2", 1, 0},        {"km2", 1e6, 0},
-                     {"hectare", 1e4, 0}, {"sq foot", 0.09290304, 0}, {"acre", 4046.8564224, 0}};
-const Unit DATA[] = {{"byte", 1, 0}, {"KB", 1024, 0}, {"MB", 1048576, 0},
-                     {"GB", 1073741824.0, 0}, {"TB", 1099511627776.0, 0}};
-const Unit TIME[] = {{"second", 1, 0}, {"minute", 60, 0}, {"hour", 3600, 0},
-                     {"day", 86400, 0}, {"week", 604800, 0}};
+                     {N_("hectare"), 1e4, 0}, {N_("sq foot"), 0.09290304, 0}, {N_("acre"), 4046.8564224, 0}};
+const Unit DATA[] = {{N_("byte"), 1, 0}, {N_("KB"), 1024, 0}, {N_("MB"), 1048576, 0},
+                     {N_("GB"), 1073741824.0, 0}, {N_("TB"), 1099511627776.0, 0}};
+const Unit TIME[] = {{N_("second"), 1, 0}, {N_("minute"), 60, 0}, {N_("hour"), 3600, 0},
+                     {N_("day"), 86400, 0}, {N_("week"), 604800, 0}};
 
 // factor = valeur en euros d'une unite ; 0 tant que les taux sont inconnus
 Unit CURRENCY[] = {
@@ -70,10 +71,10 @@ constexpr Family family(const char* name, const Unit (&units)[N]) {
 }
 
 const Family FAMILIES[] = {
-    family("Length", LENGTH), family("Mass", MASS),   family("Temperature", TEMPERATURE),
-    family("Volume", VOLUME), family("Speed", SPEED), family("Area", AREA),
-    family("Data", DATA),     family("Time", TIME),
-    {"Currency", CURRENCY, sizeof(CURRENCY) / sizeof(CURRENCY[0])},
+    family(N_("Length"), LENGTH), family(N_("Mass"), MASS),   family(N_("Temperature"), TEMPERATURE),
+    family(N_("Capacity"), VOLUME), family(N_("Speed"), SPEED), family(N_("Area"), AREA),
+    family(N_("Data"), DATA),     family(N_("Duration"), TIME),
+    {N_("Currency"), CURRENCY, sizeof(CURRENCY) / sizeof(CURRENCY[0])},
 };
 constexpr int FAMILY_COUNT = sizeof(FAMILIES) / sizeof(FAMILIES[0]);
 constexpr int MONEY = FAMILY_COUNT - 1;
@@ -135,7 +136,7 @@ void refreshRates() {
     if (ensureWifi()) {
         M5Cardputer.Display.fillScreen(BLACK);
         M5Cardputer.Display.setTextColor(DARKGREY);
-        M5Cardputer.Display.drawCentreString("Getting the rates...", 120, 60);
+        M5Cardputer.Display.drawCentreString(tr("Getting the rates..."), 120, 60);
         int status = 0;
         if (!downloadRates(status)) {
             CardputerWifi::showAndWait("No rates received", "Code : " + String(status));
@@ -172,7 +173,7 @@ void drawScreen(int which, int source, int cursor, bool locked, int first, const
             if (chosen) g.fillRect(4, top, 232, ROW, color());
             else if (typedHere) g.drawRect(4, top, 232, ROW, color());  // la valeur fixee
             g.setTextColor(chosen ? BLACK : DARKGREY);
-            g.drawString(unit.name, 10, top);
+            g.drawString(tr(unit.name), 10, top);
             g.setTextColor(chosen ? BLACK : WHITE);
             String shown = "-";  // taux inconnu
             if (typedHere) {

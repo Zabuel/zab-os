@@ -1,0 +1,157 @@
+# Clavier, souris, manette, raccourcis
+Paired : %d|Appairés : %d|Enlazados : %d|Gekoppelt : %d|ペア数 : %d
+Memory full : can't pair|Mémoire pleine : échec|Memoria llena : sin enlace|Speicher voll : Fehler|メモリ一杯 : ペアリング不可
+Pair \"ZAB Input\" on the PC|Appairez \"ZAB Input\" au PC|Enlaza \"ZAB Input\" en el PC|\"ZAB Input\" am PC koppeln|PCで \"ZAB Input\" を接続
+Pair \"ZAB Input\"|Appairez \"ZAB Input\"|Enlaza \"ZAB Input\"|\"ZAB Input\" koppeln|\"ZAB Input\" を接続
+Plug the USB cable|Branchez le câble USB|Conecta el cable USB|USB-Kabel anschließen|USBケーブルを挿してください
+Fn + Esc : Restart|Fn + Esc : Reboot|Fn + Esc : Reiniciar|Fn + Esc : Neustart|Fn + Esc : 再起動
+Fn + H : Help|Fn + H : Aide|Fn + H : Ayuda|Fn + H : Hilfe|Fn + H : ヘルプ
+Connected|Connecté|Conectado|Verbunden|接続しました
+Waiting...|En attente...|Esperando...|Warten...|待機中...
+PC layout|Clavier du PC|Teclado del PC|PC-Layout|PCの配列
+Buttons|Boutons|Botones|Tasten|ボタン
+Tilt : On|Inclinaison : oui|Inclinación : sí|Neigung : an|傾き : 入
+Tilt : Off|Inclinaison : non|Inclinación : no|Neigung : aus|傾き : 切
+Play|Lire|Oír|Play|再生
+Prev|Préc|Ant.|Zurück|前
+Next|Suiv|Sig.|Weiter|次
+Mute|Muet|Mudo|Stumm|消音
+Mic|Micro|Micro|Mikro|マイク
+Teams|Teams|Teams|Teams|Teams
+Lock|Verrou|Bloq.|Sperre|ロック
+Desktop|Bureau|Escrit.|Desktop|画面表示
+Capture|Capture|Captura|Foto|画面撮影
+Slide <|Diapo <|Diapo <|Folie <|前ページ
+Slide >|Diapo >|Diapo >|Folie >|次ページ
+6 Axis|6 axes|6 ejes|6 Achsen|6軸
+Jiggler|Anti-veille|Antisueño|Wachhalter|自動移動
+Speed|Vitesse|Velocidad|Tempo|速さ
+Left click|Gauche|Izq|Links|左クリック
+Right click|Droit|Der|Rechts|右クリック
+Every|Toutes les|Cada|Alle|間隔
+Moving|En mouvement|Moviendo|Bewegt|移動中
+Paused|En pause|En pausa|Pause|一時停止
+# Aides
+Opt : Windows key|Opt : Touche Windows|Opt : Tecla Windows|Opt : Windows-Taste|Opt : Windowsキー
+Fn + Opt : Dark screen|Fn + Opt : Écran noir|Fn + Opt : Pantalla negra|Fn + Opt : Bildschirm aus|Fn + Opt : 画面を消す
+Fn + ; . , / : Arrows|Fn + ; . , / : Flèches|Fn + ; . , / : Flechas|Fn + ; . , / : Pfeile|Fn + ; . , / : 矢印
+Fn + 1 ... = : F1 to F12|Fn + 1 ... = : F1 à F12|Fn + 1 ... = : F1 a F12|Fn + 1 ... = : F1 bis F12|Fn + 1 ... = : F1~F12
+Fn + Esc : Quit (restart)|Fn + Esc : Quitter (redémarre)|Fn + Esc : Salir (reinicia)|Fn + Esc : Ende (Neustart)|Fn + Esc : 終了 (再起動)
+Fn + Del : Delete|Fn + Del : Supprimer|Fn + Del : Suprimir|Fn + Del : Entfernen|Fn + Del : 削除
+Fn + e r a c u : French accents|Fn + e r a c u : Accents français|Fn + e r a c u : Acentos franc.|Fn + e r a c u : Franz. Akzente|Fn + e r a c u : 仏語の文字
+Fn + L : FR / US layout|Fn + L : Clavier FR / US|Fn + L : Teclado FR / US|Fn + L : Layout FR / US|Fn + L : FR / US 配列
+Fn + P : Forget pairings|Fn + P : Oublier les appairages|Fn + P : Olvidar enlaces|Fn + P : Kopplungen löschen|Fn + P : ペアリング解除
+Del : Close this help|Del : Fermer l'aide|Del : Cerrar la ayuda|Del : Hilfe schließen|Del : ヘルプを閉じる
+Every key : A button|Chaque touche : un bouton|Cada tecla : un botón|Jede Taste : ein Knopf|各キー : Aボタン
+; . , / : Direction pad|; . , / : Croix|; . , / : Cruceta|; . , / : Steuerkreuz|; . , / : 十字キー
+Tilt it : Analog stick|Pencher : Stick analogique|Inclinar : Stick analógico|Kippen : Analogstick|傾ける : アナログ操作
+Fn + T : Tilt on / off|Fn + T : Inclinaison oui / non|Fn + T : Inclinación sí / no|Fn + T : Neigung an / aus|Fn + T : 傾き 入 / 切
+Fn + C : Center the stick|Fn + C : Centrer le stick|Fn + C : Centrar el stick|Fn + C : Stick zentrieren|Fn + C : 中立を合わせる
+Fn + Opt : Screen on / off|Fn + Opt : Écran oui / non|Fn + Opt : Pantalla sí / no|Fn + Opt : Bild an / aus|Fn + Opt : 画面 入 / 切
+Fn + H : Close this help|Fn + H : Fermer l'aide|Fn + H : Cerrar la ayuda|Fn + H : Hilfe schließen|Fn + H : ヘルプを閉じる
+M : Change mode|M : Changer de mode|M : Cambiar de modo|M : Modus wechseln|M : モード切替
+P : Forget pairings|P : Oublier les appairages|P : Olvidar enlaces|P : Kopplungen löschen|P : ペアリング解除
+Jiggler mode|Mode anti-veille|Modo antisueño|Modus Wachhalter|自動移動モード
+Enter : Start / Pause|Enter : Lancer / Pause|Enter : Iniciar / Pausa|Enter : Start / Pause|Enter : 開始 / 一時停止
+Space : Start / Pause|Espace : Lancer / Pause|Espacio : Iniciar / Pausa|Leer : Start / Pause|Space : 開始 / 一時停止
+Up / Down : Delay|Haut / Bas : Délai|Arriba / Abajo : Intervalo|Hoch / Runter : Intervall|Up / Down : 間隔
+6 Axis mode|Mode 6 axes|Modo 6 ejes|Modus 6 Achsen|6軸モード
+Tilt it : Move the pointer|Pencher : Bouger le pointeur|Inclinar : Mover el puntero|Kippen : Zeiger bewegen|傾ける : ポインター移動
+Hold it straight : Stop|Tenir droit : Arrêt|Recto : Parar|Gerade halten : Stopp|まっすぐ持つ : 停止
+c : This position is straight|c : Cette position est droite|c : Esta posición es recta|c : Diese Lage ist gerade|c : この角度を基準にする
+Enter : Left click|Enter : Clic gauche|Enter : Clic izquierdo|Enter : Linksklick|Enter : 左クリック
+Space : Left click|Espace : Clic gauche|Espacio : Clic izquierdo|Leer : Linksklick|Space : 左クリック
+Ctrl : Right click|Ctrl : Clic droit|Ctrl : Clic derecho|Ctrl : Rechtsklick|Ctrl : 右クリック
+Hold a click : Drag|Clic maintenu : Glisser|Mantener clic : Arrastrar|Klick halten : Ziehen|クリック長押し : ドラッグ
+Up / Down : Scroll|Haut / Bas : Défiler|Arriba / Abajo : Desplazar|Hoch / Runter : Scrollen|Up / Down : スクロール
+Left / Right : Side scroll|Gauche / Droite : Défiler|Izq / Der : Desplazar|Links / Rechts : Scrollen|Left / Right : 横スクロール
+- / = : Speed|- / = : Vitesse|- / = : Velocidad|- / = : Tempo|- / = : 速さ
+Esc : Restart|Esc : Redémarrer|Esc : Reiniciar|Esc : Neustart|Esc : 再起動
+AIR MOUSE|SOURIS AÉRIENNE|RATÓN AÉREO|LUFTMAUS|エアマウス
+Bluetooth|Bluetooth|Bluetooth|Bluetooth|Bluetooth
+USB|USB|USB|USB|USB
+M : Mode   C : Center|M : Mode   C : Centrer|M : Modo   C : Centrar|M : Modus   C : Mitte|M : モード   C : 中立
+M : Mode   Esc : Restart|M : Mode  Esc : Reboot|M : Modo  Esc : Reinic.|M : Modus  Esc : Reset|M : モード Esc : 再起動
+No motion sensor found|Aucun capteur de mouvement|No hay sensor de movimiento|Kein Bewegungssensor|モーションセンサーがありません
+Restart for Bluetooth|Redémarrage pour Bluetooth|Reinicio para Bluetooth|Neustart für Bluetooth|Bluetoothには再起動が必要
+Then open Air Mouse first|Puis ouvrez d'abord la souris|Abre primero Ratón aéreo|Dann zuerst Luftmaus öffnen|先にエアマウスを開いてください
+Then open Gamepad first|Puis ouvrez d'abord la manette|Abre primero Mando|Dann zuerst Gamepad öffnen|先にゲームパッドを開いて下さい
+Then open Keyboard first|Puis ouvrez d'abord le clavier|Abre primero Teclado|Dann zuerst Tastatur öffnen|先にキーボードを開いてください
+Then open ShortCut first|Puis d'abord Raccourcis|Abre primero Atajos|Dann zuerst Kurzbefehle|先にショートカットを開いて下さい
+GAMEPAD|MANETTE|MANDO|GAMEPAD|ゲームパッド
+KEYBOARD|CLAVIER|TECLADO|TASTATUR|キーボード
+SHORTCUT|RACCOURCIS|ATAJOS|KURZBEFEHLE|ショートカット
+Spc : Play / Pause|Spc : Lire / Pause|Spc : Oír / Pausa|Spc : Start / Pause|Spc : 再生 / 一時停止
+; . : Volume up / down|; . : Volume + / -|; . : Volumen + / -|; . : Lauter / leiser|; . : 音量 上 / 下
+, / : Previous / Next track|, / : Piste préc. / suiv.|, / : Pista ant. / sig.|, / : Titel zurück / vor|, / : 前の曲 / 次の曲
+M : Mute the sound|M : Couper le son|M : Silenciar|M : Ton aus|M : 消音
+K : Microphone (Win+Alt+K)|K : Micro (Win+Alt+K)|K : Micrófono (Win+Alt+K)|K : Mikrofon (Win+Alt+K)|K : マイク (Win+Alt+K)
+T : Teams microphone|T : Micro de Teams|T : Micrófono de Teams|T : Teams-Mikrofon|T : Teamsのマイク
+L : Lock the PC|L : Verrouiller le PC|L : Bloquear el PC|L : PC sperren|L : PCをロック
+D : Show the desktop|D : Afficher le bureau|D : Mostrar el escritorio|D : Desktop zeigen|D : デスクトップ表示
+S : Screen capture|S : Capture d'écran|S : Captura de pantalla|S : Bildschirmfoto|S : 画面撮影
+[ / ] : Previous / Next slide|[ / ] : Diapo préc. / suiv.|[ / ] : Diapo ant. / sig.|[ / ] : Folie zurück / vor|[ / ] : 前 / 次のスライド
+Enter : Next slide|Enter : Diapo suivante|Enter : Diapo siguiente|Enter : Nächste Folie|Enter : 次のスライド
+Opt : Dark screen|Opt : Écran noir|Opt : Pantalla negra|Opt : Bildschirm aus|Opt : 画面を消す
+Esc : Quit (restart)|Esc : Quitter (redémarre)|Esc : Salir (reinicia)|Esc : Ende (Neustart)|Esc : 終了 (再起動)
+# Cle USB, niveau, charge
+The PC sees the SD card|Le PC voit la carte SD|El PC ve la tarjeta SD|Der PC sieht die SD-Karte|PCがSDカードを認識します
+Eject it on the PC, then|Éjectez-la sur le PC, puis|Expúlsala en el PC y luego|Am PC auswerfen, dann|PCで取り出してから
+Esc : Restart the Cardputer|Esc : Redémarrer|Esc : Reiniciar|Esc : Neu starten|Esc : Cardputerを再起動
+No exit while the PC writes|Pas de sortie pendant l'écriture|No salir mientras escribe|Nicht beenden beim Schreiben|PC書込み中は終了できません
+USB DRIVE|CLÉ USB|MEMORIA USB|USB-LAUFWERK|USBドライブ
+ GB| Go| GB| GB| GB
+Plug the USB cable into the PC|Branchez le câble USB au PC|Conecta el cable USB al PC|USB-Kabel an den PC anschließen|USBケーブルをPCに接続
+Eject the drive on the PC first|Éjectez d'abord sur le PC|Expulsa antes en el PC|Zuerst am PC auswerfen|先にPCで取り出してください
+Wait, the PC is writing|Attendez, le PC écrit|Espera, el PC escribe|Warten, der PC schreibt|お待ちください、PCが書込中
+Ejected : you can leave|Éjectée : vous pouvez sortir|Expulsada : ya puedes salir|Ausgeworfen : fertig|取り出し済 : 終了できます
+Writing...|Écriture...|Escribiendo...|Schreiben...|書込中...
+Ready|Prêt|Listo|Bereit|準備OK
+LEVEL|À NIVEAU|NIVELADO|IM LOT|水平
+degrees|degrés|grados|Grad|度
+Lay the Cardputer flat|Posez le Cardputer à plat|Pon el Cardputer en plano|Cardputer flach hinlegen|Cardputerを平らに置く
+Bubble goes to the high side|La bulle monte vers le haut|La burbuja va al lado alto|Blase zeigt zur höheren Seite|泡は高い側に寄ります
+Enter : Set this as level|Enter : Définir comme niveau|Enter : Fijar como nivel|Enter : Als eben setzen|Enter : ここを水平にする
+R : Reset the calibration|R : Effacer l'étalonnage|R : Borrar la calibración|R : Eichung zurücksetzen|R : 校正をリセット
+Del : Return to the level|Del : Retour au niveau|Del : Volver al nivel|Del : Zurück zur Waage|Del : 水準器に戻る
+SPIRIT LEVEL|NIVEAU À BULLE|NIVEL DE BURBUJA|WASSERWAAGE|水準器
+Enter : Set zero|Enter : Mettre à zéro|Enter : Poner a cero|Enter : Nullen|Enter : ゼロ設定
+Charge|Charge|Carga|Laden|充電
+Plug USB, power switch ON|USB branché, interrupteur ON|USB puesto, interruptor ON|USB anschließen, Schalter ON|USB接続、電源スイッチON
+Screen turns off after 30 s|L'écran s'éteint après 30 s|La pantalla se apaga a los 30 s|Bildschirm aus nach 30 s|30秒で画面が消えます
+Any key : Screen on|Une touche : Rallumer|Cualquier tecla : Encender|Beliebige Taste : Bild an|キーを押すと画面点灯
+# Telecommande et QR code
+Volume +|Volume +|Volumen +|Lauter|音量 +
+Volume -|Volume -|Volumen -|Leiser|音量 -
+Channel +|Chaîne +|Canal +|Kanal +|CH +
+Channel -|Chaîne -|Canal -|Kanal -|CH -
+On / Off|Marche / Arrêt|Encender / Apagar|Ein / Aus|電源
+Play / Pause|Lire / Pause|Oír / Pausa|Start / Pause|再生 / 一時停止
+No code for this key|Pas de code pour cette touche|Sin código para esta tecla|Kein Code für diese Taste|このキーのコードがありません
+No digits for this TV|Pas de chiffres sur cette TV|Sin números en esta TV|Keine Ziffern bei diesem TV|このTVに数字はありません
+Channel|Chaîne|Canal|Kanal|チャンネル
+Point the top edge at the TV|Visez la TV avec le haut|Apunta el borde superior a la TV|Oberkante auf den TV richten|上端をテレビに向けてください
+Left / Right : Channel|Gauche / Droite : Chaîne|Izq / Der : Canal|Links / Rechts : Kanal|Left / Right : チャンネル
+0-9 then Enter : Channel|0-9 puis Enter : Chaîne|0-9 y Enter : Canal|0-9 dann Enter : Kanal|0-9 と Enter : チャンネル
+M : Mute|M : Muet|M : Silencio|M : Stumm|M : 消音
+O : On / Off|O : Marche / Arrêt|O : Encender / Apagar|O : Ein / Aus|O : 電源
+L : Select a TV|L : Choisir une TV|L : Elegir una TV|L : TV wählen|L : テレビを選ぶ
+REMOTE|TÉLÉ|MANDO|TV|リモコン
+Remote|Télécommande|Mando TV|Fernbedienung|リモコン
+No file in /zab/remote|Aucun fichier dans /zab/remote|No hay archivos en /zab/remote|Keine Datei in /zab/remote|/zab/remote にファイルがない
+Select a TV|Choisir une TV|Elegir una TV|TV wählen|テレビを選ぶ
+Invalid file|Fichier invalide|Archivo no válido|Ungültige Datei|無効なファイル
+Built-in TCL used instead|TCL intégrée utilisée|Se usa la TCL integrada|Eingebaute TCL genutzt|内蔵のTCLを使います
+Del : Back|Del : Retour|Del : Volver|Del : Zurück|Del : 戻る
+Enter : Show|Enter : Afficher|Enter : Mostrar|Enter : Zeigen|Enter : 表示
++ New text|+ Nouveau texte|+ Texto nuevo|+ Neuer Text|+ 新しいテキスト
++ Share a Wi-Fi|+ Partager un Wi-Fi|+ Compartir un Wi-Fi|+ WLAN teilen|+ Wi-Fiを共有
+Enter : Open / Show|Enter : Ouvrir / Afficher|Enter : Abrir / Mostrar|Enter : Öffnen / Zeigen|Enter : 開く / 表示
+D : Delete a saved text|D : Effacer un texte|D : Borrar un texto|D : Text löschen|D : 保存テキストを削除
+Typing : Enter shows the code|Saisie : Enter affiche le code|Al escribir : Enter muestra|Beim Tippen : Enter zeigt Code|入力中 : Enter でコード表示
+Typing : Fn + H help|Saisie : Fn + H pour l'aide|Al escribir : Fn + H ayuda|Beim Tippen : Fn + H Hilfe|入力中 : Fn + H ヘルプ
+Scan it with a phone camera|Scannez avec un téléphone|Escanéalo con el móvil|Mit der Handykamera scannen|スマホのカメラで読み取る
+Wi-Fi codes ask for the PIN|Les codes Wi-Fi exigent le PIN|Los códigos Wi-Fi piden PIN|WLAN-Codes verlangen die PIN|Wi-FiのコードはPINが必要
+QR CODE|QR CODE|CÓDIGO QR|QR-CODE|QRコード
+Wi-Fi to share|Wi-Fi à partager|Wi-Fi a compartir|WLAN zum Teilen|共有するWi-Fi
+Enter : Show  D : Delete|Enter : Voir  D : Effacer|Enter : Ver  D : Borrar|Enter : Zeigen  D : Weg|Enter : 表示  D : 削除

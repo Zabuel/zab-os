@@ -2,6 +2,7 @@
 // local), les applis declarees "online" sont cachees
 #include <M5Cardputer.h>
 #include <CardputerWifiUI.h>
+#include <vector>
 
 #include "apps.h"
 #include "seriallink.h"
@@ -9,6 +10,8 @@
 #include "config.h"
 #include "hidlink.h"
 #include "icons.h"
+#include "fonts_latin.h"
+#include "i18n.h"
 #include "player.h"
 #include "screenshot.h"
 
@@ -40,6 +43,12 @@ constexpr Node online(const char* name, Icon icon, void (*run)()) {
 }
 
 void assistantHub();  // l'assistant, et les applis qu'il ouvre
+
+void chooseLanguage() {
+    const std::vector<String> names(I18n::NAMES, I18n::NAMES + I18n::COUNT);
+    const int choice = CardputerWifi::selectFromList(N_("Language"), names, I18n::lang());
+    if (choice >= 0) I18n::set(I18n::Lang(choice));
+}
 
 Node PLAYER[] = {
     online("Web Radio", radioIcon, [] { if (ensureWifi()) runWebRadio(); }),
@@ -106,6 +115,7 @@ Node CLOCK[] = {
     app("Calendar", calendarIcon, runCalendar),
 };
 Node SETTINGS[] = {
+    app("Language", languageIcon, chooseLanguage),
     app("Wi-Fi Setup", wifiIcon, runWifiSetup),
     online("Wi-Fi Transfer", transferIcon, [] { if (ensureWifi()) runTransfer(); }),
     app("USB Drive", usbIcon, runUsbDrive),
@@ -250,14 +260,14 @@ void drawName() {
         auto& lcd = CardputerWifi::gfx();
         const int top = NAME_Y + CardputerWifi::dy();
         lcd.fillRect(0, top, 240, 135 - NAME_Y, BLACK);
-        lcd.setFont(&fonts::FreeSansBold9pt7b);
+        lcd.setFont(&Fonts::bold9);
         lcd.setTextColor(WHITE);
-        lcd.drawCentreString(chosen().name, 120, top);
+        lcd.drawCentreString(tr(chosen().name), 120, top);
         if (chosen().wifi) {  // petites barres apres le nom : cette appli a besoin du WiFi
-            const int x = 126 + lcd.textWidth(chosen().name) / 2;
+            const int x = 126 + lcd.textWidth(tr(chosen().name)) / 2;
             for (int i = 0; i < 3; i++) lcd.fillRect(x + i * 4, top + 11 - i * 3, 3, 4 + i * 3, DARKGREY);
         }
-        lcd.setFont(&fonts::Font2);
+        lcd.setFont(&Fonts::small);
     });
 }
 
@@ -268,7 +278,7 @@ void drawBrightnessLine() {
         const int top = NAME_Y + CardputerWifi::dy();
         lcd.fillRect(0, top, 240, 135 - NAME_Y, BLACK);
         lcd.setTextColor(WHITE);
-        lcd.drawString("Brightness", 24, top + 2);
+        lcd.drawString(tr("Brightness"), 24, top + 2);
         lcd.drawRightString(String(Player::brightness) + " %", 216, top + 2);
         lcd.fillRect(100, top + 6, 76, 7, 0x3186);
         lcd.fillRect(100, top + 6, Player::brightness * 76 / 100, 7, Player::color());
@@ -335,11 +345,11 @@ int batteryLevel() {
 void drawMenu() {
     auto& lcd = M5Cardputer.Display;
     lcd.fillScreen(BLACK);
-    lcd.setFont(&fonts::Font2);
+    lcd.setFont(&Fonts::small);
     lcd.setTextColor(Player::color());
     String title = depth ? "" : ROOT.name;
-    for (int i = 1; i <= depth; i++) title += String(i > 1 ? " > " : "") + path[i]->name;
-    if (!depth && offline()) title += " : local";
+    for (int i = 1; i <= depth; i++) title += String(i > 1 ? " > " : "") + tr(path[i]->name);
+    if (!depth && offline()) title += tr(" : local");
     lcd.drawString(title, 8, 2);
     if (batteryLevel() >= 0) {  // la place permet ici le chiffre
         lcd.setTextColor(DARKGREY);
@@ -393,7 +403,7 @@ void startWifi() {
     CardputerWifi::setIdle([] { SerialLink::poll(); });
     if (!CardputerWifi::hasPin()) {
         setupWifiAtStart();
-    } else if (CardputerWifi::promptUnlock(false, "Enter : OK    Esc : Skip")) {
+    } else if (CardputerWifi::promptUnlock(false, N_("Enter : OK    Esc : Skip"))) {
         // Aucun reseau, ou aucun qui reponde : on le regle, ou on passe en local
         if (CardputerWifi::load().empty() || !CardputerWifi::autoConnect()) setupWifiAtStart();
     }
@@ -445,11 +455,11 @@ void chooseWifi() {
         auto& lcd = M5Cardputer.Display;
         lcd.fillScreen(BLACK);
         lcd.setTextColor(Player::color());
-        lcd.drawString("Connecting...", 4, 0);
+        lcd.drawString(tr("Connecting..."), 4, 0);
         lcd.setTextColor(WHITE);
         lcd.drawString(net.ssid, 4, 40);
         lcd.setTextColor(DARKGREY);
-        lcd.drawString("Del : cancel", 4, 119);
+        lcd.drawString(tr("Del : cancel"), 4, 119);
         return CardputerWifi::connectStored(net, []() {
             const CardputerWifi::Keys keys = CardputerWifi::readKeys();
             return keys.del || keys.esc;
@@ -504,8 +514,11 @@ void setup() {
     Screenshot::begin();
     CardputerWifi::setAlways(Screenshot::poll);
     CardputerWifi::setLandscape();
-    M5Cardputer.Display.setFont(&fonts::Font2);
+    CardputerWifi::setTranslator(tr);
+    CardputerWifi::setUiFont(&Fonts::small);
+    M5Cardputer.Display.setFont(&Fonts::small);
     if (CardputerWifi::beginSD()) {
+        I18n::load();
         Player::loadColor();
         Player::loadBrightness();
         CardputerWifi::setPreferred(Config::getString("wifi", ""));

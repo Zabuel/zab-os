@@ -1,5 +1,7 @@
 // Raccourcis pour le PC : une touche du Cardputer, une action.
 #include <M5Cardputer.h>
+#include "fonts_latin.h"
+#include "i18n.h"
 #include <CardputerWifi.h>
 #include <CardputerWifiUI.h>
 #include <WiFi.h>
@@ -27,19 +29,19 @@ struct Shortcut {
 };
 
 const Shortcut SHORTCUTS[] = {
-    {' ', "Spc", "Play", 0x00CD, 0, 0},
+    {' ', "Spc", N_("Play"), 0x00CD, 0, 0},
     {';', ";", "Vol +", 0x00E9, 0, 0},
     {'.', ".", "Vol -", 0x00EA, 0, 0},
-    {',', ",", "Prev", 0x00B6, 0, 0},
-    {'/', "/", "Next", 0x00B5, 0, 0},
-    {'m', "M", "Mute", 0x00E2, 0, 0},
-    {'k', "K", "Mic", 0, WIN | ALT, 0x0E},
-    {'t', "T", "Teams", 0, CTRL | SHIFT_MOD, 0x10},  // Ctrl+Shift+M
-    {'l', "L", "Lock", 0, WIN, 0x0F},
-    {'d', "D", "Desktop", 0, WIN, 0x07},
-    {'s', "S", "Capture", 0, WIN | SHIFT_MOD, 0x16},
-    {'[', "[", "Slide <", 0, 0, 0x4B},  // page precedente
-    {']', "]", "Slide >", 0, 0, 0x4E},
+    {',', ",", N_("Prev"), 0x00B6, 0, 0},
+    {'/', "/", N_("Next"), 0x00B5, 0, 0},
+    {'m', "M", N_("Mute"), 0x00E2, 0, 0},
+    {'k', "K", N_("Mic"), 0, WIN | ALT, 0x0E},
+    {'t', "T", N_("Teams"), 0, CTRL | SHIFT_MOD, 0x10},  // Ctrl+Shift+M
+    {'l', "L", N_("Lock"), 0, WIN, 0x0F},
+    {'d', "D", N_("Desktop"), 0, WIN, 0x07},
+    {'s', "S", N_("Capture"), 0, WIN | SHIFT_MOD, 0x16},
+    {'[', "[", N_("Slide <"), 0, 0, 0x4B},  // page precedente
+    {']', "]", N_("Slide >"), 0, 0, 0x4E},
 };
 constexpr int COUNT = sizeof(SHORTCUTS) / sizeof(SHORTCUTS[0]);
 constexpr int NEXT_SLIDE = COUNT - 1;
@@ -54,17 +56,18 @@ void drawTile(int i, bool pressed) {
     lcd.setTextColor(pressed ? BLACK : color());
     lcd.drawString(SHORTCUTS[i].cap, x + 4, y + 1);
     lcd.setTextColor(pressed ? BLACK : WHITE);
-    lcd.drawRightString(SHORTCUTS[i].label, x + 74, y + 1);
+    lcd.drawRightString(tr(SHORTCUTS[i].label), x + 74, y + 1);
 }
 
 void drawStatus(bool connected, bool ble) {
     auto& lcd = M5Cardputer.Display;
     lcd.fillRect(0, 119, 160, 16, BLACK);
     lcd.setTextColor(connected ? color() : DARKGREY);
-    char text[48] = "Plug the USB cable";
+    char text[64];
+        snprintf(text, sizeof(text), "%s", tr("Plug the USB cable"));
     if (ble) BleLink::report(text, sizeof(text));
-    if (ble && strcmp(text, "Paired : 0") == 0) strcpy(text, "Pair \"ZAB Input\"");
-    lcd.drawString(connected ? "Connected" : text, 4, 119);
+    if (ble && BleLink::unpaired(text)) snprintf(text, sizeof(text), "%s", tr("Pair \"ZAB Input\""));
+    lcd.drawString(connected ? tr("Connected") : text, 4, 119);
 }
 
 void drawScreen(bool connected, bool ble) {
@@ -73,7 +76,7 @@ void drawScreen(bool connected, bool ble) {
     for (int i = 0; i < COUNT; i++) drawTile(i, false);
     drawStatus(connected, ble);
     M5Cardputer.Display.setTextColor(DARKGREY);
-    M5Cardputer.Display.drawRightString("H : Help", 236, 119);
+    M5Cardputer.Display.drawRightString(tr("H : Help"), 236, 119);
 }
 
 void send(const Shortcut& shortcut, bool ble) {
@@ -186,7 +189,7 @@ void runShortCut() {
         ESP.restart();
     }
     M5Cardputer.Display.fillScreen(BLACK);
-    M5Cardputer.Display.setFont(&fonts::Font2);
+    M5Cardputer.Display.setFont(&Fonts::small);
     if (ble) BleLink::begin("ZAB Input");
     else UsbLink::beginShortcuts();
     loopUi(ble);

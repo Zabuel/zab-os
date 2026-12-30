@@ -1,6 +1,8 @@
 // Horloge mondiale : heure prise sur Internet (NTP), puis convertie avec la regle
 // de fuseau et d'heure d'ete de chaque ville.
 #include <M5Cardputer.h>
+#include "fonts_latin.h"
+#include "i18n.h"
 #include <CardputerWifiUI.h>
 #include <time.h>
 
@@ -21,67 +23,67 @@ struct Place {
     const char* zone;  // regle POSIX : decalage inverse, puis dates de l'heure d'ete
 };
 
-const char* const CONTINENTS[] = {"Europe", "Africa", "Asia", "Oceania",
-                                  "North America", "South America"};
+const char* const CONTINENTS[] = {N_("Europe"), N_("Africa"), N_("Asia"), N_("Oceania"),
+                                  N_("North America"), N_("South America")};
 constexpr int CONTINENT_COUNT = sizeof(CONTINENTS) / sizeof(CONTINENTS[0]);
 
 #define EU_CENTRAL "CET-1CEST,M3.5.0,M10.5.0/3"
 #define US_EASTERN "EST5EDT,M3.2.0,M11.1.0"
 
 const Place PLACES[] = {
-    {0, "France", "Paris", EU_CENTRAL},
-    {0, "Belgium", "Brussels", EU_CENTRAL},
-    {0, "Switzerland", "Zurich", EU_CENTRAL},
-    {0, "Germany", "Berlin", EU_CENTRAL},
-    {0, "Italy", "Rome", EU_CENTRAL},
-    {0, "Spain", "Madrid", EU_CENTRAL},
-    {0, "United Kingdom", "London", "GMT0BST,M3.5.0/1,M10.5.0"},
-    {0, "Portugal", "Lisbon", "WET0WEST,M3.5.0/1,M10.5.0"},
-    {0, "Iceland", "Reykjavik", "GMT0"},
-    {0, "Greece", "Athens", "EET-2EEST,M3.5.0/3,M10.5.0/4"},
-    {0, "Turkey", "Istanbul", "<+03>-3"},
-    {0, "Russia", "Moscow", "MSK-3"},
-    {1, "Senegal", "Dakar", "GMT0"},
-    {1, "Algeria", "Algiers", "CET-1"},
-    {1, "Tunisia", "Tunis", "CET-1"},
-    {1, "Nigeria", "Lagos", "WAT-1"},
-    {1, "Egypt", "Cairo", "EET-2EEST,M4.5.5/0,M10.5.4/24"},
-    {1, "South Africa", "Johannesburg", "SAST-2"},
-    {1, "Kenya", "Nairobi", "EAT-3"},
-    {1, "Reunion", "Saint-Denis", "<+04>-4"},
-    {2, "Israel", "Jerusalem", "IST-2IDT,M3.4.4/26,M10.5.0"},
-    {2, "Saudi Arabia", "Riyadh", "<+03>-3"},
-    {2, "Emirates", "Dubai", "<+04>-4"},
-    {2, "India", "New Delhi", "IST-5:30"},
-    {2, "Nepal", "Kathmandu", "<+0545>-5:45"},
-    {2, "Thailand", "Bangkok", "<+07>-7"},
-    {2, "Vietnam", "Hanoi", "<+07>-7"},
-    {2, "China", "Beijing", "CST-8"},
-    {2, "Singapore", "Singapore", "<+08>-8"},
-    {2, "South Korea", "Seoul", "KST-9"},
-    {2, "Japan", "Tokyo", "JST-9"},
-    {3, "Australia", "Perth", "AWST-8"},
-    {3, "Australia", "Adelaide", "ACST-9:30ACDT,M10.1.0,M4.1.0/3"},
-    {3, "Australia", "Sydney", "AEST-10AEDT,M10.1.0,M4.1.0/3"},
-    {3, "New Caledonia", "Noumea", "<+11>-11"},
-    {3, "New Zealand", "Auckland", "NZST-12NZDT,M9.5.0,M4.1.0/3"},
-    {3, "French Polynesia", "Tahiti", "<-10>10"},
-    {4, "Canada", "Montreal", US_EASTERN},
-    {4, "Guadeloupe", "Pointe-a-Pitre", "AST4"},
-    {4, "USA", "New York", US_EASTERN},
-    {4, "USA", "Chicago", "CST6CDT,M3.2.0,M11.1.0"},
-    {4, "USA", "Denver", "MST7MDT,M3.2.0,M11.1.0"},
-    {4, "USA", "Los Angeles", "PST8PDT,M3.2.0,M11.1.0"},
-    {4, "USA", "Anchorage", "AKST9AKDT,M3.2.0,M11.1.0"},
-    {4, "USA", "Honolulu", "HST10"},
-    {4, "Mexico", "Mexico City", "CST6"},
-    {5, "French Guiana", "Cayenne", "<-03>3"},
-    {5, "Brazil", "Sao Paulo", "<-03>3"},
-    {5, "Argentina", "Buenos Aires", "<-03>3"},
-    {5, "Chile", "Santiago", "<-04>4<-03>,M9.1.6/24,M4.1.6/24"},
-    {5, "Venezuela", "Caracas", "<-04>4"},
-    {5, "Colombia", "Bogota", "<-05>5"},
-    {5, "Peru", "Lima", "<-05>5"},
+    {0, N_("France"), N_("Paris"), EU_CENTRAL},
+    {0, N_("Belgium"), N_("Brussels"), EU_CENTRAL},
+    {0, N_("Switzerland"), N_("Zurich"), EU_CENTRAL},
+    {0, N_("Germany"), N_("Berlin"), EU_CENTRAL},
+    {0, N_("Italy"), N_("Rome"), EU_CENTRAL},
+    {0, N_("Spain"), N_("Madrid"), EU_CENTRAL},
+    {0, N_("United Kingdom"), N_("London"), "GMT0BST,M3.5.0/1,M10.5.0"},
+    {0, N_("Portugal"), N_("Lisbon"), "WET0WEST,M3.5.0/1,M10.5.0"},
+    {0, N_("Iceland"), N_("Reykjavik"), "GMT0"},
+    {0, N_("Greece"), N_("Athens"), "EET-2EEST,M3.5.0/3,M10.5.0/4"},
+    {0, N_("Turkey"), N_("Istanbul"), "<+03>-3"},
+    {0, N_("Russia"), N_("Moscow"), "MSK-3"},
+    {1, N_("Senegal"), N_("Dakar"), "GMT0"},
+    {1, N_("Algeria"), N_("Algiers"), "CET-1"},
+    {1, N_("Tunisia"), N_("Tunis"), "CET-1"},
+    {1, N_("Nigeria"), N_("Lagos"), "WAT-1"},
+    {1, N_("Egypt"), N_("Cairo"), "EET-2EEST,M4.5.5/0,M10.5.4/24"},
+    {1, N_("South Africa"), N_("Johannesburg"), "SAST-2"},
+    {1, N_("Kenya"), N_("Nairobi"), "EAT-3"},
+    {1, N_("Reunion"), N_("Saint-Denis"), "<+04>-4"},
+    {2, N_("Israel"), N_("Jerusalem"), "IST-2IDT,M3.4.4/26,M10.5.0"},
+    {2, N_("Saudi Arabia"), N_("Riyadh"), "<+03>-3"},
+    {2, N_("Emirates"), N_("Dubai"), "<+04>-4"},
+    {2, N_("India"), N_("New Delhi"), "IST-5:30"},
+    {2, N_("Nepal"), N_("Kathmandu"), "<+0545>-5:45"},
+    {2, N_("Thailand"), N_("Bangkok"), "<+07>-7"},
+    {2, N_("Vietnam"), N_("Hanoi"), "<+07>-7"},
+    {2, N_("China"), N_("Beijing"), "CST-8"},
+    {2, N_("Singapore"), N_("Singapore"), "<+08>-8"},
+    {2, N_("South Korea"), N_("Seoul"), "KST-9"},
+    {2, N_("Japan"), N_("Tokyo"), "JST-9"},
+    {3, N_("Australia"), N_("Perth"), "AWST-8"},
+    {3, N_("Australia"), N_("Adelaide"), "ACST-9:30ACDT,M10.1.0,M4.1.0/3"},
+    {3, N_("Australia"), N_("Sydney"), "AEST-10AEDT,M10.1.0,M4.1.0/3"},
+    {3, N_("New Caledonia"), N_("Noumea"), "<+11>-11"},
+    {3, N_("New Zealand"), N_("Auckland"), "NZST-12NZDT,M9.5.0,M4.1.0/3"},
+    {3, N_("French Polynesia"), N_("Tahiti"), "<-10>10"},
+    {4, N_("Canada"), N_("Montreal"), US_EASTERN},
+    {4, N_("Guadeloupe"), N_("Pointe-a-Pitre"), "AST4"},
+    {4, N_("USA"), N_("New York"), US_EASTERN},
+    {4, N_("USA"), N_("Chicago"), "CST6CDT,M3.2.0,M11.1.0"},
+    {4, N_("USA"), N_("Denver"), "MST7MDT,M3.2.0,M11.1.0"},
+    {4, N_("USA"), N_("Los Angeles"), "PST8PDT,M3.2.0,M11.1.0"},
+    {4, N_("USA"), N_("Anchorage"), "AKST9AKDT,M3.2.0,M11.1.0"},
+    {4, N_("USA"), N_("Honolulu"), "HST10"},
+    {4, N_("Mexico"), N_("Mexico City"), "CST6"},
+    {5, N_("French Guiana"), N_("Cayenne"), "<-03>3"},
+    {5, N_("Brazil"), N_("Sao Paulo"), "<-03>3"},
+    {5, N_("Argentina"), N_("Buenos Aires"), "<-03>3"},
+    {5, N_("Chile"), N_("Santiago"), "<-04>4<-03>,M9.1.6/24,M4.1.6/24"},
+    {5, N_("Venezuela"), N_("Caracas"), "<-04>4"},
+    {5, N_("Colombia"), N_("Bogota"), "<-05>5"},
+    {5, N_("Peru"), N_("Lima"), "<-05>5"},
 };
 constexpr int PLACE_COUNT = sizeof(PLACES) / sizeof(PLACES[0]);
 
@@ -124,19 +126,18 @@ void drawPlace(const Place& place) {
         auto& lcd = CardputerWifi::gfx();
         const int y = CardputerWifi::dy();
         lcd.fillRect(0, 22 + y, 240, 24, BLACK);
-        String name = String(place.country) + " - " + place.city;
-        lcd.setFont(&fonts::FreeSansBold9pt7b);
-        if (lcd.textWidth(name) > 236) lcd.setFont(&fonts::Font2);
+        String name = String(tr(place.country)) + " - " + tr(place.city);
+        lcd.setFont(&Fonts::bold9);
+        if (lcd.textWidth(name) > 236) lcd.setFont(&Fonts::small);
         lcd.setTextColor(WHITE);
         lcd.drawCentreString(name, 120, 26 + y);
-        lcd.setFont(&fonts::Font2);
+        lcd.setFont(&Fonts::small);
     });
 }
 
 // Date et decalage avec l'heure universelle
 String dateLine(const tm& local, const tm& utc) {
-    char date[16];
-    strftime(date, sizeof(date), "%a %d %b", &local);
+    const String date = I18n::dateText(local.tm_wday, local.tm_mday, local.tm_mon);
     int minutes = (local.tm_hour - utc.tm_hour) * 60 + local.tm_min - utc.tm_min;
     if (local.tm_year != utc.tm_year) minutes += local.tm_year > utc.tm_year ? 1440 : -1440;
     else minutes += (local.tm_yday - utc.tm_yday) * 1440;
@@ -157,7 +158,7 @@ void drawNow(const Place& place) {
             const int y = CardputerWifi::dy();
             lcd.fillRect(0, 48 + y, 240, 68, BLACK);
             lcd.setTextColor(DARKGREY);
-            lcd.drawCentreString("Waiting for the time server...", 120, 70 + y);
+            lcd.drawCentreString(tr("Waiting for the time server..."), 120, 70 + y);
         });
         return;
     }

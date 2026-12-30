@@ -1,4 +1,6 @@
 #include "player.h"
+#include "fonts_latin.h"
+#include "i18n.h"
 
 #include <M5Cardputer.h>
 #include <CardputerWifiUI.h>
@@ -257,7 +259,7 @@ void updateVisualizer() {
 void drawMessage(const String& text, uint16_t color) {
     auto& lcd = M5Cardputer.Display;
     lcd.setTextColor(color, BLACK);
-    lcd.drawCentreString("  " + text + "  ", 120, 76);
+    lcd.drawCentreString("  " + String(tr(text.c_str())) + "  ", 120, 76);
     lcd.setTextColor(color);
 }
 
@@ -268,28 +270,28 @@ void drawTitle(const String& name) {
     lcd.drawString("<", 6, 34);
     lcd.drawRightString(">", 234, 34);
     lcd.setTextColor(WHITE);
-    lcd.setFont(&fonts::FreeSansBold12pt7b);
+    lcd.setFont(&Fonts::bold12);
     // Nom trop long : police normale, puis coupe
     String shown = name;
     if (lcd.textWidth(shown) > 200) {
-        lcd.setFont(&fonts::Font2);
+        lcd.setFont(&Fonts::small);
         if (lcd.textWidth(shown) > 200) {
             while (shown.length() && lcd.textWidth(shown + "..") > 200) {
-                shown.remove(shown.length() - 1);
+                dropLast(shown);
             }
             shown += "..";
         }
     }
     lcd.drawCentreString(shown, 120, 30);
-    lcd.setFont(&fonts::Font2);
+    lcd.setFont(&Fonts::small);
 }
 
 void drawVolume() {
     auto& lcd = M5Cardputer.Display;
     lcd.fillRect(0, 116, 128, 19, BLACK);  // la suite est aux applis
     lcd.setTextColor(DARKGREY);
-    lcd.drawString("VOL", 8, 119);
-    lcd.drawRightString("H : Help", 232, 119);
+    lcd.drawString(tr("VOL"), 8, 119);
+    lcd.drawRightString(tr("H : Help"), 232, 119);
     lcd.fillRect(38, 124, 80, 5, DIM);
     lcd.fillRect(38, 124, volume * 80 / 100, 5, color());
 }
@@ -299,7 +301,7 @@ void drawBrightness() {
     lcd.fillRect(30, 66, 180, 42, BLACK);
     lcd.drawRect(30, 66, 180, 42, DARKGREY);
     lcd.setTextColor(WHITE);
-    lcd.drawString("Brightness", 40, 70);
+    lcd.drawString(tr("Brightness"), 40, 70);
     lcd.setTextColor(CYAN_UI);
     lcd.drawRightString(String(brightness) + "%", 200, 70);
     lcd.fillRect(40, 91, 160, 7, DIM);
@@ -355,9 +357,9 @@ int drawHelp(const char* const* lines, int count, int first, bool optHint, const
     auto& lcd = CardputerWifi::gfx();
     lcd.fillScreen(BLACK);
     lcd.setTextColor(AMBER);
-    lcd.drawString(title, 8, 2);
+    lcd.drawString(tr(title), 8, 2);
     lcd.setTextColor(DARKGREY);
-    if (optHint) lcd.drawString("Opt : Screen off", 48, 2);
+    if (optHint) lcd.drawString(tr("Opt : Screen off"), max(48, 16 + int(lcd.textWidth(tr(title)))), 2);
     if (count > VISIBLE) {  // barre de defilement
         constexpr int TOP = 23, HEIGHT = VISIBLE * 16;
         lcd.drawFastVLine(236, TOP, HEIGHT, DIM);
@@ -366,19 +368,16 @@ int drawHelp(const char* const* lines, int count, int first, bool optHint, const
     lcd.drawFastHLine(0, 20, 240, DIM);
     lcd.setTextColor(WHITE);
     for (int i = 0; i < VISIBLE && first + i < count; i++) {
-        lcd.drawString(lines[first + i], 8, 23 + i * 16);
+        lcd.drawString(tr(lines[first + i]), 8, 23 + i * 16);
     }
     });
     return first;
 }
 
 String plainText(const String& text) {
-    static const char* const FROM[] = {"é", "è", "ê", "ë", "à", "â", "î", "ï",
-                                       "ô", "ö", "ù", "û", "ü", "ç", "É", "È",
-                                       "À", "Ç"};
-    static const char* const TO[] = {"e", "e", "e", "e", "a", "a", "i", "i",
-                                     "o", "o", "u", "u", "u", "c", "E", "E",
-                                     "A", "C"};
+    // Les polices ont les lettres accentuees : restent les signes typographiques qu'elles n'ont pas
+    static const char* const FROM[] = {"’", "‘", "“", "”", "–", "—", "…", "œ", "Œ"};
+    static const char* const TO[] = {"'", "'", "\"", "\"", "-", "-", "...", "oe", "OE"};
     String out = text;
     for (size_t i = 0; i < sizeof(FROM) / sizeof(FROM[0]); i++) {
         out.replace(FROM[i], TO[i]);

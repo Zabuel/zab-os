@@ -1,6 +1,8 @@
 // Telecommande infrarouge. Chaque TV est un fichier JSON de /zab/remote : le
 // protocole, l'adresse et un code par touche.
 #include <M5Cardputer.h>
+#include "fonts_latin.h"
+#include "i18n.h"
 #include <ArduinoJson.h>
 #include <CardputerWifiUI.h>
 #include <SD.h>
@@ -126,12 +128,13 @@ void drawBody(const String& message, const String& digits) {
         const int y = CardputerWifi::dy();
         lcd.fillRect(0, 24 + y, 240, 93, BLACK);
         lcd.setTextColor(WHITE);
-        lcd.setFont(&fonts::FreeSansBold12pt7b);
-        lcd.drawCentreString(message, 120, 30 + y);
-        lcd.setFont(&fonts::Font2);
+        lcd.setFont(&Fonts::bold12);
+        if (lcd.textWidth(tr(message.c_str())) > 236) lcd.setFont(&Fonts::small);
+        lcd.drawCentreString(tr(message.c_str()), 120, 30 + y);
+        lcd.setFont(&Fonts::small);
         lcd.setTextColor(DARKGREY);
         if (digits.isEmpty()) {
-            lcd.drawCentreString("Point the top edge at the TV", 120, 80 + y);
+            lcd.drawCentreString(tr("Point the top edge at the TV"), 120, 80 + y);
         }
     });
     if (!digits.isEmpty()) drawTime(62, DIGITS_H + 3, digits);
@@ -139,7 +142,7 @@ void drawBody(const String& message, const String& digits) {
 
 void drawScreen(const String& message, const String& digits) {
     String title = remote["name"] | "?";
-    drawHeader("REMOTE", plainText(title).substring(0, 16));
+    drawHeader("REMOTE", cut(plainText(title), 16));
     drawBody(message, digits);
     drawFooter("L : Select a TV");
 }
@@ -189,13 +192,13 @@ struct Action {
 // Touche du clavier -> code a envoyer
 Action actionOf(char c) {
     switch (c) {
-        case ';': return {"vol_up", "Volume +"};
-        case '.': return {"vol_down", "Volume -"};
-        case '/': return {"ch_next", "Channel +"};
-        case ',': return {"ch_prev", "Channel -"};
-        case 'm': case 'M': return {"mute", "Mute"};
-        case 'o': case 'O': return {"power", "On / Off"};
-        case 'p': case 'P': case ' ': return {"play_pause", "Play / Pause"};
+        case ';': return {"vol_up", N_("Volume +")};
+        case '.': return {"vol_down", N_("Volume -")};
+        case '/': return {"ch_next", N_("Channel +")};
+        case ',': return {"ch_prev", N_("Channel -")};
+        case 'm': case 'M': return {"mute", N_("Mute")};
+        case 'o': case 'O': return {"power", N_("On / Off")};
+        case 'p': case 'P': case ' ': return {"play_pause", N_("Play / Pause")};
         default: return {nullptr, nullptr};
     }
 }
@@ -210,13 +213,13 @@ void runRemote() {
     ledcAttachPin(IR_PIN, IR_CHANNEL);
     ledcWrite(IR_CHANNEL, 0);
 
-    String message = "Ready", digits;
+    String message = N_("Ready"), digits;
     bool help = false, redraw = true;
     char held = 0;            // fleche maintenue
     uint32_t nextRepeat = 0;  // et son prochain envoi
 
     auto press = [&](const Action& action) {
-        message = send(action.key) ? action.label : "No code for this key";
+        message = send(action.key) ? action.label : N_("No code for this key");
         redraw = true;
     };
 
@@ -242,14 +245,14 @@ void runRemote() {
                 continue;
             } else if (c == 'l' || c == 'L') {
                 CardputerWifi::clearEscape();
-                if (chooseRemote()) message = "Ready";
+                if (chooseRemote()) message = N_("Ready");
                 leave = CardputerWifi::escaped();
                 digits = "";
                 M5Cardputer.Display.fillScreen(BLACK);
                 redraw = true;
             } else if (isdigit((unsigned char)c)) {
                 if (digits.length() < 4) digits += c;
-                message = "Channel";
+                message = N_("Channel");
                 redraw = true;
             } else if (actionOf(c).key) {
                 press(actionOf(c));
@@ -265,9 +268,9 @@ void runRemote() {
                 press({"ok", "OK"});
             } else {
                 // Les chiffres puis OK, comme sur la telecommande
-                message = "Channel " + digits;
+                message = String(tr("Channel")) + " " + digits;
                 for (const char* p = digits.c_str(); *p; p++) {
-                    if (!send(String(*p))) message = "No digits for this TV";
+                    if (!send(String(*p))) message = N_("No digits for this TV");
                     delay(250);
                 }
                 send("ok");

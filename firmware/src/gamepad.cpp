@@ -1,6 +1,8 @@
 // Le Cardputer comme manette de jeu : un bouton par touche, une croix sur les
 // fleches et un stick commande par l'inclinaison.
 #include <M5Cardputer.h>
+#include "fonts_latin.h"
+#include "i18n.h"
 #include <CardputerWifi.h>
 #include <CardputerWifiUI.h>
 #include <WiFi.h>
@@ -78,8 +80,8 @@ void drawScreen(bool ble) {
     drawHeader("GAMEPAD", ble ? "Bluetooth" : "USB");
     auto& lcd = M5Cardputer.Display;
     lcd.setTextColor(DARKGREY);
-    lcd.drawString("Fn + Esc : Restart", 8, 119);
-    lcd.drawRightString("Fn + H : Help", 232, 119);
+    lcd.drawString(tr("Fn + Esc : Restart"), 8, 119);
+    lcd.drawRightString(tr("Fn + H : Help"), 232, 119);
 }
 
 void drawState(const State& state, bool connected, bool ble, bool tilt) {
@@ -87,11 +89,12 @@ void drawState(const State& state, bool connected, bool ble, bool tilt) {
         auto& g = CardputerWifi::gfx();
         const int ox = CardputerWifi::dx(), oy = CardputerWifi::dy();
         g.fillRect(ox, 24 + oy, 240, 92, BLACK);
-        char text[48] = "Plug the USB cable";
+        char text[64];
+        snprintf(text, sizeof(text), "%s", tr("Plug the USB cable"));
         if (ble) BleLink::report(text, sizeof(text));
-        if (ble && strcmp(text, "Paired : 0") == 0) strcpy(text, "Pair \"ZAB Input\" on the PC");
+        if (ble && BleLink::unpaired(text)) snprintf(text, sizeof(text), "%s", tr("Pair \"ZAB Input\" on the PC"));
         g.setTextColor(connected ? color() : DARKGREY);
-        g.drawCentreString(connected ? "Connected" : text, 120 + ox, 26 + oy);
+        g.drawCentreString(connected ? tr("Connected") : text, 120 + ox, 26 + oy);
 
         // Le stick a droite, la croix a gauche
         const int sx = 204 + ox, sy = 76 + oy;
@@ -115,14 +118,14 @@ void drawState(const State& state, bool connected, bool ble, bool tilt) {
             pressed += String(i + 1);
         }
         g.setTextColor(DARKGREY);
-        g.drawCentreString("Buttons", 120 + ox, 50 + oy);
-        g.setFont(&fonts::FreeSansBold12pt7b);
+        g.drawCentreString(tr("Buttons"), 120 + ox, 50 + oy);
+        g.setFont(&Fonts::bold12);
         g.setTextColor(WHITE);
         while (g.textWidth(pressed) > 100) pressed.remove(pressed.length() - 1);
         g.drawCentreString(pressed.length() ? pressed : String("-"), 120 + ox, 70 + oy);
-        g.setFont(&fonts::Font2);
+        g.setFont(&Fonts::small);
         g.setTextColor(DARKGREY);
-        g.drawCentreString(tilt ? "Tilt : On" : "Tilt : Off", 120 + ox, 99 + oy);
+        g.drawCentreString(tr(tilt ? N_("Tilt : On") : N_("Tilt : Off")), 120 + ox, 99 + oy);
     });
 }
 
@@ -136,7 +139,7 @@ void drawHelpScreen() {
         "Fn + Opt : Screen on / off",
         "Fn + P : Forget pairings",
         "Fn + H : Close this help",
-        "Fn + Esc : Restart",
+        tr("Fn + Esc : Restart"),
     };
     drawHelp(LINES, sizeof(LINES) / sizeof(LINES[0]), 0, false);
 }
@@ -279,7 +282,7 @@ void runGamepad() {
         ESP.restart();
     }
     M5Cardputer.Display.fillScreen(BLACK);
-    M5Cardputer.Display.setFont(&fonts::Font2);
+    M5Cardputer.Display.setFont(&Fonts::small);
     if (ble) BleLink::begin("ZAB Input");
     else UsbLink::beginGamepad();
     loopUi(ble);

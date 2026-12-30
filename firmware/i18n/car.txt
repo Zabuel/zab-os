@@ -1,0 +1,105 @@
+# Voyage voiture
+All|Tous|Todos|Alle|全部
+Sunny|Soleil|Sol|Sonnig|晴れ
+Rainy|Pluie|Lluvia|Regnerisch|雨
+Thunder|Orage|Truenos|Donner|雷
+City|Ville|Ciudad|Stadt|市街
+Country|Campagne|Campo|Land|田舎
+Road|Route|Carretera|Landstraße|一般道
+Highway|Autoroute|Autopista|Autobahn|高速
+Countryside|Campagne|Campo|Land|田園
+Clear sky|Ciel clair|Cielo claro|Klarer Himmel|快晴
+Berline|Berline|Sedán|Limousine|セダン
+Break|Break|Familiar|Kombi|ワゴン
+Moto|Moto|Moto|Motorrad|バイク
+Camion|Camion|Camión|Lkw|トラック
+Engine|Moteur|Motor|Motor|エンジン
+Ambient|Ambiance|Ambiente|Umgebung|環境音
+Other cars|Voitures|Tráfico|Verkehr|他の車
+Wipers|Essuie-glace|Limpiaparab.|Wischer|ワイパー
+Blinker|Clignotant|Intermitente|Blinker|ウインカー
+Heating|Chauffage|Calefacción|Heizung|暖房
+Stop|Stop|Stop|Stopp|停車
+Red light|Feu rouge|Semáforo|Rote Ampel|赤信号
+Slow down|Ralentir|Despacio|Langsam|減速
+Toll|Péage|Peaje|Maut|料金所
+Arrival|Arrivée|Llegada|Ankunft|到着
+Tunnel|Tunnel|Túnel|Tunnel|トンネル
+Straight on|Tout droit|Recto|Geradeaus|直進
+Turn left|À gauche|A la izquierda|Links ab|左折
+Turn right|À droite|A la derecha|Rechts ab|右折
+Roundabout|Rond-point|Rotonda|Kreisel|環状交差点
+Limit|Limite|Límite|Limit|制限
+Turn|Virage|Giro|Abbiegen|曲がる
+Arrived|Arrivé|Llegaste|Am Ziel|到着
+ : waiting| : attente| : espera| : Warten| : 待機中
+Timer|Minuterie|Temporiz.|Timer|タイマー
+None|Aucun|Ninguno|Keine|なし
+OPTIONS|OPTIONS|OPCIONES|OPTIONEN|設定
+Traffic|Circulation|Tráfico|Verkehr|交通
+Weather|Météo|Tiempo|Wetter|天気
+Vehicle|Véhicule|Vehículo|Fahrzeug|車
+< > : Change    D : Default volumes|< > : Modifier  D : Volumes d'origine|< > : Cambiar  D : Volumen inicial|< > : Ändern   D : Lautst. Standard|< > : 変更    D : 初期音量
+Fire engine|Pompiers|Bomberos|Feuerwehr|消防車
+Ambulance|Ambulance|Ambulancia|Krankenwagen|救急車
+Police|Police|Policía|Polizei|パトカー
+Road works|Travaux|Obras|Baustelle|工事
+Passers-by|Passants|Peatones|Passanten|通行人
+Horn|Klaxon|Claxon|Hupe|クラクション
+Scooter|Scooter|Escúter|Roller|スクーター
+Bells|Cloches|Campanas|Glocken|鐘
+Tram|Tramway|Tranvía|Tram|路面電車
+Birds|Oiseaux|Pájaros|Vögel|鳥
+Cow bells|Vaches|Cencerros|Kuhglocken|カウベル
+Tractor|Tracteur|Tractor|Traktor|トラクター
+SOUNDS|SONS|SONIDOS|KLÄNGE|音
+Space : Check    A : All / None|Espace : Cocher   A : Tout / Rien|Espacio : Marcar  A : Todo / Nada|Leer : Wählen   A : Alle / Keine|Space : 選択    A : 全部 / なし
+VOLUMES|VOLUMES|VOLÚMENES|LAUTSTÄRKEN|音量
+Off|Non|No|Aus|切
+Left / Right : Set    D : Default|Gauche / Droite : Régler  D : Origine|Izq / Der : Ajustar   D : Inicial|Links / Rechts : Wert   D : Standard|Left / Right : 調整    D : 初期値
+TRIP|TRAJET|TRAYECTO|FAHRT|旅程
+DIRTWC [ ] < >   S Save   O Open|DIRTWC [ ] < >   S Garder  O Ouvrir|DIRTWC [ ] < >  S Guardar  O Abrir|DIRTWC [ ] < >  S Sichern  O Öffnen|DIRTWC [ ] < >  S 保存  O 開く
+Already behind you|Déjà derrière vous|Ya quedó atrás|Schon vorbei|もう通り過ぎました
+Nothing after this line|Rien après cette ligne|Nada después de esta línea|Nach dieser Zeile nichts|この行の先はありません
+Trip is full|Trajet complet|Trayecto lleno|Fahrt ist voll|旅程が一杯です
+Pick a road line|Choisissez un tronçon|Elige un tramo|Einen Abschnitt wählen|道路の行を選んでください
+Too late for this one|Trop tard pour celui-ci|Demasiado tarde para este|Dafür ist es zu spät|もう間に合いません
+SAVE TRIP|GARDER LE TRAJET|GUARDAR TRAYECTO|FAHRT SICHERN|旅程を保存
+Trip name|Nom du trajet|Nombre del trayecto|Name der Fahrt|旅程の名前
+Enter : OK   Esc : cancel|Enter : OK   Esc : annuler|Enter : OK   Esc : cancelar|Enter : OK   Esc : Abbruch|Enter : 決定   Esc : 中止
+Name not allowed|Nom interdit|Nombre no permitido|Name nicht erlaubt|使えない名前です
+Exists : Enter to replace|Existe : Enter pour remplacer|Existe : Enter para sustituir|Vorhanden : Enter ersetzt|同名あり : Enter で上書き
+Cannot save : check the SD card|Échec : vérifiez la carte SD|No guardado : revisa la SD|Fehler : SD-Karte prüfen|保存失敗 : SDカードを確認
+Saved|Enregistré|Guardado|Gesichert|保存しました
+Cannot save : card full ?|Échec : carte pleine ?|No guardado : ¿tarjeta llena?|Fehler : Karte voll?|保存失敗 : カードが一杯？
+No saved trip yet : S to save|Aucun trajet : S pour garder|Sin trayectos : S para guardar|Keine Fahrt : S sichert|旅程がありません : S で保存
+OPEN TRIP|OUVRIR UN TRAJET|ABRIR TRAYECTO|FAHRT ÖFFNEN|旅程を開く
+Enter : OK   Del : Back|Enter : OK   Del : Retour|Enter : OK   Del : Volver|Enter : OK   Del : Zurück|Enter : 決定   Del : 戻る
+Cannot read this trip|Trajet illisible|No se puede leer|Fahrt nicht lesbar|この旅程は読めません
+Heating : On|Chauffage : oui|Calefacción : sí|Heizung : an|暖房 : 入
+Heating : Off|Chauffage : non|Calefacción : no|Heizung : aus|暖房 : 切
+Volumes back to default|Volumes d'origine|Volúmenes iniciales|Lautstärken zurückgesetzt|音量を初期化しました
+Keep at least one road type|Gardez au moins un type de route|Deja al menos un tipo de vía|Mindestens ein Straßentyp|道路を1種類は残してください
+Coming up|À venir|Sigue|Gleich|次の予定
+Car Travel|Voyage voiture|Viaje en coche|Autofahrt|ドライブ
+O : Options|O : Options|O : Opciones|O : Optionen|O : 設定
+L : Trip list|L : Liste du trajet|L : Lista del trayecto|L : Fahrtenliste|L : 旅程リスト
+In list : Up / Down select a line|Liste : Haut / Bas, choisir|Lista : Arriba / Abajo, elegir|Liste : Hoch / Runter wählen|一覧 : Up / Down で行を選ぶ
+In list : D delete, I insert|Liste : D effacer, I insérer|Lista : D borrar, I insertar|Liste : D löschen, I einfügen|一覧 : D 削除、I 挿入
+In list : R / T / W weather after|Liste : R / T / W, météo après|Lista : R / T / W, tiempo después|Liste : R / T / W Wetter danach|一覧 : R / T / W 後の天気
+In list : C clear sky after|Liste : C, ciel clair après|Lista : C, cielo claro después|Liste : C klarer Himmel danach|一覧 : C この後は晴れ
+In list : S save, O open a trip|Liste : S garder, O ouvrir|Lista : S guardar, O abrir|Liste : S sichern, O öffnen|一覧 : S 保存、O 開く
+In list : Left / Right : 1 km|Liste : Gauche / Droite : 1 km|Lista : Izq / Der : 1 km|Liste : Links / Rechts : 1 km|一覧 : Left / Right : 1 km
+In list : [ ] change the event|Liste : [ ] changer l'évènement|Lista : [ ] cambiar el evento|Liste : [ ] Ereignis ändern|一覧 : [ ] 出来事を変える
+S : Ambient sounds|S : Sons d'ambiance|S : Sonidos de ambiente|S : Umgebungsgeräusche|S : 環境音
+V : Volumes|V : Volumes|V : Volúmenes|V : Lautstärken|V : 音量
+D (in O / V) : Default volumes|D (dans O / V) : Volumes d'origine|D (en O / V) : Volúmenes iniciales|D (in O / V) : Standardwerte|D (O / V 内) : 初期音量
+Fn : Heating On / Off|Fn : Chauffage oui / non|Fn : Calefacción sí / no|Fn : Heizung an / aus|Fn : 暖房 入 / 切
+P / Space : Play / Pause|P / Espace : Lire / Pause|P / Espacio : Oír / Pausa|P / Leer : Start / Pause|P / Space : 再生 / 一時停止
+N : New trip|N : Nouveau trajet|N : Nuevo trayecto|N : Neue Fahrt|N : 新しい旅
+Right : Skip to next event|Droite : Évènement suivant|Der : Siguiente evento|Rechts : Nächstes Ereignis|Right : 次の出来事へ
+W / R / T : Wind / Rain / Thunder|W / R / T : Vent / Pluie / Orage|W / R / T : Viento / Lluvia / Rayo|W / R / T : Wind / Regen / Donner|W / R / T : 風 / 雨 / 雷
+X : Clear sky (next step)|X : Ciel clair (étape suivante)|X : Cielo claro (tramo sig.)|X : Klar (nächster Abschnitt)|X : 晴れ (次の区間)
+M : Sleep timer|M : Minuterie de sommeil|M : Temporizador de sueño|M : Schlaftimer|M : おやすみタイマー
+C : Change the color|C : Changer la couleur|C : Cambiar el color|C : Farbe wechseln|C : 色を変える
+Del : Back|Del : Retour|Del : Volver|Del : Zurück|Del : 戻る

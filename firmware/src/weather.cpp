@@ -1,6 +1,8 @@
 // Meteo d'une ville, par open-meteo.com (gratuit, sans cle). La ville est choisie
 // par l'utilisateur, puis retenue.
 #include <M5Cardputer.h>
+#include "fonts_latin.h"
+#include "i18n.h"
 #include <ArduinoJson.h>
 #include <CardputerWifiUI.h>
 #include <HTTPClient.h>
@@ -53,8 +55,8 @@ Sky skyOf(int code) {
 }
 
 const char* skyName(int code) {
-    static const char* const NAMES[] = {"Clear",   "Partly cloudy", "Cloudy", "Fog",
-                                        "Drizzle", "Rain",          "Snow",   "Storm"};
+    static const char* const NAMES[] = {N_("Clear"),   N_("Partly cloudy"), N_("Cloudy"), N_("Fog"),
+                                        N_("Drizzle"), N_("Rain"),          N_("Snow"),   N_("Storm")};
     return NAMES[int(skyOf(code))];
 }
 
@@ -86,13 +88,12 @@ bool download(const String& url, JsonDocument& document) {
 
 // Jour de la semaine d'une date "AAAA-MM-JJ"
 String weekday(const String& date) {
-    static const char* const NAMES[] = {"Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"};
     static const int MONTH_SHIFT[] = {0, 3, 2, 5, 0, 3, 5, 1, 4, 6, 2, 4};
     int year = date.substring(0, 4).toInt();
     const int month = constrain(date.substring(5, 7).toInt(), 1, 12);
     const int day = date.substring(8, 10).toInt();
     if (month < 3) year--;
-    return NAMES[(year + year / 4 - year / 100 + year / 400 + MONTH_SHIFT[month - 1] + day) % 7];
+    return I18n::weekday((year + year / 4 - year / 100 + year / 400 + MONTH_SHIFT[month - 1] + day) % 7);
 }
 
 Forecast fetch(const City& city) {
@@ -138,22 +139,22 @@ String askCity() {
                 const int y = CardputerWifi::dy();
                 lcd.fillRect(0, y, 240, 135, BLACK);
                 lcd.setTextColor(color());
-                lcd.drawString("WEATHER", 8, 2 + y);
+                lcd.drawString(tr("WEATHER"), 8, 2 + y);
                 lcd.drawFastHLine(0, 20 + y, 240, DIM);
                 lcd.setTextColor(DARKGREY);
-                lcd.drawString("City name", 12, 34 + y);
+                lcd.drawString(tr("City name"), 12, 34 + y);
                 lcd.drawRoundRect(8, 54 + y, 224, 24, 4, color());
                 lcd.setTextColor(WHITE);
                 lcd.drawString(name + "_", 14, 58 + y);
                 lcd.setTextColor(DARKGREY);
-                lcd.drawString("Enter : search   Esc : cancel", 8, 119 + y);
+                lcd.drawString(tr("Enter : search   Esc : cancel"), 8, 119 + y);
             });
         }
         const CardputerWifi::Keys keys = CardputerWifi::readKeys();
         if (keys.enter && name.length() > 1) return name;
         if (keys.del && name.isEmpty()) return "";  // retour
         if (keys.del) {
-            name.remove(name.length() - 1);
+            dropLast(name);
             redraw = true;
         }
         for (char c : keys.word) {
@@ -236,7 +237,7 @@ bool searchCity(City& city) {
     if (wanted.isEmpty()) return false;
     M5Cardputer.Display.fillScreen(BLACK);
     M5Cardputer.Display.setTextColor(DARKGREY);
-    M5Cardputer.Display.drawCentreString("Searching...", 120, 60);
+    M5Cardputer.Display.drawCentreString(tr("Searching..."), 120, 60);
 
     JsonDocument document;
     if (!download("http://geocoding-api.open-meteo.com/v1/search?count=6&language=en&name=" +
@@ -253,8 +254,8 @@ bool searchCity(City& city) {
         one.longitude = String(item["longitude"].as<float>(), 4);
         found.push_back(one);
         const String region = plainText(item["admin1"] | "");
-        names.push_back((one.name + ", " + region.substring(0, 12) + " " +
-                         String(item["country_code"] | "")).substring(0, 28));
+        names.push_back((one.name + ", " + cut(region, 12) + " " +
+                         String(item["country_code"] | "")));
     }
     if (found.empty()) {
         CardputerWifi::showAndWait("Weather", "No city found");
@@ -318,29 +319,29 @@ void drawNow(const Forecast& f) {
     const int y = CardputerWifi::dy();
     skyIcon(36, 48 + y, f.code);
     const String value(f.temperature, 1);
-    lcd.setFont(&fonts::FreeSansBold24pt7b);
+    lcd.setFont(&Fonts::bold24);
     lcd.setTextColor(WHITE);
     lcd.drawString(value, 76, 28 + y);
     const int end = 76 + lcd.textWidth(value) + 5;
-    lcd.setFont(&fonts::FreeSansBold12pt7b);
+    lcd.setFont(&Fonts::bold12);
     lcd.drawString("C", end + 8, 32 + y);
     degree(end, 34 + y, WHITE);
-    lcd.setFont(&fonts::Font2);
+    lcd.setFont(&Fonts::small);
     lcd.setTextColor(color());
-    lcd.drawString(skyName(f.code), 76, 66 + y);
+    lcd.drawString(tr(skyName(f.code)), 76, 66 + y);
     lcd.setTextColor(WHITE);
-    lcd.drawString("Feels : " + String(int(lroundf(f.feels))) + " C", 8, 86 + y);
-    lcd.drawString("Humidity : " + String(f.humidity) + " %", 124, 86 + y);
-    lcd.drawString("Wind : " + String(int(lroundf(f.wind))) + " km/h", 8, 102 + y);
-    lcd.drawString("Rain : " + String(f.today.rain) + " %", 124, 102 + y);
+    lcd.drawString(String(tr("Feels")) + " : " + String(int(lroundf(f.feels))) + " C", 8, 86 + y);
+    lcd.drawString(String(tr("Humidity")) + " : " + String(f.humidity) + " %", 124, 86 + y);
+    lcd.drawString(String(tr("Wind")) + " : " + String(int(lroundf(f.wind))) + " km/h", 8, 102 + y);
+    lcd.drawString(String(tr("Rain")) + " : " + String(f.today.rain) + " %", 124, 102 + y);
 }
 
 void drawDays(const Forecast& f) {
     auto& lcd = CardputerWifi::gfx();
     const int y = CardputerWifi::dy();
     lcd.setTextColor(DARKGREY);
-    lcd.drawRightString("Min / Max", 180, 22 + y);
-    lcd.drawRightString("Rain", 232, 22 + y);
+    lcd.drawRightString(tr("Min / Max"), 180, 22 + y);
+    lcd.drawRightString(tr("Rain"), 232, 22 + y);
     for (int i = 0; i < DAYS; i++) {
         const Day& day = f.next[i];
         const int top = 40 + i * 26 + y;
@@ -348,7 +349,7 @@ void drawDays(const Forecast& f) {
         lcd.drawString(day.name, 8, top + 4);
         lcd.setTextColor(WHITE);
         // Premier mot seulement : le reste toucherait les temperatures
-        const String sky = skyName(day.code);
+        const String sky = tr(skyName(day.code));
         lcd.drawString(sky.substring(0, sky.indexOf(' ') < 0 ? sky.length() : sky.indexOf(' ')), 40, top + 4);
         lcd.drawRightString(String(day.low) + " / " + String(day.high) + " C", 180, top + 4);
         lcd.drawRightString(String(day.rain) + " %", 232, top + 4);
@@ -358,8 +359,8 @@ void drawDays(const Forecast& f) {
 
 // Nom de la ville, et son rang quand il y en a plusieurs
 String headerOf(const std::vector<City>& cities, const City& city) {
-    if (cities.size() < 2) return city.name.substring(0, 15);
-    return city.name.substring(0, 11) + " " + String(indexOf(cities, city) + 1) + "/" +
+    if (cities.size() < 2) return cut(city.name, 15);
+    return cut(city.name, 11) + " " + String(indexOf(cities, city) + 1) + "/" +
            String(cities.size());
 }
 
@@ -370,7 +371,7 @@ void drawScreen(const String& title, const Forecast& forecast, bool days) {
         lcd.fillRect(0, 21 + CardputerWifi::dy(), 240, 96, BLACK);
         if (!forecast.valid) {
             lcd.setTextColor(DARKGREY);
-            lcd.drawCentreString("No data - R : retry", 120, 60 + CardputerWifi::dy());
+            lcd.drawCentreString(tr("No data - R : retry"), 120, 60 + CardputerWifi::dy());
         } else if (days) {
             drawDays(forecast);
         } else {
@@ -411,7 +412,7 @@ void runWeather() {
             M5Cardputer.Display.fillScreen(BLACK);
             drawHeader("WEATHER", headerOf(cities, city));
             M5Cardputer.Display.setTextColor(DARKGREY);
-            M5Cardputer.Display.drawCentreString("Loading...", 120, 60);
+            M5Cardputer.Display.drawCentreString(tr("Loading..."), 120, 60);
             const Forecast latest = fetch(city);
             // Un rafraichissement rate garde l'ancienne prevision
             if (latest.valid || stale) forecast = latest;

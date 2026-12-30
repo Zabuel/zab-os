@@ -1,0 +1,102 @@
+# Lecteur, radio, outils audio, detente
+VOL|VOL|VOL|VOL|音量
+Reading...|Lecture...|Leyendo...|Lesen...|読込中...
+No file here|Aucun fichier ici|No hay archivos|Keine Datei hier|ファイルがありません
+Play this folder|Lire ce dossier|Reproducir la carpeta|Ordner abspielen|このフォルダを再生
+Enter : OK  Del : back  Esc : menu|Enter : OK  Del : retour  Esc : menu|Enter : OK  Del : volver  Esc : menú|Enter : OK  Del : zurück  Esc : Menü|Enter : 決定  Del : 戻る  Esc : 終了
+Not enough memory|Mémoire insuffisante|Memoria insuficiente|Zu wenig Speicher|メモリ不足
+Cannot read this file|Fichier illisible|No se puede leer el archivo|Datei nicht lesbar|このファイルは読めません
+Loading...|Chargement...|Cargando...|Laden...|読込中...
+End of folder|Fin du dossier|Fin de la carpeta|Ende des Ordners|フォルダの終わり
+Paused|En pause|En pausa|Pause|一時停止
+L : Select a folder|L : Choisir un dossier|L : Elegir carpeta|L : Ordner wählen|L : フォルダを選ぶ
+R : Repeat one / all / off|R : Répéter un / tout / non|R : Repetir uno / todo / no|R : Wdh. eins / alle / aus|R : リピート 1曲 / 全部 / 切
+P / Space : Play / Pause|P / Espace : Lire / Pause|P / Espacio : Oír / Pausa|P / Leer : Start / Pause|P / Space : 再生 / 一時停止
+[ : Back 10 s|[ : Reculer de 10 s|[ : Atrás 10 s|[ : 10 s zurück|[ : 10秒戻る
+] : Forward 10 s|] : Avancer de 10 s|] : Adelante 10 s|] : 10 s vor|] : 10秒進む
+Left : Previous track|Gauche : Piste précédente|Izq : Pista anterior|Links : Voriger Titel|Left : 前の曲
+Right : Next track|Droite : Piste suivante|Der : Pista siguiente|Rechts : Nächster Titel|Right : 次の曲
+Up / Down : Volume|Haut / Bas : Volume|Arriba / Abajo : Volumen|Hoch / Runter : Lautstärke|Up / Down : 音量
+C : Visualizer color|C : Couleur du visuel|C : Color del visualizador|C : Farbe der Anzeige|C : 映像の色
+V : Visualizer style|V : Style du visuel|V : Estilo del visualizador|V : Stil der Anzeige|V : 映像の種類
+S : Soundfont (MIDI)|S : Soundfont (MIDI)|S : Soundfont (MIDI)|S : Soundfont (MIDI)|S : サウンドフォント (MIDI)
+Del : Return to player|Del : Retour au lecteur|Del : Volver al reproductor|Del : Zurück zum Player|Del : 再生画面へ
+Esc : Return to menu|Esc : Retour au menu|Esc : Volver al menú|Esc : Zurück zum Menü|Esc : メニューへ
+Connecting...|Connexion...|Conectando...|Verbinden...|接続中...
+Stream unavailable|Flux indisponible|Emisora no disponible|Stream nicht verfügbar|配信を受信できません
+Stopping...|Arrêt...|Parando...|Stoppen...|停止中...
+Buffering|Tampon|Cargando|Puffern|読込中
+Net cuts|Coupures|Cortes|Aussetzer|回線切れ
+gaps|trous|huecos|Lücken|途切れ
+Signal|Signal|Señal|Signal|電波
+L : Select a list|L : Choisir une liste|L : Elegir lista|L : Liste wählen|L : リストを選ぶ
+Left : Previous radio|Gauche : Radio précédente|Izq : Radio anterior|Links : Voriger Sender|Left : 前の局
+Right : Next radio|Droite : Radio suivante|Der : Radio siguiente|Rechts : Nächster Sender|Right : 次の局
+W : Select a Wi-Fi|W : Choisir un Wi-Fi|W : Elegir un Wi-Fi|W : WLAN wählen|W : Wi-Fiを選ぶ
+Station lists|Listes de radios|Listas de radios|Senderlisten|局リスト
+White Noise|Bruit blanc|Ruido blanco|Weißes Rauschen|ホワイトノイズ
+Pink Noise|Bruit rose|Ruido rosa|Rosa Rauschen|ピンクノイズ
+Brown Noise|Bruit brun|Ruido marrón|Braunes Rauschen|ブラウンノイズ
+Rain|Pluie|Lluvia|Regen|雨
+Thunderstorm|Orage|Tormenta|Gewitter|雷雨
+Ocean Waves|Vagues|Olas del mar|Meereswellen|波の音
+Wind|Vent|Viento|Wind|風
+Campfire|Feu de camp|Fogata|Lagerfeuer|焚き火
+Fan|Ventilateur|Ventilador|Ventilator|扇風機
+RELAX|RELAX|RELAX|ENTSPANNEN|リラックス
+No end|Sans fin|Libre|Endlos|無制限
+Timer done|Minuterie finie|Tiempo cumplido|Zeit abgelaufen|タイマー終了
+Left / Right : Other sound|Gauche / Droite : Autre son|Izq / Der : Otro sonido|Links / Rechts : Anderer Klang|Left / Right : 音を変える
+T : Sleep timer|T : Minuterie de sommeil|T : Temporizador de sueño|T : Schlaftimer|T : おやすみタイマー
+Del : Back|Del : Retour|Del : Volver|Del : Zurück|Del : 戻る
+Enter : Random sound|Enter : Son au hasard|Enter : Sonido al azar|Enter : Zufallsklang|Enter : ランダム再生
+Same key : Stop|Même touche : Stop|Misma tecla : Parar|Gleiche Taste : Stopp|同じキー : 停止
+Press a key|Appuyez sur une touche|Pulsa una tecla|Taste drücken|キーを押してね
+SOUND BOX|BOÎTE À SONS|SONIDOS|GERÄUSCHBOX|効果音
+sounds|sons|sonidos|Klänge|音
+Copy sounds to /zab/soundbox|Sons à copier : /zab/soundbox|Copia en /zab/soundbox|Klänge : /zab/soundbox|音を /zab/soundbox に入れる
+Cow|Vache|Vaca|Kuh|牛
+Duck|Canard|Pato|Ente|アヒル
+Pig|Cochon|Cerdo|Schwein|豚
+Moooo !|Meuuuh !|¡Muuuu!|Muuuh !|モー！
+Quack !|Coin !|¡Cuac!|Quak !|ガー！
+Oink !|Groin !|¡Oinc!|Oink !|ブー！
+MOO BOX|BOÎTE À MEUH|CAJA DE MUGIDOS|MUH-BOX|モーボックス
+Turn it left or right    < >|Tournez à gauche ou droite    < >|Gira a izq. o derecha    < >|Nach links oder rechts    < >|左右に傾けてね    < >
+No file|Fichier absent|Falta el archivo|Datei fehlt|ファイルなし
+MEMO|MÉMO|NOTA|MEMO|メモ
+Enter : yes   Del : no|Enter : oui   Del : non|Enter : sí   Del : no|Enter : ja   Del : nein|Enter : はい   Del : いいえ
+Cannot write on the card|Écriture impossible sur la carte|No se puede escribir en la tarjeta|Karte nicht beschreibbar|カードに書き込めません
+R / Enter : stop|R / Enter : arrêter|R / Enter : parar|R / Enter : Stopp|R / Enter : 停止
+RECORD|ENREGISTRER|GRABAR|AUFNAHME|録音
+Starting...|Démarrage...|Iniciando...|Starten...|開始中...
+Microphone unavailable|Micro indisponible|Micrófono no disponible|Mikrofon nicht verfügbar|マイクが使えません
+Card full|Carte pleine|Tarjeta llena|Karte voll|カードが一杯
+The memo was cut short|Le mémo a été coupé|La nota quedó cortada|Memo wurde abgeschnitten|録音が途中で切れました
+Nothing was recorded|Rien n'a été enregistré|No se grabó nada|Nichts aufgenommen|何も録音されていません
+SAVE|SAUVER|GUARDAR|SPEICHERN|保存
+Enter : save   Esc : discard|Enter : garder   Esc : jeter|Enter : guardar   Esc : borrar|Enter : sichern   Esc : weg|Enter : 保存   Esc : 破棄
+File name|Nom du fichier|Nombre del archivo|Dateiname|ファイル名
+Discard this memo?|Jeter ce mémo ?|¿Descartar esta nota?|Memo verwerfen?|この録音を破棄しますか？
+Type a name|Tapez un nom|Escribe un nombre|Namen eingeben|名前を入力してください
+This name already exists|Ce nom existe déjà|Ese nombre ya existe|Name schon vorhanden|同じ名前があります
+Cannot save the file|Enregistrement impossible|No se puede guardar|Speichern nicht möglich|保存できません
+PLAY|ÉCOUTE|OÍR|WIEDERGABE|再生
+MEMOS|MÉMOS|NOTAS|MEMOS|録音一覧
+P : play  D : delete  H : help|P : lire  D : effacer  H : aide|P : oír  D : borrar  H : ayuda|P : hören  D : weg  H : Hilfe|P : 再生  D : 削除  H : ヘルプ
+No memo yet|Aucun mémo|Aún no hay notas|Noch kein Memo|録音がありません
+Delete this memo?|Effacer ce mémo ?|¿Borrar esta nota?|Memo löschen?|この録音を削除しますか？
+Cannot delete the file|Suppression impossible|No se puede borrar|Löschen nicht möglich|削除できません
+VOICE MEMO|DICTAPHONE|GRABADORA|DIKTIERGERÄT|ボイスメモ
+R : Record|R : Enregistrer|R : Grabar|R : Aufnehmen|R : 録音
+L : List|L : Liste|L : Lista|L : Liste|L : 一覧
+Mic|Micro|Micro|Mikro|マイク
+R : Record a memo|R : Enregistrer un mémo|R : Grabar una nota|R : Memo aufnehmen|R : 録音する
+R : Stop recording|R : Arrêter|R : Parar la grabación|R : Aufnahme beenden|R : 録音を止める
+Enter : Stop recording|Enter : Arrêter|Enter : Parar la grabación|Enter : Aufnahme beenden|Enter : 録音を止める
+L : List of memos|L : Liste des mémos|L : Lista de notas|L : Liste der Memos|L : 録音一覧
+P : Play / Stop (list)|P : Lire / Stop (liste)|P : Oír / Parar (lista)|P : Start / Stopp (Liste)|P : 再生 / 停止 (一覧)
+D : Delete (list)|D : Effacer (liste)|D : Borrar (lista)|D : Löschen (Liste)|D : 削除 (一覧)
+Up / Down : Select (list)|Haut / Bas : Choisir (liste)|Arriba / Abajo : Elegir (lista)|Hoch / Runter : Wahl (Liste)|Up / Down : 選ぶ (一覧)
+Up / Down : Volume (play)|Haut / Bas : Volume (lecture)|Arriba / Abajo : Volumen (oír)|Hoch / Runter : Lautstärke|Up / Down : 音量 (再生)
+Up / Down : Mic gain (home)|Haut / Bas : Gain micro (accueil)|Arriba / Abajo : Micro (inicio)|Hoch / Runter : Mikro (Start)|Up / Down : マイク感度 (ホーム)

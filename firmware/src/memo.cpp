@@ -2,6 +2,8 @@
 // /zab/notes. Micro et haut-parleur partagent le bus audio : on passe de
 // l'un a l'autre au debut et a la fin de chaque enregistrement.
 #include <M5Cardputer.h>
+#include "fonts_latin.h"
+#include "i18n.h"
 #include <CardputerWifi.h>
 #include <CardputerWifiUI.h>
 #include <SD.h>
@@ -42,20 +44,20 @@ void drawScreen(const String& title, const String& footer) {
     auto& lcd = CardputerWifi::gfx();
     lcd.fillScreen(BLACK);
     lcd.setTextColor(color());
-    lcd.drawString(title, 8, 2);
+    lcd.drawString(tr(title.c_str()), 8, 2);
     drawWifiIcon();
     lcd.drawFastHLine(0, 20, 240, color());
     lcd.setTextColor(DARKGREY);
-    lcd.drawString(footer, 8, 119);
+    lcd.drawString(tr(footer.c_str()), 8, 119);
 }
 
 void message(const String& text, const String& detail = "") {
     auto& lcd = M5Cardputer.Display;
-    drawScreen("MEMO", "Enter : OK");
+    drawScreen("MEMO", N_("Enter : OK"));
     lcd.setTextColor(WHITE);
-    lcd.drawCentreString(text, 120, 50);
+    lcd.drawCentreString(tr(text.c_str()), 120, 50);
     lcd.setTextColor(DARKGREY);
-    lcd.drawCentreString(detail, 120, 74);
+    lcd.drawCentreString(tr(detail.c_str()), 120, 74);
     while (true) {
         const CardputerWifi::Keys keys = CardputerWifi::readKeys();
         if (keys.enter || keys.del) return;
@@ -68,9 +70,9 @@ void message(const String& text, const String& detail = "") {
 
 bool confirm(const String& question, const String& detail) {
     auto& lcd = M5Cardputer.Display;
-    drawScreen("MEMO", "Enter : yes   Del : no");
+    drawScreen("MEMO", N_("Enter : yes   Del : no"));
     lcd.setTextColor(WHITE);
-    lcd.drawCentreString(question, 120, 50);
+    lcd.drawCentreString(tr(question.c_str()), 120, 50);
     lcd.setTextColor(color());
     lcd.drawCentreString(detail, 120, 74);
     while (true) {
@@ -104,10 +106,10 @@ void makeHeader(uint8_t* h, uint32_t dataSize) {
 void paintRecording(uint32_t seconds, int peak) {
     auto& lcd = CardputerWifi::gfx();
     const int o = CardputerWifi::dy();
-    lcd.setFont(&fonts::FreeSansBold24pt7b);
+    lcd.setFont(&Fonts::bold24);
     lcd.setTextColor(WHITE, BLACK);
     lcd.drawCentreString(duration(seconds), 120, 40 + o);
-    lcd.setFont(&fonts::Font2);
+    lcd.setFont(&Fonts::small);
     const int width = min(200, peak / 100);
     lcd.fillRect(20, 92 + o, width, 8, color());
     lcd.fillRect(20 + width, 92 + o, 200 - width, 8, DIM);
@@ -132,20 +134,20 @@ uint32_t capture() {
     makeHeader(header, 0);
     if (!file || file.write(header, HEADER) != HEADER) {
         if (file) file.close();
-        message("Cannot write on the card");
+        message(N_("Cannot write on the card"));
         return 0;
     }
 
-    drawScreen("RECORD", "R / Enter : stop");
+    drawScreen(N_("RECORD"), N_("R / Enter : stop"));
     M5Cardputer.Display.setTextColor(DARKGREY);
-    M5Cardputer.Display.drawCentreString("Starting...", 120, 50);
+    M5Cardputer.Display.drawCentreString(tr("Starting..."), 120, 50);
 
     M5Cardputer.Speaker.end();
     if (!M5Cardputer.Mic.begin()) {
         M5Cardputer.Speaker.begin();
         file.close();
         SD.remove(TEMP_PATH);
-        message("Microphone unavailable");
+        message(N_("Microphone unavailable"));
         return 0;
     }
     applyMicGain();
@@ -192,10 +194,10 @@ uint32_t capture() {
     makeHeader(header, size);
     const bool finished = file.seek(0) && file.write(header, HEADER) == HEADER;
     file.close();
-    if (full) message("Card full", "The memo was cut short");
+    if (full) message(N_("Card full"), N_("The memo was cut short"));
     if (!finished || !size) {
         SD.remove(TEMP_PATH);
-        message("Nothing was recorded");
+        message(N_("Nothing was recorded"));
         return 0;
     }
     return size;
@@ -221,14 +223,14 @@ String askName(uint32_t size) {
             redraw = false;
             CardputerWifi::buffered(0, 0, 240, 135, [&]() {
                 auto& lcd = CardputerWifi::gfx();
-                drawScreen("SAVE  " + duration(size / (RATE * 2)), "Enter : save   Esc : discard");
+                drawScreen(String(tr("SAVE")) + "  " + duration(size / (RATE * 2)), N_("Enter : save   Esc : discard"));
                 lcd.setTextColor(DARKGREY);
-                lcd.drawString("File name", 12, 34);
+                lcd.drawString(tr("File name"), 12, 34);
                 lcd.drawRoundRect(8, 54, 224, 24, 4, color());
                 lcd.setTextColor(WHITE);
                 lcd.drawString(name + "_", 14, 58);
                 lcd.setTextColor(color());
-                lcd.drawString(warning, 12, 88);
+                lcd.drawString(tr(warning.c_str()), 12, 88);
             });
         }
         const CardputerWifi::Keys keys = CardputerWifi::readKeys();
@@ -239,7 +241,7 @@ String askName(uint32_t size) {
         }
         for (char c : keys.word) {
             if (isEscape(c)) {
-                if (confirm("Discard this memo?", "")) return "";
+                if (confirm(N_("Discard this memo?"), "")) return "";
             } else if (!strchr("\\/:*?\"<>|", c) && name.length() < MAX_NAME &&
                        (name.length() || (c != '.' && c != '_' && c != ' '))) {
                 name += c;
@@ -251,9 +253,9 @@ String askName(uint32_t size) {
             String wanted = name;
             wanted.trim();
             if (wanted.isEmpty()) {
-                warning = "Type a name";
+                warning = N_("Type a name");
             } else if (SD.exists(memoPath(wanted))) {
-                warning = "This name already exists";
+                warning = N_("This name already exists");
             } else {
                 return wanted;
             }
@@ -270,7 +272,7 @@ void record() {
     if (name.isEmpty()) {
         SD.remove(TEMP_PATH);
     } else if (!SD.rename(TEMP_PATH, memoPath(name))) {
-        message("Cannot save the file");
+        message(N_("Cannot save the file"));
     }
 }
 
@@ -282,13 +284,13 @@ Next play(const String& name) {
     Wave wave;
     if (!file || !readWave(file, wave)) {
         if (file) file.close();
-        message("Cannot read this file");
+        message(N_("Cannot read this file"));
         return Next::Back;
     }
     const uint32_t bytesPerSecond = wave.rate * (wave.stereo ? 4 : 2);
 
     auto& lcd = M5Cardputer.Display;
-    drawScreen("PLAY", "");
+    drawScreen(N_("PLAY"), "");
     lcd.setTextColor(WHITE);
     lcd.drawCentreString(plainText(name), 120, 36);
     drawVolume();
@@ -387,11 +389,11 @@ Next browse() {
 
         CardputerWifi::buffered(0, 0, 240, 135, [&]() {
             auto& lcd = CardputerWifi::gfx();
-            drawScreen("MEMOS  " + String(count ? selected + 1 : 0) + "/" + String(count),
-                       "P : play  D : delete  H : help");
+            drawScreen(String(tr("MEMOS")) + "  " + String(count ? selected + 1 : 0) + "/" + String(count),
+                       N_("P : play  D : delete  H : help"));
             if (!count) {
                 lcd.setTextColor(DARKGREY);
-                lcd.drawCentreString("No memo yet", 120, 60);
+                lcd.drawCentreString(tr("No memo yet"), 120, 60);
             }
             for (int row = 0; row < VISIBLE && first + row < count; row++) {
                 const int index = first + row;
@@ -431,9 +433,9 @@ Next browse() {
                 } else if (c == 'p' || c == 'P') {
                     if (play(name) == Next::Menu) return Next::Menu;
                 } else if (c == 'd' || c == 'D') {
-                    if (confirm("Delete this memo?", plainText(name)) &&
+                    if (confirm(N_("Delete this memo?"), plainText(name)) &&
                         !SD.remove(memoPath(name))) {
-                        message("Cannot delete the file");
+                        message(N_("Cannot delete the file"));
                     }
                 } else {
                     continue;
@@ -448,15 +450,15 @@ Next browse() {
 
 void drawHome() {
     auto& lcd = M5Cardputer.Display;
-    drawScreen("VOICE MEMO", "");
-    lcd.drawRightString("H : Help", 232, 119);  // a droite : le gain est a gauche
+    drawScreen(N_("VOICE MEMO"), "");
+    lcd.drawRightString(tr("H : Help"), 232, 119);  // a droite : le gain est a gauche
     lcd.fillCircle(60, 52, 9, color());
     lcd.setTextColor(WHITE);
-    lcd.drawString("R : Record", 84, 44);
+    lcd.drawString(tr("R : Record"), 84, 44);
     for (int i = 0; i < 3; i++) lcd.fillRect(52, 78 + i * 7, 17, 3, color());
-    lcd.drawString("L : List (" + String(listFiles(FOLDER, ".wav").size()) + ")", 84, 80);
+    lcd.drawString(String(tr("L : List")) + " (" + String(listFiles(FOLDER, ".wav").size()) + ")", 84, 80);
     lcd.setTextColor(DARKGREY);
-    lcd.drawString("Mic : +" + String(micGainDb()) + " dB", 8, 119);
+    lcd.drawString(String(tr("Mic")) + " : +" + String(micGainDb()) + " dB", 8, 119);
 }
 
 }  // namespace

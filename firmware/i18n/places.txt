@@ -1,0 +1,99 @@
+# Pays et villes de l'horloge mondiale
+France|France|Francia|Frankreich|フランス
+Paris|Paris|París|Paris|パリ
+Belgium|Belgique|Bélgica|Belgien|ベルギー
+Brussels|Bruxelles|Bruselas|Brüssel|ブリュッセル
+Switzerland|Suisse|Suiza|Schweiz|スイス
+Zurich|Zurich|Zúrich|Zürich|チューリッヒ
+Germany|Allemagne|Alemania|Deutschland|ドイツ
+Berlin|Berlin|Berlín|Berlin|ベルリン
+Italy|Italie|Italia|Italien|イタリア
+Rome|Rome|Roma|Rom|ローマ
+Spain|Espagne|España|Spanien|スペイン
+Madrid|Madrid|Madrid|Madrid|マドリード
+United Kingdom|Royaume-Uni|Reino Unido|Großbritannien|イギリス
+London|Londres|Londres|London|ロンドン
+Portugal|Portugal|Portugal|Portugal|ポルトガル
+Lisbon|Lisbonne|Lisboa|Lissabon|リスボン
+Iceland|Islande|Islandia|Island|アイスランド
+Reykjavik|Reykjavik|Reikiavik|Reykjavik|レイキャビク
+Greece|Grèce|Grecia|Griechenland|ギリシャ
+Athens|Athènes|Atenas|Athen|アテネ
+Turkey|Turquie|Turquía|Türkei|トルコ
+Istanbul|Istanbul|Estambul|Istanbul|イスタンブール
+Russia|Russie|Rusia|Russland|ロシア
+Moscow|Moscou|Moscú|Moskau|モスクワ
+Senegal|Sénégal|Senegal|Senegal|セネガル
+Dakar|Dakar|Dakar|Dakar|ダカール
+Algeria|Algérie|Argelia|Algerien|アルジェリア
+Algiers|Alger|Argel|Algier|アルジェ
+Tunisia|Tunisie|Túnez|Tunesien|チュニジア
+Tunis|Tunis|Túnez|Tunis|チュニス
+Nigeria|Nigeria|Nigeria|Nigeria|ナイジェリア
+Lagos|Lagos|Lagos|Lagos|ラゴス
+Egypt|Égypte|Egipto|Ägypten|エジプト
+Cairo|Le Caire|El Cairo|Kairo|カイロ
+South Africa|Afrique du Sud|Sudáfrica|Südafrika|南アフリカ
+Johannesburg|Johannesburg|Johannesburgo|Johannesburg|ヨハネスブルグ
+Kenya|Kenya|Kenia|Kenia|ケニア
+Nairobi|Nairobi|Nairobi|Nairobi|ナイロビ
+Reunion|Réunion|Reunión|Réunion|レユニオン
+Saint-Denis|Saint-Denis|Saint-Denis|Saint-Denis|サン=ドニ
+Israel|Israël|Israel|Israel|イスラエル
+Jerusalem|Jérusalem|Jerusalén|Jerusalem|エルサレム
+Saudi Arabia|Arabie saoudite|Arabia Saudí|Saudi-Arabien|サウジアラビア
+Riyadh|Riyad|Riad|Riad|リヤド
+Emirates|Émirats|Emiratos|Emirate|首長国連邦
+Dubai|Dubaï|Dubái|Dubai|ドバイ
+India|Inde|India|Indien|インド
+New Delhi|New Delhi|Nueva Delhi|Neu-Delhi|ニューデリー
+Nepal|Népal|Nepal|Nepal|ネパール
+Kathmandu|Katmandou|Katmandú|Kathmandu|カトマンズ
+Thailand|Thaïlande|Tailandia|Thailand|タイ
+Bangkok|Bangkok|Bangkok|Bangkok|バンコク
+Vietnam|Vietnam|Vietnam|Vietnam|ベトナム
+Hanoi|Hanoï|Hanói|Hanoi|ハノイ
+China|Chine|China|China|中国
+Beijing|Pékin|Pekín|Peking|北京
+Singapore|Singapour|Singapur|Singapur|シンガポール
+South Korea|Corée du Sud|Corea del Sur|Südkorea|韓国
+Seoul|Séoul|Seúl|Seoul|ソウル
+Japan|Japon|Japón|Japan|日本
+Tokyo|Tokyo|Tokio|Tokio|東京
+Australia|Australie|Australia|Australien|オーストラリア
+Perth|Perth|Perth|Perth|パース
+Adelaide|Adélaïde|Adelaida|Adelaide|アデレード
+Sydney|Sydney|Sídney|Sydney|シドニー
+New Caledonia|Nouvelle-Calédonie|Nueva Caledonia|Neukaledonien|ニューカレドニア
+Noumea|Nouméa|Numea|Noumea|ヌメア
+New Zealand|Nouvelle-Zélande|Nueva Zelanda|Neuseeland|ニュージーランド
+Auckland|Auckland|Auckland|Auckland|オークランド
+French Polynesia|Polynésie française|Polinesia Francesa|Franz.-Polynesien|仏領ポリネシア
+Tahiti|Tahiti|Tahití|Tahiti|タヒチ
+Canada|Canada|Canadá|Kanada|カナダ
+Montreal|Montréal|Montreal|Montreal|モントリオール
+Guadeloupe|Guadeloupe|Guadalupe|Guadeloupe|グアドループ
+Pointe-a-Pitre|Pointe-à-Pitre|Pointe-à-Pitre|Pointe-à-Pitre|ポワンタピートル
+USA|USA|EE. UU.|USA|アメリカ
+New York|New York|Nueva York|New York|ニューヨーク
+Chicago|Chicago|Chicago|Chicago|シカゴ
+Denver|Denver|Denver|Denver|デンバー
+Los Angeles|Los Angeles|Los Ángeles|Los Angeles|ロサンゼルス
+Anchorage|Anchorage|Anchorage|Anchorage|アンカレッジ
+Honolulu|Honolulu|Honolulú|Honolulu|ホノルル
+Mexico|Mexique|México|Mexiko|メキシコ
+Mexico City|Mexico|Ciudad de México|Mexiko-Stadt|メキシコシティ
+French Guiana|Guyane|Guayana Francesa|Franz.-Guayana|仏領ギアナ
+Cayenne|Cayenne|Cayena|Cayenne|カイエンヌ
+Brazil|Brésil|Brasil|Brasilien|ブラジル
+Sao Paulo|Sao Paulo|Sao Paulo|Sao Paulo|サンパウロ
+Argentina|Argentine|Argentina|Argentinien|アルゼンチン
+Buenos Aires|Buenos Aires|Buenos Aires|Buenos Aires|ブエノスアイレス
+Chile|Chili|Chile|Chile|チリ
+Santiago|Santiago|Santiago|Santiago|サンティアゴ
+Venezuela|Venezuela|Venezuela|Venezuela|ベネズエラ
+Caracas|Caracas|Caracas|Caracas|カラカス
+Colombia|Colombie|Colombia|Kolumbien|コロンビア
+Bogota|Bogota|Bogotá|Bogota|ボゴタ
+Peru|Pérou|Perú|Peru|ペルー
+Lima|Lima|Lima|Lima|リマ

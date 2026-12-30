@@ -1,5 +1,7 @@
 // Car Travel : un trajet en voiture a ecouter, avec ce qui arrive a l'ecran.
 #include <M5Cardputer.h>
+#include "fonts_latin.h"
+#include "i18n.h"
 #include <CardputerWifi.h>
 #include <CardputerWifiUI.h>
 #include <SD.h>
@@ -42,15 +44,15 @@ uint32_t remaining = 0;  // ms d'ecoute restantes
 
 constexpr int TRAFFIC[] = {0, 1, 2, 3, 5, 8, 10, 15};  // voitures au plus par kilometre
 constexpr int TRAFFIC_COUNT = sizeof(TRAFFIC) / sizeof(TRAFFIC[0]);
-const char* const SKIES[] = {"All", "Sunny", "Rainy", "Thunder"};
-const char* const PLACES[] = {"City", "Country", "Road", "Highway"};
-const char* const CHANGES[] = {"Clear sky", "Rain", "Wind", "Thunder"};  // dans l'ordre de car::Weather
+const char* const SKIES[] = {N_("All"), N_("Sunny"), N_("Rainy"), N_("Thunder")};
+const char* const PLACES[] = {N_("City"), N_("Country"), N_("Road"), N_("Highway")};
+const char* const CHANGES[] = {N_("Clear sky"), N_("Rain"), N_("Wind"), N_("Thunder")};  // dans l'ordre de car::Weather
 constexpr int OPTION_ROWS = 7, LIST_ROWS = 6;
-const char* const VEHICLES[car::VEHICLE_COUNT] = {"Berline", "Break", "Moto", "Camion"};
+const char* const VEHICLES[car::VEHICLE_COUNT] = {N_("Berline"), N_("Break"), N_("Moto"), N_("Camion")};
 
 // La table de mixage : noms affiches et cles de sauvegarde, dans l'ordre de car::Mix
-const char* const MIX_NAMES[car::MIX_COUNT] = {"Engine", "Ambient",  "Other cars", "Wipers",
-                                               "Blinker", "Rain",      "Thunder", "Wind",  "Heating"};
+const char* const MIX_NAMES[car::MIX_COUNT] = {N_("Engine"), N_("Ambient"),  N_("Other cars"), N_("Wipers"),
+                                               N_("Blinker"), N_("Rain"),      N_("Thunder"), N_("Wind"),  N_("Heating")};
 const char* const MIX_KEYS[car::MIX_COUNT] = {"carVolEngine",  "carVolAmbient", "carVolCars", "carVolWiper",
                                               "carVolBlinker", "carVolRain", "carVolStorm",   "carVolWind",  "carVolHeat"};
 constexpr int MIX_ROWS = 6;
@@ -149,16 +151,16 @@ String distance(int metres) {
 String aheadText() {
     const car::Status& s = drive->status;
     switch (s.ahead.load()) {
-        case car::STOP: return "Stop";
-        case car::LIGHT: return "Red light";
-        case car::TURN: return s.aheadLeft ? "Turn left" : "Turn right";
-        case car::ROUNDABOUT: return "Roundabout : " + String(s.aheadValue);
-        case car::SLOW: return "Slow down";
-        case car::TOLL: return "Toll";
-        case car::ARRIVAL: return "Arrival";
-        case car::TUNNEL: return "Tunnel";
-        case car::LIMIT: return "Limit " + String(s.aheadValue);
-        default: return "Straight on";
+        case car::STOP: return tr("Stop");
+        case car::LIGHT: return tr("Red light");
+        case car::TURN: return tr(s.aheadLeft ? N_("Turn left") : N_("Turn right"));
+        case car::ROUNDABOUT: return String(tr("Roundabout")) + " : " + String(s.aheadValue);
+        case car::SLOW: return tr("Slow down");
+        case car::TOLL: return tr("Toll");
+        case car::ARRIVAL: return tr("Arrival");
+        case car::TUNNEL: return tr("Tunnel");
+        case car::LIMIT: return String(tr("Limit")) + " " + String(s.aheadValue);
+        default: return tr("Straight on");
     }
 }
 
@@ -229,18 +231,18 @@ void drawOverlay(G& lcd, int ox, int oy) {
         lcd.fillRoundRect(50 + ox, 62 + oy, 140, 26, 6, BLACK);
         lcd.drawRoundRect(50 + ox, 62 + oy, 140, 26, 6, noticeOn ? color() : DIM);
         lcd.setTextColor(noticeOn ? WHITE : DARKGREY);
-        lcd.drawCentreString(noticeText, 120 + ox, 67 + oy);
+        lcd.drawCentreString(tr(noticeText.c_str()), 120 + ox, 67 + oy);
     } else if (overlay == Overlay::VOLUME) {  // la meme barre que dans les autres applis
         lcd.fillRect(ox, 116 + oy, 128, 19, BLACK);
         lcd.setTextColor(DARKGREY);
-        lcd.drawString("VOL", 8 + ox, 119 + oy);
+        lcd.drawString(tr("VOL"), 8 + ox, 119 + oy);
         lcd.fillRect(38 + ox, 124 + oy, 80, 5, DIM);
         lcd.fillRect(38 + ox, 124 + oy, volume * 80 / 100, 5, color());
     } else if (overlay == Overlay::BRIGHTNESS) {
         lcd.fillRect(30 + ox, 66 + oy, 180, 42, BLACK);
         lcd.drawRect(30 + ox, 66 + oy, 180, 42, DARKGREY);
         lcd.setTextColor(WHITE);
-        lcd.drawString("Brightness", 40 + ox, 70 + oy);
+        lcd.drawString(tr("Brightness"), 40 + ox, 70 + oy);
         lcd.setTextColor(color());
         lcd.drawRightString(String(brightness) + "%", 200 + ox, 70 + oy);
         lcd.fillRect(40 + ox, 91 + oy, 160, 7, DIM);
@@ -249,7 +251,7 @@ void drawOverlay(G& lcd, int ox, int oy) {
 }
 
 void drawDrive() {
-    static const char* const PLACES[] = {"City", "Countryside", "Road", "Highway"};
+    static const char* const PLACES[] = {N_("City"), N_("Countryside"), N_("Road"), N_("Highway")};
     const car::Status& s = drive->status;
     const uint32_t now = millis();
     const car::View view = snapshot(now);
@@ -262,21 +264,21 @@ void drawDrive() {
             lcd.setFont(&fonts::Font0);
             lcd.setTextColor(ink);
             lcd.drawCentreString(text, x, y);
-            lcd.setFont(&fonts::Font2);
+            lcd.setFont(&Fonts::small);
         };
         car::drawView(lcd, label, view, ox, oy);
 
         // Bandeau du haut : la manoeuvre
         lcd.fillRect(ox, oy, 240, 30, BLACK);
         car::drawManoeuvre(lcd, label, view, 16 + ox, 14 + oy);
-        lcd.setFont(&fonts::FreeSansBold12pt7b);
+        lcd.setFont(&Fonts::bold12);
         lcd.setTextColor(WHITE);
         const bool arrived = s.waiting && s.ahead == car::ARRIVAL;
-        const String top = paused ? String("Paused") : arrived ? String("Arrived") : distance(s.metres);
+        const String top = paused ? String(tr("Paused")) : arrived ? String(tr("Arrived")) : distance(s.metres);
         lcd.drawString(top, 34 + ox, 4 + oy);
-        lcd.setFont(&fonts::Font2);
+        lcd.setFont(&Fonts::small);
         lcd.setTextColor(color());
-        lcd.drawRightString(s.waiting && !arrived ? aheadText() + " : waiting" : aheadText(), 236 + ox, 7 + oy);
+        lcd.drawRightString(s.waiting && !arrived ? aheadText() + tr(" : waiting") : aheadText(), 236 + ox, 7 + oy);
 
         // Panneau de limitation et vitesse, poses sur la vue
         // Compteurs poses sur la vue, sauf sur le rond-point vu de dessus qu'ils cacheraient.
@@ -288,25 +290,25 @@ void drawDrive() {
             // les chiffres de cette police sont colles a gauche de leur case : un pixel de plus a droite
             lcd.drawCentreString(String(s.limit), (s.limit < 100 ? 22 : 21) + ox, 43 + oy);
             lcd.fillRoundRect(2 + ox, 82 + oy, 50, 29, 5, BLACK);
-            lcd.setFont(&fonts::FreeSansBold12pt7b);
+            lcd.setFont(&Fonts::bold12);
             lcd.setTextColor(s.speed > s.limit + 2 ? RED : color());
             lcd.drawCentreString(String(s.speed), 27 + ox, 85 + oy);
-            lcd.setFont(&fonts::Font2);
+            lcd.setFont(&Fonts::small);
             // le rapport seul : un chiffre de 7 x 10 pixels entoure de 2 pixels
             lcd.fillRect(227 + ox, 96 + oy, 11, 14, BLACK);
             lcd.setTextColor(WHITE);
             lcd.drawString(String(s.gear), 229 + ox, 95 + oy);
         }
-        lcd.setFont(&fonts::Font2);
+        lcd.setFont(&Fonts::small);
 
         // Bandeau du bas : ou l'on est, ce qui reste
         lcd.fillRect(ox, BOTTOM + oy, 240, 135 - BOTTOM, BLACK);
         lcd.fillRect(ox, BOTTOM + oy, 240 * s.progress / 1000, 2, color());
         lcd.setTextColor(DARKGREY);
-        lcd.drawString(PLACES[s.context], 6 + ox, 117 + oy);
+        lcd.drawString(tr(PLACES[s.context]), 6 + ox, 117 + oy);
         const int minutes = (s.eta + 59) / 60;
         String rest = distance(s.remaining) + " : " + String(minutes) + " min";
-        if (TIMERS[timer]) rest = "Timer : " + String((remaining + 59999) / 60000) + " min";
+        if (TIMERS[timer]) rest = String(tr("Timer")) + " : " + String((remaining + 59999) / 60000) + " min";
         lcd.drawCentreString(rest, 128 + ox, 117 + oy);
         lcd.drawRightString("H", 234 + ox, 117 + oy);
         drawOverlay(lcd, ox, oy);
@@ -369,19 +371,19 @@ void drawOptions(int selected, const char* message) {
             const int y = 22 + 14 * i + oy;
             if (i == selected) lcd.fillRoundRect(4 + ox, y, 232, 14, 4, DIM);
             lcd.setTextColor(i == selected ? color() : WHITE);
-            lcd.drawString(rows[i][0], 12 + ox, y);
-            lcd.drawRightString("< " + rows[i][1] + " >", 228 + ox, y);
+            lcd.drawString(tr(rows[i][0].c_str()), 12 + ox, y);
+            lcd.drawRightString(String("< ") + tr(rows[i][1].c_str()) + " >", 228 + ox, y);
         }
         lcd.setTextColor(*message == 'K' ? RED : *message ? color() : DARKGREY);
-        lcd.drawString(*message ? message : "< > : Change    D : Default volumes", 8 + ox, 121 + oy);
+        lcd.drawString(tr(*message ? message : N_("< > : Change    D : Default volumes")), 8 + ox, 121 + oy);
     });
 }
 
 // Les sons d'ambiance, a cocher : deux colonnes, dans l'ordre de car::Ambient
 void drawSounds(int selected) {
     static const char* const NAMES[car::AMBIENT_COUNT] = {
-        "Fire engine", "Ambulance", "Police",       "Road works", "Passers-by", "Horn",
-        "Scooter",     "Bells",     "Tram",         "Birds",      "Cow bells",  "Tractor"};
+        N_("Fire engine"), N_("Ambulance"), N_("Police"),       N_("Road works"), N_("Passers-by"), N_("Horn"),
+        N_("Scooter"),     N_("Bells"),     N_("Tram"),         N_("Birds"),      N_("Cow bells"),  N_("Tractor")};
     const int sounds = drive->options.sounds;
     fullScreen([&]() {
         auto& lcd = CardputerWifi::gfx();
@@ -397,10 +399,10 @@ void drawSounds(int selected) {
             lcd.drawRect(x + 7, y + 2, 11, 11, i == selected ? color() : WHITE);
             if (on) lcd.fillRect(x + 9, y + 4, 7, 7, color());
             lcd.setTextColor(on ? WHITE : DARKGREY);
-            lcd.drawString(NAMES[i], x + 24, y);
+            lcd.drawString(tr(NAMES[i]), x + 24, y);
         }
         lcd.setTextColor(DARKGREY);
-        lcd.drawString("Space : Check    A : All / None", 8 + ox, 121 + oy);
+        lcd.drawString(tr("Space : Check    A : All / None"), 8 + ox, 121 + oy);
     });
 }
 
@@ -423,14 +425,14 @@ void drawVolumes(int selected, int first) {
             const int i = first + row, y = 24 + 16 * row + oy, value = drive->options.volume[i];
             if (i == selected) lcd.fillRoundRect(4 + ox, y - 1, 232, 16, 4, DIM);
             lcd.setTextColor(i == selected ? color() : WHITE);
-            lcd.drawString(MIX_NAMES[i], 10 + ox, y);
-            lcd.drawRightString(i == car::MIX_HEAT && !drive->options.heating ? String("Off") : String(value), 230 + ox, y);
+            lcd.drawString(tr(MIX_NAMES[i]), 10 + ox, y);
+            lcd.drawRightString(i == car::MIX_HEAT && !drive->options.heating ? String(tr("Off")) : String(value), 230 + ox, y);
             for (int step = 0; step < 20; step++) {
                 lcd.fillRect(96 + 5 * step + ox, y + 3, 4, 9, step < value ? color() : (i == selected ? BLACK : DIM));
             }
         }
         lcd.setTextColor(DARKGREY);
-        lcd.drawString("Left / Right : Set    D : Default", 8 + ox, 121 + oy);
+        lcd.drawString(tr("Left / Right : Set    D : Default"), 8 + ox, 121 + oy);
     });
 }
 
@@ -478,7 +480,7 @@ int listRows(int (&rows)[MAX_ROWS], int* currentRow = nullptr) {
 
 // Le trajet prevu, en frise : ce qui est fait, ou l'on est, ce qui vient
 void drawList(int first, int picked, const char* message) {
-    static const char* const ENDS[] = {"", "Stop", "Red light", "Turn", "Roundabout", "Slow down", "Toll", "Arrival"};
+    static const char* const ENDS[] = {"", N_("Stop"), N_("Red light"), N_("Turn"), N_("Roundabout"), N_("Slow down"), N_("Toll"), N_("Arrival")};
     int rows[MAX_ROWS];
     const int count = listRows(rows), current = drive->current();
     fullScreen([&]() {
@@ -492,7 +494,7 @@ void drawList(int first, int picked, const char* message) {
             lcd.drawFastVLine(9 + ox, y - (row ? 1 : -7), row ? 17 : 9, DIM);
             if (i < 0) {  // le temps change ici
                 lcd.setTextColor(AMBER);
-                lcd.drawString(CHANGES[-1 - i], 20 + ox, y);
+                lcd.drawString(tr(CHANGES[-1 - i]), 20 + ox, y);
                 continue;
             }
             const car::Segment& s = drive->segment(i);
@@ -500,16 +502,16 @@ void drawList(int first, int picked, const char* message) {
             if (i == current) lcd.fillCircle(9 + ox, y + 7, 5, color());
             else lcd.fillCircle(9 + ox, y + 7, 3, i < current ? DARKGREY : WHITE);
             lcd.setTextColor(ink);
-            String text = String(PLACES[s.context]) + " " + String(s.limit);
-            if (s.tunnel) text += " : Tunnel";
-            else if (s.event == car::ROUNDABOUT) text += " : Roundabout " + String(s.value);
-            else if (s.event == car::TURN) text += s.left ? " : Turn left" : " : Turn right";
-            else if (s.event != car::NONE) text += " : " + String(ENDS[s.event]);
+            String text = String(tr(PLACES[s.context])) + " " + String(s.limit);
+            if (s.tunnel) text += String(" : ") + tr("Tunnel");
+            else if (s.event == car::ROUNDABOUT) text += String(" : ") + tr("Roundabout") + " " + String(s.value);
+            else if (s.event == car::TURN) text += String(" : ") + tr(s.left ? N_("Turn left") : N_("Turn right"));
+            else if (s.event != car::NONE) text += " : " + String(tr(ENDS[s.event]));
             lcd.drawString(text, 20 + ox, y);
             lcd.drawRightString(distance(int(s.length)), 236 + ox, y);
         }
         lcd.setTextColor(*message ? color() : DARKGREY);
-        lcd.drawString(*message ? message : "DIRTWC [ ] < >   S Save   O Open", 8 + ox, 121 + oy);
+        lcd.drawString(tr(*message ? message : N_("DIRTWC [ ] < >   S Save   O Open")), 8 + ox, 121 + oy);
     });
 }
 
@@ -534,30 +536,30 @@ const char* editLine(char key, int& picked) {
     int segment = weatherLine ? 0 : rows[picked];
     if (weatherLine) segment = picked + 1 < count ? rows[picked + 1] : 0;  // le premier troncon de ce temps
 
-    if (!weatherLine && segment < drive->current()) return "Already behind you";
+    if (!weatherLine && segment < drive->current()) return N_("Already behind you");
     car::Edit what;
     int weather = car::CALM, at = segment;
     if (key == 'r' || key == 't' || key == 'w' || key == 'c') {
         what = car::Edit::WEATHER;
         weather = key == 'r' ? car::DRIZZLE : key == 't' ? car::STORM : key == 'w' ? car::WIND : car::CALM;
         if (!weatherLine) at = segment + 1;  // apres la ligne choisie
-        if (at >= drive->segments()) return "Nothing after this line";
+        if (at >= drive->segments()) return N_("Nothing after this line");
     } else if (key == 'i') {
         what = car::Edit::INSERT;
         at = weatherLine ? segment : segment + 1;
         weather = weatherLine ? -1 - rows[picked] : drive->segment(segment).weather;
-        if (drive->segments() >= car::Drive::MAX_SEGMENTS) return "Trip is full";
+        if (drive->segments() >= car::Drive::MAX_SEGMENTS) return N_("Trip is full");
     } else if (key == 'd') {
         what = weatherLine ? car::Edit::NO_WEATHER : car::Edit::REMOVE;
     } else {
-        if (weatherLine) return "Pick a road line";
+        if (weatherLine) return N_("Pick a road line");
         what = key == '/' ? car::Edit::LONGER : key == ',' ? car::Edit::SHORTER
                : key == ']' ? car::Edit::NEXT_EVENT : car::Edit::PREVIOUS_EVENT;
     }
     editDone = false;
     wantEdit = int(what) << 16 | weather << 8 | at;
     for (int i = 0; i < 100 && wantEdit >= 0; i++) delay(2);
-    if (!editDone) return "Too late for this one";
+    if (!editDone) return N_("Too late for this one");
     if (key == 'i') {  // on surligne la nouvelle etape, la ou elle est vraiment
         const int lines = listRows(rows);
         for (int row = 0; row < lines; row++) {
@@ -588,14 +590,14 @@ String askTripName(AmbientFeeder& ambient) {
                 lcd.fillRect(ox, oy, 240, 135, BLACK);
                 Widgets::drawHeader("SAVE TRIP", "");
                 lcd.setTextColor(DARKGREY);
-                lcd.drawString("Trip name", 12 + ox, 34 + oy);
+                lcd.drawString(tr("Trip name"), 12 + ox, 34 + oy);
                 lcd.drawRoundRect(8 + ox, 54 + oy, 224, 24, 4, color());
                 lcd.setTextColor(WHITE);
                 lcd.drawString(name + "_", 14 + ox, 58 + oy);
                 lcd.setTextColor(color());
-                lcd.drawString(warning, 12 + ox, 88 + oy);
+                lcd.drawString(tr(warning.c_str()), 12 + ox, 88 + oy);
                 lcd.setTextColor(DARKGREY);
-                lcd.drawString("Enter : OK   Esc : cancel", 8 + ox, 119 + oy);
+                lcd.drawString(tr("Enter : OK   Esc : cancel"), 8 + ox, 119 + oy);
             });
         }
         const CardputerWifi::Keys keys = CardputerWifi::readKeys();
@@ -615,10 +617,10 @@ String askTripName(AmbientFeeder& ambient) {
             String wanted = name;
             wanted.trim();
             if (!SafePath::validName(std::string(wanted.c_str()) + ".trip") || wanted.startsWith(".")) {
-                warning = "Name not allowed";
+                warning = N_("Name not allowed");
             } else if (SD.exists(tripPath(wanted)) && overwrite != wanted) {
                 overwrite = wanted;
-                warning = "Exists : Enter to replace";
+                warning = N_("Exists : Enter to replace");
             } else {
                 return wanted;
             }
@@ -644,10 +646,10 @@ String saveTrip(AmbientFeeder& ambient) {
     SD.mkdir("/zab/car");
     SD.mkdir(CAR_TRIPS);
     File file = SD.open(tripPath(name), FILE_WRITE);
-    if (!file) return "Cannot save : check the SD card";
+    if (!file) return N_("Cannot save : check the SD card");
     const bool written = file.print(content) == content.length();
     file.close();
-    return written ? "Saved : " + name : String("Cannot save : card full ?");
+    return written ? String(tr("Saved")) + " : " + name : String(N_("Cannot save : card full ?"));
 }
 
 // Faux si le fichier ne contient aucune etape lisible
@@ -685,7 +687,7 @@ bool openTrip(AmbientFeeder& ambient, String& message) {
     }
     folder.close();
     if (!count) {
-        message = "No saved trip yet : S to save";
+        message = N_("No saved trip yet : S to save");
         return false;
     }
     std::sort(names, names + count, [](const String& a, const String& b) { return a.compareTo(b) < 0; });
@@ -709,7 +711,7 @@ bool openTrip(AmbientFeeder& ambient, String& message) {
                     lcd.drawString(names[top + row], 12 + ox, y);
                 }
                 lcd.setTextColor(DARKGREY);
-                lcd.drawString("Enter : OK   Del : Back", 8 + ox, 121 + oy);
+                lcd.drawString(tr("Enter : OK   Del : Back"), 8 + ox, 121 + oy);
             });
         }
         const CardputerWifi::Keys keys = CardputerWifi::readKeys();
@@ -723,7 +725,7 @@ bool openTrip(AmbientFeeder& ambient, String& message) {
         }
         if (keys.enter) {
             if (loadTrip(names[chosen])) return true;
-            message = "Cannot read this trip";
+            message = N_("Cannot read this trip");
             return false;
         }
         delay(10);
@@ -758,7 +760,7 @@ void loopUi() {
             drive->options.heating = !drive->options.heating;
             // enregistre en quittant : ecrire sur la carte maintenant figerait l'image
             noticeOn = drive->options.heating;
-            noticeText = noticeOn ? "Heating : On" : "Heating : Off";
+            noticeText = noticeOn ? N_("Heating : On") : N_("Heating : Off");
             overlay = Overlay::NOTICE;
             overlayUntil = millis() + 1000;
             drawnAt = 0;
@@ -778,7 +780,7 @@ void loopUi() {
                 }
                 if (key == 'd') {
                     resetVolumes();
-                    message = "Volumes back to default";
+                    message = N_("Volumes back to default");
                     drawOptions(selected, message);
                     continue;
                 }
@@ -788,7 +790,7 @@ void loopUi() {
                 message = "";
                 if (c == ',' || c == '/') {
                     if (changeOption(selected, c == '/' ? 1 : -1)) changed = changed || selected != 6;  // le vehicule change en roulant
-                    else message = "Keep at least one road type";
+                    else message = N_("Keep at least one road type");
                 }
                 drawOptions(selected, message);
             } else if (screen == SOUNDS) {
@@ -899,7 +901,7 @@ void loopUi() {
                                         : key == 't' ? car::STORM
                                                      : car::CALM;
                     wantWeather = weather;
-                    const String text = "Next : " + String(CHANGES[weather]);
+                    const String text = String(tr("Coming up")) + " : " + tr(CHANGES[weather]);
                     noticeText = text;
                     noticeOn = true;
                     overlay = Overlay::NOTICE;

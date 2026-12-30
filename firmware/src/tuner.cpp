@@ -1,6 +1,8 @@
 // Accordeur chromatique avec le micro. Micro et haut-parleur partagent le bus
 // audio : le haut-parleur est arrete tant que l'accordeur tourne.
 #include <M5Cardputer.h>
+#include "fonts_latin.h"
+#include "i18n.h"
 #include <CardputerWifi.h>
 #include <CardputerWifiUI.h>
 #include <algorithm>
@@ -34,11 +36,11 @@ void drawFrame() {
     auto& lcd = M5Cardputer.Display;
     lcd.fillScreen(BLACK);
     lcd.setTextColor(DARKGREY);
-    lcd.drawString("TUNER", 8, 2);
+    lcd.drawString(tr("TUNER"), 8, 2);
     lcd.drawCentreString("A4 = 440 Hz", 130, 2);
     drawWifiIcon();
     lcd.drawFastHLine(0, 20, 240, DIM);
-    lcd.drawRightString("H : Help", 232, 119);
+    lcd.drawRightString(tr("H : Help"), 232, 119);
 }
 
 void paintNote(const Reading& r) {
@@ -46,18 +48,18 @@ void paintNote(const Reading& r) {
     const int o = CardputerWifi::dy();
     lcd.fillRect(0, 23 + o, 240, 51, BLACK);
     lcd.setTextColor(DARKGREY);
-    lcd.drawString("Mic : +" + String(micGainDb()) + " dB", 8, 56 + o);
+    lcd.drawString(String(tr("Mic")) + " : +" + String(micGainDb()) + " dB", 8, 56 + o);
     if (r.midi < 0) {
         lcd.setTextColor(DARKGREY);
-        lcd.drawCentreString("Play a string", 120, 40 + o);
+        lcd.drawCentreString(tr("Play a string"), 120, 40 + o);
         return;
     }
-    lcd.setFont(&fonts::FreeSansBold24pt7b);
+    lcd.setFont(&Fonts::bold24);
     lcd.setTextColor(fabsf(r.cents) <= IN_TUNE ? color() : uint16_t(WHITE));
     const String name = NOTES[r.midi % 12];
     lcd.drawCentreString(name, 120, 23 + o);
     const int width = lcd.textWidth(name);
-    lcd.setFont(&fonts::Font2);
+    lcd.setFont(&Fonts::small);
     lcd.drawString(String(r.midi / 12 - 1), 122 + width / 2, 45 + o);
     lcd.setTextColor(DARKGREY);
     lcd.drawRightString(String(r.frequency, 1) + " Hz", 232, 40 + o);
@@ -108,10 +110,10 @@ void paintStatus(const Reading& r, float level) {
     if (tuned) {
         lcd.fillRoundRect(72, 117 + o, 80, 18, 4, color());
         lcd.setTextColor(BLACK);
-        lcd.drawCentreString("IN TUNE", 112, 119 + o);
+        lcd.drawCentreString(tr("IN TUNE"), 112, 119 + o);
     } else {
         lcd.setTextColor(color());
-        lcd.drawCentreString(r.cents < 0 ? "TUNE UP" : "TUNE DOWN", 112, 119 + o);
+        lcd.drawCentreString(tr(r.cents < 0 ? N_("TUNE UP") : N_("TUNE DOWN")), 112, 119 + o);
     }
 }
 

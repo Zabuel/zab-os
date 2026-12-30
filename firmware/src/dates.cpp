@@ -1,4 +1,5 @@
 #include "dates.h"
+#include "i18n.h"
 
 #include <M5Cardputer.h>
 #include <CardputerWifiUI.h>
@@ -41,7 +42,7 @@ bool readClock(const char* title) {
     if (!ensureWifi()) return known;
     M5Cardputer.Display.fillScreen(BLACK);
     M5Cardputer.Display.setTextColor(DARKGREY);
-    M5Cardputer.Display.drawCentreString("Getting the date...", 120, 60);
+    M5Cardputer.Display.drawCentreString(tr("Getting the date..."), 120, 60);
     sntp_set_sync_status(SNTP_SYNC_STATUS_RESET);
     configTzTime(zone.c_str(), "pool.ntp.org", "time.google.com");
     const uint32_t start = millis();

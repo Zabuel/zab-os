@@ -11,6 +11,7 @@
 #include <memory>
 
 #include "apps.h"
+#include "i18n.h"
 #include "browser.h"
 #include "config.h"
 #include "player.h"
@@ -150,7 +151,7 @@ void playMidi(uint32_t mine) {
     state = State::Loading;
     const uint32_t from = resumeAt.exchange(0);
     std::unique_ptr<MidiSynth> synth(new (std::nothrow) MidiSynth());
-    const char* error = synth ? synth->open(joinPath(folder, files[current]), soundfont) : "Not enough memory";
+    const char* error = synth ? synth->open(joinPath(folder, files[current]), soundfont) : N_("Not enough memory");
     if (error) {
         fail(error);
         return;
@@ -196,7 +197,7 @@ void playTrack(uint32_t mine) {
     }
     AudioFileSourceSD file(joinPath(folder, files[current]).c_str());
     if (!file.isOpen() || !file.getSize()) {
-        fail("Cannot read this file");
+        fail(N_("Cannot read this file"));
         return;
     }
     const bool flac = isFlac(files[current]);
@@ -215,7 +216,7 @@ void playTrack(uint32_t mine) {
     }
     // stop() sur un decodeur jamais demarre planterait
     if (!decoder || !decoder->begin(&file, &out)) {
-        fail("Cannot read this file");
+        fail(N_("Cannot read this file"));
         return;
     }
     state = State::Playing;
@@ -251,7 +252,7 @@ void playTrack(uint32_t mine) {
     decoder->stop();
     out.stop();
     // Rien n'est sorti : fichier illisible, ou pas assez de memoire
-    if (!interrupted(mine) && out.getFrames() == before) fail("Cannot read this file");
+    if (!interrupted(mine) && out.getFrames() == before) fail(N_("Cannot read this file"));
     Serial.printf("music: heap %u, stack margin %u\n", ESP.getFreeHeap(),
                   (unsigned)uxTaskGetStackHighWaterMark(nullptr));
 }
@@ -478,9 +479,9 @@ Leave loopUi() {
                     shown = actual;
                     clearMiddle();
                     if (actual == State::Error) drawMessage(errorText.load(), RED);
-                    if (actual == State::Loading) drawMessage("Loading...", DARKGREY);
-                    if (actual == State::Stopped) drawMessage("End of folder", DARKGREY);
-                    if (actual == State::Playing && wasPaused) drawMessage("Paused", AMBER);
+                    if (actual == State::Loading) drawMessage(tr("Loading..."), DARKGREY);
+                    if (actual == State::Stopped) drawMessage(tr("End of folder"), DARKGREY);
+                    if (actual == State::Playing && wasPaused) drawMessage(tr("Paused"), AMBER);
                 }
                 if (actual == State::Playing && !wasPaused) updateVisualizer();
             }
@@ -508,7 +509,7 @@ bool startAudio() {
         return true;
     }
     taskDone = true;
-    CardputerWifi::showAndWait("Music Player", "Not enough memory");
+    CardputerWifi::showAndWait("Music Player", N_("Not enough memory"));
     return false;
 }
 
