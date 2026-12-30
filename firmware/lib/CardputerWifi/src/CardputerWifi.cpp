@@ -186,6 +186,16 @@ bool hasPin() {
 
 bool isUnlocked() { return unlocked; }
 
+bool copyKey(uint8_t* out) {
+    if (unlocked) memcpy(out, sessionKey, sizeof(sessionKey));
+    return unlocked;
+}
+
+void restoreKey(const uint8_t* key) {
+    memcpy(sessionKey, key, sizeof(sessionKey));
+    unlocked = true;
+}
+
 bool createPin(const String& pin) {
     if (pin.length() < MIN_PIN) return false;
     // Ne jamais ecraser un fichier protege existant

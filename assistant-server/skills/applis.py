@@ -25,7 +25,13 @@ APPS = [('Web Radio', r'web ?radio|radio', 'la radio'),
         ('Calendar', r'calendrier|agenda', 'le calendrier'),
         ('Wi-Fi Setup', r'réglages? (?:du )?wi-?fi|configuration (?:du )?wi-?fi', 'les réglages wifi'),
         ('Wi-Fi Transfer', r'transfert(?: de fichiers?)?(?: wi-?fi)?', 'le transfert'), ('USB Drive', r'usb drive|clé usb', 'la clé USB'),
-        ('Charge', r'(?:mode |mode de )?(?:re)?charge', 'le mode charge'), ('Weather', r'météo', 'la météo')]
+        ('Charge', r'(?:mode |mode de )?(?:re)?charge', 'le mode charge'),
+        ('PassBomb', r'pass ?bombe?|patate chaude|la bombe|bombe', 'PassBomb'), ('Marble Maze', r'labyrinthe(?: à billes?)?', 'le labyrinthe'),
+        ('Tightrope', r'équilibriste|funambule', "l'équilibriste"), ('Brick Breaker', r'casse[- ]briques?', 'le casse-briques'),
+        ('Echo', r'écho|simon', 'le jeu Écho'), ('Vocalize', r'vocalises?|jeu de chant', 'Vocalize'),
+        ('Reflex Duel', r'duel(?: de réflexes)?|réflexes', 'le duel de réflexes'), ('Word Rain', r'frappe éclair|pluie de mots', 'la pluie de mots'),
+        ('Moo Box', r'boîte à meuh', 'la boîte à meuh'),
+        ('Fireworks', r"feux? d'artifices?|fireworks?", "le feu d'artifice"), ('Weather', r'météo', 'la météo')]
 # « lance les dés » joue et « lance un pomodoro » le démarre : pour l'application, « ouvre » ou « l'appli »
 STRICT = {'Dice', 'Pomodoro'}
 START = (r"^\W*(?:(?:ok|allez|pixel|peux[- ]tu|tu peux)\W+)*(?P<verb>ouvre[rsz]?|ouvrir|lance[rsz]?|démarre[rsz]?|affiche[rsz]?|allume[rsz]?|"

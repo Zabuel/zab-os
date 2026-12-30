@@ -47,7 +47,10 @@ void setLandscape();
 
 // Demande le code PIN. Bloquant. Avec allowSetup, le code est cree au premier
 // lancement et Tab permet de tout effacer s'il est oublie.
-bool promptUnlock(bool allowSetup = true);
+// "footer" remplace l'aide affichee sous la saisie d'un code existant
+bool promptUnlock(bool allowSetup = true, const char* footer = nullptr);
+// Appele a chaque lecture du clavier (nullptr : rien)
+void setIdle(void (*idle)());
 
 // Redemande le code, meme deja saisi, avant de montrer un secret. Del sur une
 // saisie vide (ou Tab, ou Esc) abandonne. La carte SD doit etre montee.

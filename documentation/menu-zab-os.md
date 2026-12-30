@@ -1,6 +1,6 @@
 # Le menu de zab-os
 
-34 applications, 11 dossiers. Relevé dans `firmware/src/main.cpp`.
+44 applications, 12 dossiers. Relevé dans `firmware/src/main.cpp`.
 
 ```text
 ZAB-OS
@@ -13,12 +13,15 @@ ZAB-OS
 │   │   ├── Sound Meter     sonomètre
 │   │   └── Morse           code morse
 │   ├── Fun/
-│   │   └── Sound Box       boîte à sons
+│   │   ├── Sound Box       boîte à sons
+│   │   └── Moo Box         vache, canard, cochon : pivote-le
 │   ├── Guitar/
 │   │   ├── Guitar Tuner    accordeur
 │   │   └── Metronome       métronome
-│   ├── Relax           bruits et ambiances pour dormir
-│   └── Car Travel      sons d'un voyage en voiture
+│   └── Relaxation/
+│       ├── Relax           bruits et ambiances pour dormir
+│       ├── Car Travel      sons d'un voyage en voiture
+│       └── Fireworks       feu d'artifice
 ├── Assistant       Pixel, l'assistant vocal (Wi-Fi)
 ├── Tools/
 │   ├── Spirit Level    niveau à bulle
@@ -41,7 +44,15 @@ ZAB-OS
 │   ├── Days Left       jours restants avant une date
 │   └── Calendar        évènements et anniversaires
 ├── Game/
-│   └── Dice            dés
+│   ├── Dice            dés
+│   ├── PassBomb        bombe à mèche secrète
+│   ├── Marble Maze     labyrinthe à bille
+│   ├── Tightrope       rester debout sur la corde
+│   ├── Brick Breaker   casse-briques
+│   ├── Echo            suite de couleurs ou de lettres à répéter
+│   ├── Vocalize        chanter des notes, note sur 20
+│   ├── Reflex Duel     réflexes à deux joueurs
+│   └── Word Rain       taper les mots qui tombent
 ├── System/
 │   ├── Wi-Fi Setup     choisir le réseau
 │   ├── Wi-Fi Transfer  échanger des fichiers par le Wi-Fi (Wi-Fi)

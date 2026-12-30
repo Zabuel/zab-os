@@ -40,6 +40,10 @@ bool unlock(const String& pin);
 // l'ancien (unlock). En cas d'echec, l'ancien code reste valable.
 bool changePin(const String& pin);
 bool isUnlocked();
+// Pour passer un redemarrage logiciel sans redemander le code : la cle (32 octets) se copie puis se remet.
+// A garder en memoire vive seulement, et a effacer aussitot reprise
+bool copyKey(uint8_t* out);
+void restoreKey(const uint8_t* key);
 bool erase();                         // code oublie : supprime les reseaux
 
 // load() et save() ne font rien tant que le code n'a pas ete saisi.

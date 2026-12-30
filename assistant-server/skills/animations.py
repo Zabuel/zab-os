@@ -39,6 +39,8 @@ def show(name):
 
 
 def handle(question, state):
+    if re.search(r'\b(voix|parle)\b', question, re.I):  # « la voix de la souris » : c'est une voix, pas un sourire
+        return None
     text = question.lower().replace('’', "'")
     if SLEEP.search(text):
         return sleep()

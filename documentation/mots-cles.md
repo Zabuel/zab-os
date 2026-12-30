@@ -25,6 +25,17 @@ La même page avec un champ de filtre : [mots-cles-pixel.html](mots-cles-pixel.h
 |---|---|---|---|
 | Sons pour dormir | mets / lance / joue + bruit blanc, rose, brun, pluie, orage, vagues, mer, vent, feu de camp, cheminée, ventilateur ; quoi pour dormir | « Mets la pluie pendant 20 minutes »<br>« Lance le bruit des vagues »<br>« Qu'est-ce que tu peux mettre pour dormir ? » | 30 minutes si aucune durée n'est dite. |
 | Respiration guidée | exercice / séance de respiration, respiration guidée, cohérence cardiaque, aide-moi à me calmer | « Fais un exercice de respiration »<br>« Aide-moi à me calmer » |  |
+
+## Pour s'amuser
+
+| Skill | Mots clés | Exemples | À savoir |
+|---|---|---|---|
+| Aventure | raconte / lance / commence une aventure (+ de pirates, dans l'espace…) ; une aventure dont je suis le héros ; arrête ou stop pour quitter | « Raconte-moi une aventure de pirates »<br>« Lance une aventure » | 7 tours : réponds à voix haute, sans redire « Pixel ». La partie est oubliée après 5 minutes sans réponse. |
+
+## Ambiance et bien-être
+
+| Skill | Mots clés | Exemples | À savoir |
+|---|---|---|---|
 | Histoires | raconte une histoire, histoire du soir, histoire pour dormir | « Raconte-moi une histoire »<br>« Raconte-moi une histoire du soir » | L'histoire du soir se termine par le sommeil. |
 
 ## Commander le Cardputer
@@ -34,7 +45,7 @@ La même page avec un champ de filtre : [mots-cles-pixel.html](mots-cles-pixel.h
 | Sommeil | dors, bonne nuit, endors-toi, va dormir, fais dodo, mets-toi en veille | « Dors »<br>« Bonne nuit » | La phrase doit commencer par l'ordre. « Pixel » ou une demande le réveille. |
 | Ouvrir une application | ouvre, lance, démarre, affiche, allume, va dans + un mot de la liste « Les applications » | « Ouvre le métronome »<br>« Mets la radio »<br>« Ouvre le calendrier »<br>« Lance la calculatrice » | Esc dans l'application ramène à l'assistant. |
 | Volume et luminosité | plus fort, moins fort, parle doucement, monte / baisse le volume, la luminosité ; volume à … | « Parle moins fort »<br>« Monte le volume »<br>« Volume à 50 »<br>« Baisse la luminosité » |  |
-| Voix rigolotes | parle comme / voix de robot, géant, ogre, souris, lutin, hélium, fantôme ; voix normale | « Parle comme un robot »<br>« Prends une voix de fantôme »<br>« Reprends ta voix normale » |  |
+| Voix et vitesse | parle comme / voix de robot, géant, ogre, souris, lutin, hélium, fantôme ; voix de Pixel ; parle plus vite, plus lentement, à vitesse normale | « Parle comme un robot »<br>« Prends la voix de l'ogre »<br>« Parle plus vite »<br>« Reprends la voix de Pixel » | Aussi avec la touche O de l'assistant (écran Options). |
 
 ## Savoir et langues
 
@@ -103,6 +114,16 @@ Dis « Pixel, ouvre » puis l'un de ces mots (ou le nom affiché dans le menu). 
 | USB Drive | clé USB, USB drive |
 | Charge | charge, recharge, mode charge |
 | Weather | météo |
+| PassBomb | pass bomb, patate chaude, bombe |
+| Marble Maze | labyrinthe, labyrinthe à bille |
+| Tightrope | équilibriste, funambule |
+| Brick Breaker | casse-briques |
+| Echo | écho, simon |
+| Vocalize | vocalise, jeu de chant |
+| Reflex Duel | duel, duel de réflexes, réflexes |
+| Word Rain | frappe éclair, pluie de mots |
+| Moo Box | boîte à meuh |
+| Fireworks | feu d'artifice |
 
 ## Sans mot clé fixe
 

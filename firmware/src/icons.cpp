@@ -1,5 +1,9 @@
 #include "icons.h"
 
+#include "bomb.h"
+#include "marble.h"
+#include "rope.h"
+
 void assistantIcon(lgfx::LGFXBase& g, int x, int y, uint16_t ink, uint16_t paper) {
     g.fillRoundRect(x - 24, y - 20, 48, 42, 8, ink);  // la tete
     g.fillRect(x - 15, y - 10, 11, 11, paper);        // deux yeux carres
@@ -393,4 +397,136 @@ void calendarIcon(lgfx::LGFXBase& g, int x, int y, uint16_t ink, uint16_t paper)
         for (int j = 0; j < 3; j++) g.fillRect(x - 15 + i * 9, y - 5 + j * 8, 4, 4, ink);
     }
     g.fillRect(x + 1, y + 1, 10, 9, ink);
+}
+
+// Jeux et jouets
+void mooIcon(lgfx::LGFXBase& g, int x, int y, uint16_t ink, uint16_t paper) {
+    g.fillRoundRect(x - 17, y - 14, 34, 36, 10, ink);
+    g.fillTriangle(x - 16, y - 8, x - 24, y - 24, x - 7, y - 14, ink);
+    g.fillTriangle(x + 16, y - 8, x + 24, y - 24, x + 7, y - 14, ink);
+    g.fillCircle(x - 7, y - 3, 3, paper);
+    g.fillCircle(x + 7, y - 3, 3, paper);
+    g.fillEllipse(x, y + 12, 12, 7, paper);
+    g.fillCircle(x - 4, y + 12, 2, ink);
+    g.fillCircle(x + 4, y + 12, 2, ink);
+}
+
+void bombIcon(lgfx::LGFXBase& g, int x, int y, uint16_t ink, uint16_t paper) {
+    constexpr int S = 3;  // 16 pixels sur les 48 de l'icone
+    for (int row = 0; row < BOMB_SIZE; row++) {
+        for (int col = 0; col < BOMB_SIZE; col++) {
+            const char c = BOMB_ART[row][col];
+            if (c != '.') g.fillRect(x - 24 + col * S, y - 24 + row * S, S, S, c == 'h' ? paper : ink);
+        }
+    }
+    const int sx = x - 24 + BOMB_SPARK_X * S, sy = y - 24 + BOMB_SPARK_Y * S;
+    for (int dx = -1; dx <= 1; dx++) {  // l'etincelle : une etoile
+        for (int dy = -1; dy <= 1; dy++) {
+            if (dx || dy) g.fillRect(sx + dx * 2 * S, sy + dy * 2 * S, S, S, ink);
+        }
+    }
+    g.fillRect(sx, sy, S, S, ink);
+}
+
+void mazeIcon(lgfx::LGFXBase& g, int x, int y, uint16_t ink, uint16_t paper) {
+    constexpr int S = 3;  // 16 pixels sur les 48 de l'icone
+    for (int row = 0; row < MAZE_ICON_SIZE; row++) {
+        for (int col = 0; col < MAZE_ICON_SIZE; col++) {
+            if (MAZE_ICON[row][col] == '#') g.fillRect(x - 24 + col * S, y - 24 + row * S, S, S, ink);
+        }
+    }
+}
+
+void ropeIcon(lgfx::LGFXBase& g, int x, int y, uint16_t ink, uint16_t paper) {
+    constexpr int S = 3;  // 16 pixels sur les 48 de l'icone
+    for (int row = 0; row < ROPE_ICON_SIZE; row++) {
+        for (int col = 0; col < ROPE_ICON_SIZE; col++) {
+            const char c = ROPE_ICON[row][col];
+            // Les yeux et les rayures claires restent de la couleur du fond
+            if (c != '.' && c != 'k' && c != 'w') g.fillRect(x - 24 + col * S, y - 24 + row * S, S, S, ink);
+        }
+    }
+    (void)paper;
+}
+
+void bricksIcon(lgfx::LGFXBase& g, int x, int y, uint16_t ink, uint16_t paper) {
+    for (int r = 0;
+    r < 3;
+    r++) for (int c = 0;
+    c < 3;
+    c++) g.fillRect(x - 22 + c * 15, y - 21 + r * 9, 13, 7, ink);
+    g.fillCircle(x + 5, y + 10, 4, ink);
+    g.fillRoundRect(x - 13, y + 18, 26, 5, 2, ink);
+}
+
+void echoIcon(lgfx::LGFXBase& g, int x, int y, uint16_t ink, uint16_t paper) {
+    g.fillRoundRect(x - 22, y - 22, 20, 20, 5, ink);
+    g.fillRoundRect(x + 2, y + 2, 20, 20, 5, ink);
+    g.drawRoundRect(x + 2, y - 22, 20, 20, 5, ink);
+    g.drawRoundRect(x - 22, y + 2, 20, 20, 5, ink);
+}
+
+void vocalizeIcon(lgfx::LGFXBase& g, int x, int y, uint16_t ink, uint16_t paper) {
+    g.fillRoundRect(x - 16, y - 23, 18, 28, 9, ink);
+    g.drawArc(x - 7, y - 4, 16, 13, 20, 160, ink);
+    g.fillRect(x - 9, y + 11, 4, 11, ink);
+    g.fillRect(x - 16, y + 20, 18, 3, ink);
+    g.fillCircle(x + 14, y + 2, 5, ink);
+    g.fillRect(x + 17, y - 18, 3, 20, ink);
+    g.fillRect(x + 17, y - 18, 8, 4, ink);
+}
+
+void duelIcon(lgfx::LGFXBase& g, int x, int y, uint16_t ink, uint16_t paper) {
+    g.fillTriangle(x - 4, y - 8, x - 24, y - 20, x - 24, y + 4, ink);
+    g.fillTriangle(x + 4, y - 8, x + 24, y - 20, x + 24, y + 4, ink);
+    g.fillRoundRect(x - 23, y + 11, 19, 11, 3, ink);
+    g.fillRoundRect(x + 4, y + 11, 19, 11, 3, ink);
+}
+
+void rainIcon(lgfx::LGFXBase& g, int x, int y, uint16_t ink, uint16_t paper) {
+    for (int i = 0;
+    i < 4;
+    i++) { const int px = x - 18 + i * 12, py = y - 20 + (i * 13) % 24;
+    g.fillRect(px - 4, py, 9, 9, ink);
+    g.fillRect(px - 1, py + 3, 3, 6, paper);
+    } g.fillRect(x - 24, y + 18, 48, 4, ink);
+}
+
+// Lune et etoiles : le dossier de ce qui detend
+void relaxFolderIcon(lgfx::LGFXBase& g, int x, int y, uint16_t ink, uint16_t paper) {
+    g.fillCircle(x - 4, y + 2, 20, ink);
+    g.fillCircle(x + 6, y - 6, 17, paper);
+    const int stars[3][3] = {{13, -16, 5}, {18, 4, 3}, {1, -10, 3}};
+    for (const auto& s : stars) {
+        g.fillRect(x + s[0] - 1, y + s[1] - s[2], 3, 2 * s[2] + 1, ink);
+        g.fillRect(x + s[0] - s[2], y + s[1] - 1, 2 * s[2] + 1, 3, ink);
+    }
+}
+
+// Deux bouquets et la trainee d'une fusee, en pixel art
+void fireworksIcon(lgfx::LGFXBase& g, int x, int y, uint16_t ink, uint16_t paper) {
+    static const char* const ART[16] = {
+        "....#...........",
+        ".#..#..#........",
+        "..#...#.........",
+        "...........#....",
+        "##..##..##.#..#.",
+        "............#...",
+        "..#...#...##.##.",
+        ".#..#..#....#...",
+        "....#......#..#.",
+        "....#......#....",
+        "................",
+        "....#...........",
+        "....#...........",
+        "...#............",
+        "...#............",
+        "################",
+    };
+    for (int row = 0; row < 16; row++) {
+        for (int col = 0; col < 16; col++) {
+            if (ART[row][col] == '#') g.fillRect(x - 24 + col * 3, y - 24 + row * 3, 3, 3, ink);
+        }
+    }
+    (void)paper;
 }

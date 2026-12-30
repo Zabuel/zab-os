@@ -3,7 +3,11 @@
 #include <CardputerWifi.h>
 #include <CardputerWifiUI.h>
 #include <SD.h>
+#include <WiFi.h>
+#include <time.h>
+#include <algorithm>
 #include <atomic>
+#include <functional>
 #include <memory>
 
 #include "apps.h"
@@ -11,6 +15,7 @@
 #include "carview.h"
 #include "config.h"
 #include "player.h"
+#include "safepath.h"
 #include "widgets.h"
 
 namespace {
@@ -25,6 +30,11 @@ car::Drive* drive = nullptr;  // en memoire seulement pendant l'appli
 std::atomic<bool> paused{false}, stopRequested{false}, taskDone{true}, wantTrip{false}, wantSkip{false};
 std::atomic<float> fade{1.0f};
 std::atomic<int> wantWeather{-1};  // temps demande pour la prochaine etape
+// Retouche demandee depuis la liste : operation, troncon et temps reunis ; -1 : aucune
+std::atomic<int> wantEdit{-1};
+std::atomic<bool> editDone{false};
+car::Segment loadedTrip[car::Drive::MAX_SEGMENTS];  // trajet lu sur la carte
+std::atomic<int> wantLoad{0};                       // son nombre d'etapes ; 0 : aucun
 std::atomic<uint32_t> worst{0};  // plus long calcul d'un bloc, en microsecondes
 
 int timer = 0;
@@ -94,6 +104,16 @@ void audioTask(void*) {
         const int weather = wantWeather.exchange(-1);
         if (weather >= 0) drive->nextWeather(weather);
         if (wantSkip.exchange(false)) drive->skip();
+        const int steps = wantLoad.load();
+        if (steps > 0) {
+            drive->restore(loadedTrip, steps);
+            wantLoad = 0;
+        }
+        const int change = wantEdit.load();
+        if (change >= 0) {  // ici et pas ailleurs : le trajet n'est lu que par cette tache
+            editDone = drive->edit(car::Edit(change >> 16), change & 0xFF, change >> 8 & 0xFF);
+            wantEdit = -1;
+        }
         if (paused) {
             out.expectGap();
             gain = 0;
@@ -160,7 +180,14 @@ car::View snapshot(uint32_t now) {
     v.waiting = s.waiting;
     v.green = s.green;
     v.hold = s.hold;
-    v.day = s.day;
+    const time_t clock = time(nullptr);
+    if (clock > 1700000000) {  // heure connue ; sinon on roule en debut d'apres-midi
+        tm local;
+        localtime_r(&clock, &local);
+        v.hour = local.tm_hour + local.tm_min / 60.0f;
+        v.yearDay = local.tm_yday;
+        v.dst = local.tm_isdst > 0;
+    }
     for (int i = 0; i < 6; i++) {
         v.car[i] = s.car[i];
         v.carAt[i] = s.carAt[i] / 10.0f;
@@ -171,13 +198,63 @@ car::View snapshot(uint32_t now) {
     return v;
 }
 
+// Un ecran entier en double tampon demande 65 Ko d'un seul tenant, rarement libres ici avec le
+// Wi-Fi et le moteur sonore : on le compose alors par bandes, sinon il scintille
+void fullScreen(const std::function<void()>& draw) {
+    static int shown = 0;
+    int band = 135;  // rien ne tient : un seul dessin, direct
+    for (int rows : {135, 68, 45, 27, 17}) {  // la plus haute qui tient, avec la marge de buffered()
+        if (heap_caps_get_largest_free_block(MALLOC_CAP_8BIT) >= size_t(240) * rows * 2 + 31000) {
+            band = rows;
+            break;
+        }
+    }
+    if (band != shown) {
+        Serial.printf("car: band %d lines, block %u\n", band,
+                      (unsigned)heap_caps_get_largest_free_block(MALLOC_CAP_8BIT));
+        shown = band;
+    }
+    for (int top = 0; top < 135; top += band) CardputerWifi::buffered(0, top, 240, min(band, 135 - top), draw);
+}
+
+// Ce qui s'affiche un instant par-dessus la route. Il fait partie de l'image : la route continue
+enum class Overlay : uint8_t { NONE, NOTICE, VOLUME, BRIGHTNESS };
+Overlay overlay = Overlay::NONE;
+String noticeText;
+bool noticeOn = true;
+
+template <class G>
+void drawOverlay(G& lcd, int ox, int oy) {
+    if (overlay == Overlay::NOTICE) {
+        lcd.fillRoundRect(50 + ox, 62 + oy, 140, 26, 6, BLACK);
+        lcd.drawRoundRect(50 + ox, 62 + oy, 140, 26, 6, noticeOn ? color() : DIM);
+        lcd.setTextColor(noticeOn ? WHITE : DARKGREY);
+        lcd.drawCentreString(noticeText, 120 + ox, 67 + oy);
+    } else if (overlay == Overlay::VOLUME) {  // la meme barre que dans les autres applis
+        lcd.fillRect(ox, 116 + oy, 128, 19, BLACK);
+        lcd.setTextColor(DARKGREY);
+        lcd.drawString("VOL", 8 + ox, 119 + oy);
+        lcd.fillRect(38 + ox, 124 + oy, 80, 5, DIM);
+        lcd.fillRect(38 + ox, 124 + oy, volume * 80 / 100, 5, color());
+    } else if (overlay == Overlay::BRIGHTNESS) {
+        lcd.fillRect(30 + ox, 66 + oy, 180, 42, BLACK);
+        lcd.drawRect(30 + ox, 66 + oy, 180, 42, DARKGREY);
+        lcd.setTextColor(WHITE);
+        lcd.drawString("Brightness", 40 + ox, 70 + oy);
+        lcd.setTextColor(color());
+        lcd.drawRightString(String(brightness) + "%", 200 + ox, 70 + oy);
+        lcd.fillRect(40 + ox, 91 + oy, 160, 7, DIM);
+        lcd.fillRect(40 + ox, 91 + oy, brightness * 160 / 100, 7, color());
+    }
+}
+
 void drawDrive() {
     static const char* const PLACES[] = {"City", "Countryside", "Road", "Highway"};
     const car::Status& s = drive->status;
     const uint32_t now = millis();
     const car::View view = snapshot(now);
 
-    CardputerWifi::buffered(0, 0, 240, 135, [&]() {
+    fullScreen([&]() {
         auto& lcd = CardputerWifi::gfx();
         const int ox = CardputerWifi::dx(), oy = CardputerWifi::dy();
         lcd.fillRect(ox, oy, 240, 135, BLACK);
@@ -232,6 +309,7 @@ void drawDrive() {
         if (TIMERS[timer]) rest = "Timer : " + String((remaining + 59999) / 60000) + " min";
         lcd.drawCentreString(rest, 128 + ox, 117 + oy);
         lcd.drawRightString("H", 234 + ox, 117 + oy);
+        drawOverlay(lcd, ox, oy);
     });
 }
 
@@ -244,6 +322,13 @@ void drawHelpScreen() {
     static const char* const LINES[] = {
         "O : Options",
         "L : Trip list",
+        "In list : Up / Down select a line",
+        "In list : D delete, I insert",
+        "In list : R / T / W weather after",
+        "In list : C clear sky after",
+        "In list : S save, O open a trip",
+        "In list : Left / Right : 1 km",
+        "In list : [ ] change the event",
         "S : Ambient sounds",
         "V : Volumes",
         "D (in O / V) : Default volumes",
@@ -263,21 +348,9 @@ void drawHelpScreen() {
     drawHelp(LINES, sizeof(LINES) / sizeof(LINES[0]), 0);
 }
 
-// Par-dessus la route, le temps de le voir
-void drawNotice(const char* text, bool on) {
-    CardputerWifi::buffered(50, 62, 140, 26, [&]() {
-        auto& lcd = CardputerWifi::gfx();
-        const int ox = CardputerWifi::dx(), oy = CardputerWifi::dy();
-        lcd.fillRoundRect(50 + ox, 62 + oy, 140, 26, 6, BLACK);
-        lcd.drawRoundRect(50 + ox, 62 + oy, 140, 26, 6, on ? color() : DIM);
-        lcd.setTextColor(on ? WHITE : DARKGREY);
-        lcd.drawCentreString(text, 120 + ox, 67 + oy);
-    });
-}
-
 void drawOptions(int selected, const char* message) {
     const car::Options& o = drive->options;
-    CardputerWifi::buffered(0, 0, 240, 135, [&]() {
+    fullScreen([&]() {
         auto& lcd = CardputerWifi::gfx();
         const int ox = CardputerWifi::dx(), oy = CardputerWifi::dy();
         lcd.fillRect(ox, oy, 240, 135, BLACK);
@@ -310,7 +383,7 @@ void drawSounds(int selected) {
         "Fire engine", "Ambulance", "Police",       "Road works", "Passers-by", "Horn",
         "Scooter",     "Bells",     "Tram",         "Birds",      "Cow bells",  "Tractor"};
     const int sounds = drive->options.sounds;
-    CardputerWifi::buffered(0, 0, 240, 135, [&]() {
+    fullScreen([&]() {
         auto& lcd = CardputerWifi::gfx();
         const int ox = CardputerWifi::dx(), oy = CardputerWifi::dy();
         lcd.fillRect(ox, oy, 240, 135, BLACK);
@@ -341,7 +414,7 @@ void resetVolumes() {
 
 // Les volumes, six lignes visibles
 void drawVolumes(int selected, int first) {
-    CardputerWifi::buffered(0, 0, 240, 135, [&]() {
+    fullScreen([&]() {
         auto& lcd = CardputerWifi::gfx();
         const int ox = CardputerWifi::dx(), oy = CardputerWifi::dy();
         lcd.fillRect(ox, oy, 240, 135, BLACK);
@@ -404,17 +477,18 @@ int listRows(int (&rows)[MAX_ROWS], int* currentRow = nullptr) {
 }
 
 // Le trajet prevu, en frise : ce qui est fait, ou l'on est, ce qui vient
-void drawList(int first) {
+void drawList(int first, int picked, const char* message) {
     static const char* const ENDS[] = {"", "Stop", "Red light", "Turn", "Roundabout", "Slow down", "Toll", "Arrival"};
     int rows[MAX_ROWS];
     const int count = listRows(rows), current = drive->current();
-    CardputerWifi::buffered(0, 0, 240, 135, [&]() {
+    fullScreen([&]() {
         auto& lcd = CardputerWifi::gfx();
         const int ox = CardputerWifi::dx(), oy = CardputerWifi::dy();
         lcd.fillRect(ox, oy, 240, 135, BLACK);
         Widgets::drawHeader("TRIP", String(current + 1) + " / " + String(drive->segments()));
         for (int row = 0; row < LIST_ROWS && first + row < count; row++) {
             const int i = rows[first + row], y = 24 + 16 * row + oy;
+            if (first + row == picked) lcd.fillRoundRect(17 + ox, y - 1, 222, 16, 4, DIM);
             lcd.drawFastVLine(9 + ox, y - (row ? 1 : -7), row ? 17 : 9, DIM);
             if (i < 0) {  // le temps change ici
                 lcd.setTextColor(AMBER);
@@ -434,8 +508,8 @@ void drawList(int first) {
             lcd.drawString(text, 20 + ox, y);
             lcd.drawRightString(distance(int(s.length)), 236 + ox, y);
         }
-        lcd.setTextColor(DARKGREY);
-        lcd.drawString("Up / Down : Scroll    Del : Back", 8 + ox, 121 + oy);
+        lcd.setTextColor(*message ? color() : DARKGREY);
+        lcd.drawString(*message ? message : "DIRTWC [ ] < >   S Save   O Open", 8 + ox, 121 + oy);
     });
 }
 
@@ -446,6 +520,216 @@ int listStart() {
     return constrain(row - 2, 0, max(0, count - LIST_ROWS));
 }
 
+// Premiere ligne a montrer pour garder la ligne choisie a l'ecran
+int keepVisible(int first, int picked, int count) {
+    return constrain(constrain(first, picked - LIST_ROWS + 1, picked), 0, max(0, count - LIST_ROWS));
+}
+
+// Les touches de la liste sur la ligne choisie ; renvoie le message a montrer, vide si c'est fait
+const char* editLine(char key, int& picked) {
+    int rows[MAX_ROWS];
+    const int count = listRows(rows);
+    picked = constrain(picked, 0, count - 1);
+    const bool weatherLine = rows[picked] < 0;
+    int segment = weatherLine ? 0 : rows[picked];
+    if (weatherLine) segment = picked + 1 < count ? rows[picked + 1] : 0;  // le premier troncon de ce temps
+
+    if (!weatherLine && segment < drive->current()) return "Already behind you";
+    car::Edit what;
+    int weather = car::CALM, at = segment;
+    if (key == 'r' || key == 't' || key == 'w' || key == 'c') {
+        what = car::Edit::WEATHER;
+        weather = key == 'r' ? car::DRIZZLE : key == 't' ? car::STORM : key == 'w' ? car::WIND : car::CALM;
+        if (!weatherLine) at = segment + 1;  // apres la ligne choisie
+        if (at >= drive->segments()) return "Nothing after this line";
+    } else if (key == 'i') {
+        what = car::Edit::INSERT;
+        at = weatherLine ? segment : segment + 1;
+        weather = weatherLine ? -1 - rows[picked] : drive->segment(segment).weather;
+        if (drive->segments() >= car::Drive::MAX_SEGMENTS) return "Trip is full";
+    } else if (key == 'd') {
+        what = weatherLine ? car::Edit::NO_WEATHER : car::Edit::REMOVE;
+    } else {
+        if (weatherLine) return "Pick a road line";
+        what = key == '/' ? car::Edit::LONGER : key == ',' ? car::Edit::SHORTER
+               : key == ']' ? car::Edit::NEXT_EVENT : car::Edit::PREVIOUS_EVENT;
+    }
+    editDone = false;
+    wantEdit = int(what) << 16 | weather << 8 | at;
+    for (int i = 0; i < 100 && wantEdit >= 0; i++) delay(2);
+    if (!editDone) return "Too late for this one";
+    if (key == 'i') {  // on surligne la nouvelle etape, la ou elle est vraiment
+        const int lines = listRows(rows);
+        for (int row = 0; row < lines; row++) {
+            if (rows[row] == drive->inserted) picked = row;
+        }
+    }
+    return "";
+}
+
+// ---------------------------------------------------------------- trajets enregistres
+
+#define CAR_TRIPS "/zab/car/trips"
+constexpr int MAX_TRIPS = 40, MAX_TRIP_NAME = 24;
+
+String tripPath(const String& name) { return String(CAR_TRIPS) + "/" + name + ".trip"; }
+
+// Nom du trajet a enregistrer ; vide si abandon. Le son continue pendant la saisie
+String askTripName(AmbientFeeder& ambient) {
+    String name, warning, overwrite;
+    bool redraw = true;
+    while (true) {
+        ambient.run();
+        if (redraw) {
+            redraw = false;
+            fullScreen([&]() {
+                auto& lcd = CardputerWifi::gfx();
+                const int ox = CardputerWifi::dx(), oy = CardputerWifi::dy();
+                lcd.fillRect(ox, oy, 240, 135, BLACK);
+                Widgets::drawHeader("SAVE TRIP", "");
+                lcd.setTextColor(DARKGREY);
+                lcd.drawString("Trip name", 12 + ox, 34 + oy);
+                lcd.drawRoundRect(8 + ox, 54 + oy, 224, 24, 4, color());
+                lcd.setTextColor(WHITE);
+                lcd.drawString(name + "_", 14 + ox, 58 + oy);
+                lcd.setTextColor(color());
+                lcd.drawString(warning, 12 + ox, 88 + oy);
+                lcd.setTextColor(DARKGREY);
+                lcd.drawString("Enter : OK   Esc : cancel", 8 + ox, 119 + oy);
+            });
+        }
+        const CardputerWifi::Keys keys = CardputerWifi::readKeys();
+        if (keys.esc || (keys.del && !name.length())) return "";
+        if (keys.del) {
+            name.remove(name.length() - 1);
+            warning = overwrite = "";
+            redraw = true;
+        }
+        for (char c : keys.word) {
+            if (isEscape(c)) return "";
+            if (name.length() < MAX_TRIP_NAME) name += c;
+            warning = overwrite = "";
+            redraw = true;
+        }
+        if (keys.enter) {
+            String wanted = name;
+            wanted.trim();
+            if (!SafePath::validName(std::string(wanted.c_str()) + ".trip") || wanted.startsWith(".")) {
+                warning = "Name not allowed";
+            } else if (SD.exists(tripPath(wanted)) && overwrite != wanted) {
+                overwrite = wanted;
+                warning = "Exists : Enter to replace";
+            } else {
+                return wanted;
+            }
+            redraw = true;
+        }
+        delay(10);
+    }
+}
+
+// Enregistre le trajet tel qu'il est au moment de l'appui ; renvoie le message a montrer
+String saveTrip(AmbientFeeder& ambient) {
+    String content;
+    for (int i = 0; i < drive->segments(); i++) {
+        const car::Segment& s = drive->segment(i);
+        char line[48];
+        snprintf(line, sizeof(line), "%d %d %d %d %d %d %d %d\n", s.context, s.limit, s.event, s.weather, s.tunnel, s.left,
+                 s.value, int(s.length));
+        content += line;
+    }
+    const String name = askTripName(ambient);
+    if (!name.length()) return "";
+    SD.mkdir("/zab");
+    SD.mkdir("/zab/car");
+    SD.mkdir(CAR_TRIPS);
+    File file = SD.open(tripPath(name), FILE_WRITE);
+    if (!file) return "Cannot save : check the SD card";
+    const bool written = file.print(content) == content.length();
+    file.close();
+    return written ? "Saved : " + name : String("Cannot save : card full ?");
+}
+
+// Faux si le fichier ne contient aucune etape lisible
+bool loadTrip(const String& name) {
+    File file = SD.open(tripPath(name));
+    if (!file) return false;
+    int n = 0;
+    while (file.available() && n < car::Drive::MAX_SEGMENTS) {
+        const String line = file.readStringUntil('\n');
+        int context, limit, event, weather, tunnel, left, value, length;
+        if (sscanf(line.c_str(), "%d %d %d %d %d %d %d %d", &context, &limit, &event, &weather, &tunnel, &left, &value, &length) != 8) continue;
+        // un fichier retouche a la main ne doit rien casser
+        if (context < 0 || context > car::HIGHWAY || event < 0 || event > car::ARRIVAL || weather < 0 || weather > car::STORM) continue;
+        loadedTrip[n++] = {uint8_t(context),     uint8_t(constrain(limit, 10, 150)), uint8_t(event), uint8_t(weather),
+                           tunnel != 0,          left != 0,                          uint8_t(constrain(value, 0, 255)),
+                           float(constrain(length, 100, 100000))};
+    }
+    file.close();
+    if (!n) return false;
+    wantLoad = n;
+    for (int i = 0; i < 100 && wantLoad > 0; i++) delay(2);
+    return true;
+}
+
+// Les trajets enregistres ; vrai si l'un d'eux a ete charge. "message" : ce qu'il faut dire sinon
+bool openTrip(AmbientFeeder& ambient, String& message) {
+    String names[MAX_TRIPS];
+    int count = 0;
+    File folder = SD.open(CAR_TRIPS);
+    while (folder && count < MAX_TRIPS) {
+        File file = folder.openNextFile();
+        if (!file) break;
+        const String name = file.name();
+        if (!file.isDirectory() && name.endsWith(".trip")) names[count++] = name.substring(0, name.length() - 5);
+    }
+    folder.close();
+    if (!count) {
+        message = "No saved trip yet : S to save";
+        return false;
+    }
+    std::sort(names, names + count, [](const String& a, const String& b) { return a.compareTo(b) < 0; });
+
+    int chosen = 0, top = 0;
+    bool redraw = true;
+    while (true) {
+        ambient.run();
+        if (redraw) {
+            redraw = false;
+            top = keepVisible(top, chosen, count);
+            fullScreen([&]() {
+                auto& lcd = CardputerWifi::gfx();
+                const int ox = CardputerWifi::dx(), oy = CardputerWifi::dy();
+                lcd.fillRect(ox, oy, 240, 135, BLACK);
+                Widgets::drawHeader("OPEN TRIP", String(chosen + 1) + " / " + String(count));
+                for (int row = 0; row < LIST_ROWS && top + row < count; row++) {
+                    const int y = 24 + 16 * row + oy;
+                    if (top + row == chosen) lcd.fillRoundRect(4 + ox, y - 1, 232, 16, 4, DIM);
+                    lcd.setTextColor(top + row == chosen ? color() : WHITE);
+                    lcd.drawString(names[top + row], 12 + ox, y);
+                }
+                lcd.setTextColor(DARKGREY);
+                lcd.drawString("Enter : OK   Del : Back", 8 + ox, 121 + oy);
+            });
+        }
+        const CardputerWifi::Keys keys = CardputerWifi::readKeys();
+        if (keys.del || keys.esc) return false;
+        for (char c : keys.word) {
+            if (isEscape(c)) return false;
+            if (c == ';') chosen = (chosen + count - 1) % count;
+            else if (c == '.') chosen = (chosen + 1) % count;
+            else continue;
+            redraw = true;
+        }
+        if (keys.enter) {
+            if (loadTrip(names[chosen])) return true;
+            message = "Cannot read this trip";
+            return false;
+        }
+        delay(10);
+    }
+}
+
 void restartTimer() {
     remaining = TIMERS[timer] * 60000UL;
     fade = 1.0f;
@@ -454,11 +738,12 @@ void restartTimer() {
 void loopUi() {
     enum { DRIVE, HELP, OPTIONS, LIST, SOUNDS, VOLUMES } screen = DRIVE;
     uint32_t drawnAt = 0, lastTick = millis(), overlayUntil = 0;
-    int selected = 0, first = 0, listed = -1;
+    int selected = 0, first = 0, listed = -1, picked = 0;
     const char* message = "";
     bool changed = false;
     AmbientFeeder ambient;
     bool fnHeld = false, fnAlone = false;
+    overlay = Overlay::NONE;
     while (true) {
         ambient.run();
         const bool dark = M5Cardputer.Display.getBrightness() == 0;
@@ -471,9 +756,12 @@ void loopUi() {
         fnHeld = fn;
         if (toggle) {
             drive->options.heating = !drive->options.heating;
-            Config::set("carHeatOn", int(drive->options.heating));
-            drawNotice(drive->options.heating ? "Heating : On" : "Heating : Off", drive->options.heating);
+            // enregistre en quittant : ecrire sur la carte maintenant figerait l'image
+            noticeOn = drive->options.heating;
+            noticeText = noticeOn ? "Heating : On" : "Heating : Off";
+            overlay = Overlay::NOTICE;
             overlayUntil = millis() + 1000;
+            drawnAt = 0;
         }
         if (keys.del && screen == DRIVE) return;
         bool back = screen != DRIVE && keys.del, redraw = false;
@@ -535,10 +823,33 @@ void loopUi() {
                     back = true;
                     break;
                 }
-                if (c != ';' && c != '.') continue;
                 int rows[MAX_ROWS];
-                first = constrain(first + (c == ';' ? -1 : 1), 0, max(0, listRows(rows) - LIST_ROWS));
-                drawList(first);
+                const char* note = "";
+                if (c == ';') picked--;
+                else if (c == '.') picked++;
+                else if (strchr("drtwci,/[]", key)) note = editLine(key, picked);
+                else if (key == 's' || key == 'o') {
+                    String said;
+                    if (key == 's') {
+                        said = saveTrip(ambient);
+                    } else if (openTrip(ambient, said)) {  // on repart du debut, sur la route
+                        if (paused && TIMERS[timer] && !remaining) restartTimer();
+                        paused = false;
+                        listed = -1;
+                        back = true;
+                        break;
+                    }
+                    const int lines = listRows(rows);
+                    picked = constrain(picked, 0, lines - 1);
+                    first = keepVisible(first, picked, lines);
+                    listed = drive->current();  // la voiture a pu avancer : le message doit rester
+                    drawList(first, picked, said.c_str());
+                    break;
+                } else continue;
+                const int lines = listRows(rows);
+                picked = constrain(picked, 0, lines - 1);
+                first = keepVisible(first, picked, lines);
+                drawList(first, picked, note);
             } else if (key == 'h') {
                 screen = HELP;
                 drawHelpScreen();
@@ -563,8 +874,11 @@ void loopUi() {
             } else if (key == 'l') {
                 screen = LIST;
                 listed = drive->current();
-                first = listStart();
-                drawList(first);
+                int rows[MAX_ROWS], here = 0;
+                const int lines = listRows(rows, &here);
+                picked = here;
+                first = keepVisible(listStart(), picked, lines);
+                drawList(first, picked, "");
                 break;
             } else {
                 redraw = true;
@@ -586,16 +900,17 @@ void loopUi() {
                                                      : car::CALM;
                     wantWeather = weather;
                     const String text = "Next : " + String(CHANGES[weather]);
-                    drawNotice(text.c_str(), true);
+                    noticeText = text;
+                    noticeOn = true;
+                    overlay = Overlay::NOTICE;
                     overlayUntil = millis() + 1000;
-                    redraw = false;
                 } else if (key == 'c') {
                     stepColor();
                     drawScreen();
                 } else if (c == ';' || c == '.' || c == '-' || c == '=') {
-                    handleCommonKey(c);  // dessine la barre de volume ou la luminosite
+                    handleCommonKey(c);  // regle le volume ou la luminosite
+                    overlay = c == ';' || c == '.' ? Overlay::VOLUME : Overlay::BRIGHTNESS;
                     overlayUntil = millis() + 1000;
-                    redraw = false;
                 }
             }
         }
@@ -608,6 +923,7 @@ void loopUi() {
             // de nouvelles options donnent un nouveau trajet
             if (screen == OPTIONS && changed) wantTrip = true;
             screen = DRIVE;
+            overlay = Overlay::NONE;
             overlayUntil = 0;
             delay(30);  // le temps que le nouveau trajet soit pret
             drawScreen();
@@ -622,15 +938,22 @@ void loopUi() {
         lastTick = now;
 
         if (screen == LIST && drive->current() != listed) {  // la voiture a avance
+            if (drive->current() < listed) {  // nouveau trajet : on repart de la voiture
+                int rows[MAX_ROWS], here = 0;
+                const int lines = listRows(rows, &here);
+                picked = here;
+                first = keepVisible(listStart(), picked, lines);
+            }
             listed = drive->current();
-            drawList(first);
+            drawList(first, picked, "");
         }
         if (screen == DRIVE) {
             if (overlayUntil && now >= overlayUntil) {
                 overlayUntil = 0;
-                drawScreen();
+                overlay = Overlay::NONE;
+                redraw = true;
             }
-            if (!overlayUntil && (redraw || now - drawnAt >= 70)) {
+            if (redraw || now - drawnAt >= 70) {
                 drawnAt = now;
                 drawDrive();
             }
@@ -648,6 +971,14 @@ void runCarTravel() {
         CardputerWifi::showAndWait("Car Travel", "Not enough memory");
         return;
     }
+    // Le ciel suit l'heure : fuseau choisi, et mise a l'heure sans attendre si le Wi-Fi est deja la
+    const String zone = Config::getString("timezone", "CET-1CEST,M3.5.0,M10.5.0/3");
+    if (WiFi.status() == WL_CONNECTED && time(nullptr) <= 1700000000) {
+        configTzTime(zone.c_str(), "pool.ntp.org", "time.google.com");
+    } else {
+        setenv("TZ", zone.c_str(), 1);
+        tzset();
+    }
     drive = memory.get();
     drive->options = loadOptions();
     drive->begin(esp_random());
@@ -655,6 +986,8 @@ void runCarTravel() {
     restartTimer();
     paused = stopRequested = false;
     wantTrip = wantSkip = false;
+    wantLoad = 0;
+    wantEdit = -1;
     wantWeather = -1;
     worst = 0;
     taskDone = false;
@@ -662,6 +995,9 @@ void runCarTravel() {
     const uint32_t gaps = out.getGaps();
     if (xTaskCreatePinnedToCore(audioTask, "car", 8192, nullptr, 2, nullptr, PRO_CPU_NUM) == pdPASS) {
         loopUi();
+        if (drive->options.heating != bool(Config::getInt("carHeatOn", 1))) {
+            Config::set("carHeatOn", int(drive->options.heating));
+        }
         stopRequested = true;
         while (!taskDone) delay(10);
         Serial.printf("car: worst block %u us (budget 11600), %u gaps\n", (unsigned)worst.load(),

@@ -82,5 +82,6 @@ Composer l'image dans un `M5Canvas` puis l'envoyer d'un coup (double tampon). Co
 
 ## État des mesures
 
-Les gains du direct dans le tampon et de la tâche audio de Fireworks sont attendus mais **pas encore mesurés** :
-compléter cette note avec les résultats de `/zab/fireworks-bench.txt`.
+Sur l’appareil, Fireworks ramait et est devenu fluide une fois le son déplacé sur l’autre cœur et le dessin écrit
+directement dans le tampon : la cause principale était très probablement le son et l’image sur le même cœur. Les
+deux changements ont été installés ensemble, sans chiffres avant et après.

@@ -1,4 +1,5 @@
-// zab-os : le menu des applis du Cardputer, en tuiles. Aucune connexion au demarrage.
+// zab-os : le menu des applis du Cardputer, en tuiles. Le WiFi est connecte au lancement ; sans lui (mode
+// local), les applis declarees "online" sont cachees
 #include <M5Cardputer.h>
 #include <CardputerWifiUI.h>
 
@@ -20,21 +21,27 @@ struct Node {
     Node* items;
     int count;
     int selected;  // choix retenu dans le dossier
+    bool wifi;     // l'appli ne sert a rien sans WiFi
 };
 
 template <int N>
 constexpr Node folder(const char* name, Icon icon, Node (&items)[N]) {
-    return {name, icon, nullptr, items, N, 0};
+    return {name, icon, nullptr, items, N, 0, false};
 }
 
+// Chaque appli se declare ici : app() marche sans WiFi, online() en a besoin
 constexpr Node app(const char* name, Icon icon, void (*run)()) {
-    return {name, icon, run, nullptr, 0, 0};
+    return {name, icon, run, nullptr, 0, 0, false};
+}
+
+constexpr Node online(const char* name, Icon icon, void (*run)()) {
+    return {name, icon, run, nullptr, 0, 0, true};
 }
 
 void assistantHub();  // l'assistant, et les applis qu'il ouvre
 
 Node PLAYER[] = {
-    app("Web Radio", radioIcon, [] { if (ensureWifi()) runWebRadio(); }),
+    online("Web Radio", radioIcon, [] { if (ensureWifi()) runWebRadio(); }),
     app("Music Player", musicIcon, runMusicPlayer),
 };
 Node AUDIO_TOOLS[] = {
@@ -44,18 +51,23 @@ Node AUDIO_TOOLS[] = {
 };
 Node FUN[] = {
     app("Sound Box", soundboxIcon, runSoundBox),
+    app("Moo Box", mooIcon, runMooBox),
 };
 Node GUITAR[] = {
     app("Guitar Tuner", tunerIcon, runTuner),
     app("Metronome", metronomeIcon, runMetronome),
+};
+Node RELAXATION[] = {
+    app("Relax", relaxIcon, runRelax),
+    app("Car Travel", carIcon, runCarTravel),
+    app("Fireworks", fireworksIcon, runFireworks),
 };
 Node AUDIO[] = {
     folder("Player", playerFolderIcon, PLAYER),
     folder("Tools", audioToolsFolderIcon, AUDIO_TOOLS),
     folder("Fun", funFolderIcon, FUN),
     folder("Guitar", guitarFolderIcon, GUITAR),
-    app("Relax", relaxIcon, runRelax),
-    app("Car Travel", carIcon, runCarTravel),
+    folder("Relaxation", relaxFolderIcon, RELAXATION),
 };
 Node PC[] = {
     app("Keyboard", keyboardIcon, runKeyboard),
@@ -74,28 +86,36 @@ Node TOOLS[] = {
 };
 Node GAME[] = {
     app("Dice", diceIcon, runDice),
+    app("PassBomb", bombIcon, runPassBomb),
+    app("Marble Maze", mazeIcon, runMarbleMaze),
+    app("Tightrope", ropeIcon, runTightrope),
+    app("Brick Breaker", bricksIcon, runBricks),
+    app("Echo", echoIcon, runEcho),
+    app("Vocalize", vocalizeIcon, runVocalize),
+    app("Reflex Duel", duelIcon, runReflexDuel),
+    app("Word Rain", rainIcon, runWordRain),
 };
 Node CLOCK[] = {
     app("Alarm", alarmIcon, runAlarm),
     app("Countdown", countdownIcon, runCountdown),
     app("Stopwatch", stopwatchIcon, runStopwatch),
     app("Pomodoro", pomodoroIcon, runPomodoro),
-    app("World Clock", globeIcon, [] { if (ensureWifi()) runWorldClock(); }),
+    online("World Clock", globeIcon, [] { if (ensureWifi()) runWorldClock(); }),
     app("Days Left", daysIcon, runDaysLeft),
     app("Calendar", calendarIcon, runCalendar),
 };
 Node SETTINGS[] = {
     app("Wi-Fi Setup", wifiIcon, runWifiSetup),
-    app("Wi-Fi Transfer", transferIcon, [] { if (ensureWifi()) runTransfer(); }),
+    online("Wi-Fi Transfer", transferIcon, [] { if (ensureWifi()) runTransfer(); }),
     app("USB Drive", usbIcon, runUsbDrive),
     app("Charge", chargeIcon, runCharge),
 };
 Node SERVICE[] = {
-    app("Weather", weatherIcon, [] { if (ensureWifi()) runWeather(); }),
+    online("Weather", weatherIcon, [] { if (ensureWifi()) runWeather(); }),
 };
 Node TOP[] = {
     folder("Audio", audioFolderIcon, AUDIO),
-    app("Assistant", assistantIcon, assistantHub),
+    online("Assistant", assistantIcon, assistantHub),
     folder("Tools", toolsFolderIcon, TOOLS),
     folder("Clock", clockFolderIcon, CLOCK),
     folder("Game", gameFolderIcon, GAME),
@@ -154,10 +174,45 @@ int depth = 0;
 Node& current() { return *path[depth]; }
 Node& chosen() { return current().items[current().selected]; }
 
+bool localMode = false;  // lance sans WiFi : les applis "online" sont cachees
+
+// Une connexion obtenue depuis (Wi-Fi Setup) met fin au mode local
+bool offline() {
+    if (localMode && WiFi.status() == WL_CONNECTED) localMode = false;
+    return localMode;
+}
+
+bool shown(const Node& node) {
+    if (!offline()) return true;
+    for (int i = 0; i < node.count; i++) {
+        if (shown(node.items[i])) return true;  // un dossier : s'il lui reste quelque chose
+    }
+    return !node.items && !node.wifi;
+}
+
+// Les entrees montrees du dossier courant ; le choix passe sur l'une d'elles
+std::vector<int> listed() {
+    std::vector<int> found;
+    for (int i = 0; i < current().count; i++) {
+        if (shown(current().items[i])) found.push_back(i);
+    }
+    for (int i : found) {
+        if (i >= current().selected) {
+            current().selected = i;
+            return found;
+        }
+    }
+    if (!found.empty()) current().selected = found.back();
+    return found;
+}
+
+int place(const std::vector<int>& entries) {
+    return std::find(entries.begin(), entries.end(), current().selected) - entries.begin();
+}
+
 // A trois entrees ou plus, le menu boucle ; en dessous il s'arrete aux bouts,
 // pour ne pas montrer deux fois la meme tuile
-bool loops() { return current().count >= 3; }
-int wrap(int index) { return (index % current().count + current().count) % current().count; }
+bool loops(const std::vector<int>& entries) { return entries.size() >= 3; }
 
 // Trois tuiles, celle du milieu etant choisie
 constexpr int PITCH = 80, SIDE = 68;
@@ -168,12 +223,14 @@ constexpr int NAME_Y = 112;
 void drawTiles(lgfx::LGFXBase& g, int top, int shift) {
     const uint16_t tint = Player::color();
     g.fillRect(0, top, 240, BAND_H, BLACK);
+    const std::vector<int> entries = listed();
+    const int count = entries.size(), at = place(entries);
     for (int k = -2; k <= 2; k++) {
         const int x = 120 + k * PITCH + shift;
         if (x < -PITCH / 2 || x > 240 + PITCH / 2) continue;
-        const int index = current().selected + k;
-        if (!loops() && (index < 0 || index >= current().count)) continue;
-        const Node& node = current().items[wrap(index)];
+        const int index = at + k;
+        if (!count || (!loops(entries) && (index < 0 || index >= count))) continue;
+        const Node& node = current().items[entries[(index % count + count) % count]];
         const bool centre = abs(x - 120) < PITCH / 2;
         const uint16_t paper = centre ? tint : BLACK;
         g.fillRoundRect(x - SIDE / 2, top, SIDE, SIDE, 10, paper);
@@ -195,6 +252,10 @@ void drawName() {
         lcd.setFont(&fonts::FreeSansBold9pt7b);
         lcd.setTextColor(WHITE);
         lcd.drawCentreString(chosen().name, 120, top);
+        if (chosen().wifi) {  // petites barres apres le nom : cette appli a besoin du WiFi
+            const int x = 126 + lcd.textWidth(chosen().name) / 2;
+            for (int i = 0; i < 3; i++) lcd.fillRect(x + i * 4, top + 11 - i * 3, 3, 4 + i * 3, DARKGREY);
+        }
         lcd.setFont(&fonts::Font2);
     });
 }
@@ -276,6 +337,7 @@ void drawMenu() {
     lcd.setTextColor(Player::color());
     String title = depth ? "" : ROOT.name;
     for (int i = 1; i <= depth; i++) title += String(i > 1 ? " > " : "") + path[i]->name;
+    if (!depth && offline()) title += " : local";
     lcd.drawString(title, 8, 2);
     if (batteryLevel() >= 0) {  // la place permet ici le chiffre
         lcd.setTextColor(DARKGREY);
@@ -283,6 +345,7 @@ void drawMenu() {
     }
     drawWifiIcon();
     lcd.drawFastHLine(0, 20, 240, 0x3186);
+    listed();  // le choix doit etre montre avant d'ecrire son nom
     drawName();
     showTiles(0);
 }
@@ -316,6 +379,47 @@ bool ensureWifi() {
     }
     WiFi.setSleep(false);
     return true;
+}
+
+// Au lancement : le code PIN une fois, et le WiFi est connecte pour toutes les applis. Sans connexion, on
+// propose sa configuration ; la quitter (Esc) ouvre le menu en mode local
+void startWifi() {
+    CardputerWifi::clearEscape();
+    localMode = true;  // jusqu'a preuve du contraire : la connexion l'annule
+    if (!CardputerWifi::beginSD()) return;
+    // Le PC doit pouvoir lire la carte pendant ces ecrans (verification d'une installation)
+    CardputerWifi::setIdle([] { SerialLink::poll(); });
+    if (!CardputerWifi::hasPin()) {
+        setupWifiAtStart();
+    } else if (CardputerWifi::promptUnlock(false, "Enter : OK    Esc : Skip")) {
+        // Aucun reseau, ou aucun qui reponde : on le regle, ou on passe en local
+        if (CardputerWifi::load().empty() || !CardputerWifi::autoConnect()) setupWifiAtStart();
+    }
+    CardputerWifi::setIdle(nullptr);
+    CardputerWifi::clearEscape();
+}
+
+// zab-os redemarre parfois de lui-meme (USB, bluetooth) : la cle passe par la memoire RTC, jamais par la
+// flash ni la carte, et en est effacee au lancement suivant. Une extinction la perd : le code est redemande
+constexpr uint32_t OWN_RESTART = 0x5AB0B007, WITH_KEY = 0x5AB0CE11;
+RTC_NOINIT_ATTR uint32_t ownRestart;
+RTC_NOINIT_ATTR uint8_t keptKey[32];
+RTC_NOINIT_ATTR uint8_t keptLocal;
+
+void keepSession() {  // appele par ESP.restart()
+    ownRestart = CardputerWifi::copyKey(keptKey) ? WITH_KEY : OWN_RESTART;
+    keptLocal = localMode;
+}
+
+// Vrai si zab-os vient de redemarrer de lui-meme : rien a redemander
+bool resumeSession() {
+    const bool own = esp_reset_reason() == ESP_RST_SW && (ownRestart == OWN_RESTART || ownRestart == WITH_KEY);
+    if (own && ownRestart == WITH_KEY) CardputerWifi::restoreKey(keptKey);
+    if (own) localMode = keptLocal == 1;
+    ownRestart = 0;
+    volatile uint8_t* wipe = keptKey;
+    for (size_t i = 0; i < sizeof(keptKey); i++) wipe[i] = 0;
+    return own;
 }
 
 void chooseWifi() {
@@ -369,12 +473,13 @@ void drawBatteryIcon(int32_t tint) {
     const int level = batteryLevel();
     if (level < 0) return;
     auto& g = CardputerWifi::gfx();
+    const int x = CardputerWifi::dx(), y = CardputerWifi::dy();  // image composee par bandes
     const uint16_t ink = tint >= 0 ? tint : level <= 15 ? RED : WHITE;
     const uint16_t edge = tint >= 0 ? tint : DARKGREY;
-    g.drawRect(190, 4, 20, 10, edge);
-    g.fillRect(210, 7, 2, 4, edge);
-    g.fillRect(192, 6, 16, 6, BLACK);
-    g.fillRect(192, 6, max(1, min(level, 100) * 16 / 100), 6, ink);
+    g.drawRect(190 + x, 4 + y, 20, 10, edge);
+    g.fillRect(210 + x, 7 + y, 2, 4, edge);
+    g.fillRect(192 + x, 6 + y, 16, 6, BLACK);
+    g.fillRect(192 + x, 6 + y, max(1, min(level, 100) * 16 / 100), 6, ink);
 }
 
 void drawWifiIcon(int32_t tint) {
@@ -385,13 +490,14 @@ void drawWifiIcon(int32_t tint) {
         level = rssi >= -55 ? 4 : rssi >= -67 ? 3 : rssi >= -75 ? 2 : 1;
     }
     for (int i = 0; i < 4; i++) {
-        CardputerWifi::gfx().fillRect(216 + i * 5, 13 - i * 3, 3, 3 + i * 3,
+        CardputerWifi::gfx().fillRect(216 + i * 5 + CardputerWifi::dx(), 13 - i * 3 + CardputerWifi::dy(), 3, 3 + i * 3,
                                      i < level ? (tint >= 0 ? tint : WHITE) : (tint >= 0 ? BLACK : 0x3186));
     }
 }
 
 void setup() {
     M5Cardputer.begin(M5.config(), true);
+    esp_register_shutdown_handler(keepSession);
     SerialLink::begin();
     CardputerWifi::setLandscape();
     M5Cardputer.Display.setFont(&fonts::Font2);
@@ -410,7 +516,9 @@ void loop() {
         first = false;
         const bool back = esp_reset_reason() == ESP_RST_SW && comeBack == BACK_TO_ASSISTANT && restartedOnExit();
         comeBack = 0;
+        const bool again = resumeSession();
         if (back) launch(assistantHub);
+        else if (!again) startWifi();
     }
     SerialLink::poll();  // le PC lit ou ecrit la carte SD
     static uint32_t shownUntil = 0;  // fin d'affichage de la luminosite
@@ -442,10 +550,11 @@ void loop() {
         }
         if (c != ',' && c != '/') continue;
         const int step = c == '/' ? 1 : -1;
-        const int next = current().selected + step;
-        if (!loops() && (next < 0 || next >= current().count)) continue;
+        const std::vector<int> entries = listed();
+        const int count = entries.size(), next = place(entries) + step;
+        if (!count || (!loops(entries) && (next < 0 || next >= count))) continue;
         shownUntil = 0;
-        current().selected = wrap(next);
+        current().selected = entries[(next + count) % count];
         drawName();
         showTiles(step);
     }

@@ -5,6 +5,7 @@ Copier le dossier `zab/` à la racine de la carte (lecteur de cartes, ou `USB Dr
 | Dossier | Contenu | Appli |
 |---|---|---|
 | `zab/car/` | sons d'ambiance, fabriqués par `tools/car_sounds.py` | Car Travel |
+| `zab/moobox/` | vache, canard et cochon, tirés de [BigSoundBank](https://bigsoundbank.com) (CC0) et raccourcis | Moo Box |
 | `zab/radio/` | listes de stations | Web Radio |
 | `zab/remote/` | codes de télécommande | TV Remote |
 | `zab/soundbox/` | bruitages, fabriqués par `tools/make_sounds.py` | Sound Box |

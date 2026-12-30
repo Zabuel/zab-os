@@ -14,7 +14,9 @@ struct View {
     int metres = 500, limit = 50;
     bool aheadLeft = false, tunnel = false, waiting = false, green = false;
     int hold = -1;        // avancement de la manoeuvre en cours, 0 a 1000
-    bool day = false;  // ciel bleu (meteo "Sunny")
+    float hour = 13;     // heure locale, 0 a 24 : la place du soleil et la clarte
+    int yearDay = 0;     // jour de l'annee, pour la duree du jour
+    bool dst = false;    // heure d'ete
     int car[6] = {};
     float carAt[6] = {};  // metres devant nous
     float travelled = 0;  // metres parcourus, pour faire defiler le decor
@@ -28,7 +30,159 @@ constexpr uint16_t SKY = 0x0845, GRASS = 0x0961, ASPHALT = 0x2124, LINE = 0xC618
                    RED_ = 0xE0E3, GREEN_ = 0x07E0, GREY = 0x7BEF, DARK = 0x39E7, BLUE = 0x1A9C, TRUNK = 0x6A45,
                    LEAF = 0x2444, LEAF2 = 0x1B23, LIT = 0xFE8A, WALL1 = 0x2945, WALL2 = 0x18C3;
 constexpr int HORIZON = 52, BOTTOM = 112;
-constexpr uint16_t DAY_SKY = 0x5D3C, DAY_GRASS = 0x1B02;
+
+// ------------------------------------------------------------ heure et ciel
+
+// Ou l'on en est du jour, en France : midi solaire vers 12 h 50 (13 h 50 l'ete), et des
+// jours d'environ 8 h 20 en decembre a 16 h en juin
+struct Daylight {
+    float edge;      // heures qui separent du lever ou du coucher ; negatif la nuit
+    float light;     // 0 la nuit, 1 en plein jour
+    float twilight;  // 1 au plus fort de l'aube ou du crepuscule
+    float progress;  // course du soleil, ou de la lune la nuit : 0 a gauche, 1 a droite
+    bool morning;
+};
+
+inline float unit(float x) { return x < 0 ? 0 : x > 1 ? 1 : x; }
+
+inline Daylight daylight(float hour, int yearDay, bool dst) {
+    const float noon = 12.85f + (dst ? 1 : 0), half = 6.1f + 1.95f * cosf(6.2832f * (yearDay - 172) / 365);
+    float from = hour - noon;
+    if (from > 12) from -= 24;
+    if (from < -12) from += 24;
+    Daylight d;
+    d.edge = half - fabsf(from);
+    d.light = unit((d.edge + 0.6f) / 1.6f);
+    d.twilight = unit(1.3f * (1 - fabsf(d.edge - 0.15f) / 1.2f));
+    d.morning = from < 0;
+    if (d.edge >= -0.25f) d.progress = unit((from + half) / (2 * half));
+    else d.progress = unit((from > 0 ? from - half : from + 24 - half) / (24 - 2 * half));
+    return d;
+}
+
+struct Rgb {
+    float r, g, b;
+};
+inline Rgb mix(const Rgb& a, const Rgb& b, float t) { return {a.r + (b.r - a.r) * t, a.g + (b.g - a.g) * t, a.b + (b.b - a.b) * t}; }
+inline uint16_t pack(const Rgb& c) {
+    const int r = c.r < 0 ? 0 : c.r > 255 ? 255 : int(c.r), g = c.g < 0 ? 0 : c.g > 255 ? 255 : int(c.g);
+    const int b = c.b < 0 ? 0 : c.b > 255 ? 255 : int(c.b);
+    return uint16_t((r >> 3) << 11 | (g >> 2) << 5 | (b >> 3));
+}
+inline Rgb unpack(uint16_t c) { return {float(c >> 11) * 255 / 31, float((c >> 5) & 63) * 255 / 63, float(c & 31) * 255 / 31}; }
+
+// Haut, milieu et bas du ciel : clair, pluie, orage ; la nuit, le jour, a l'aube, au couchant
+struct Stops {
+    Rgb top, middle, low;
+};
+inline Stops skyStops(const Daylight& d, int weather) {
+    static const Stops NIGHT[] = {{{2, 4, 24}, {8, 12, 40}, {18, 22, 58}},
+                                  {{26, 28, 38}, {34, 36, 48}, {44, 46, 58}},
+                                  {{10, 10, 16}, {18, 18, 26}, {30, 28, 38}}};
+    static const Stops DAY[] = {{{50, 120, 225}, {105, 175, 245}, {180, 225, 250}},
+                                {{160, 170, 182}, {182, 190, 200}, {208, 212, 218}},
+                                {{58, 62, 74}, {78, 82, 94}, {108, 110, 120}}};
+    static const Stops DAWN[] = {{{120, 125, 210}, {245, 165, 205}, {255, 218, 165}},
+                                 {{135, 130, 165}, {190, 160, 180}, {228, 192, 180}},
+                                 {{52, 44, 78}, {100, 70, 100}, {158, 108, 112}}};
+    static const Stops DUSK[] = {{{75, 40, 125}, {222, 85, 145}, {255, 148, 62}},
+                                 {{105, 85, 130}, {165, 115, 140}, {215, 155, 135}},
+                                 {{45, 28, 64}, {92, 48, 82}, {160, 84, 70}}};
+    const int w = weather == STORM ? 2 : weather == DRIZZLE ? 1 : 0;
+    const Stops& glow = d.morning ? DAWN[w] : DUSK[w];
+    Stops s = {mix(NIGHT[w].top, DAY[w].top, d.light), mix(NIGHT[w].middle, DAY[w].middle, d.light),
+               mix(NIGHT[w].low, DAY[w].low, d.light)};
+    s = {mix(s.top, glow.top, d.twilight), mix(s.middle, glow.middle, d.twilight), mix(s.low, glow.low, d.twilight)};
+    return s;
+}
+inline Rgb skyAt(const Stops& s, int y) {  // y : ligne de l'ecran entre 30 et l'horizon
+    const float t = unit((y - 30) / float(HORIZON - 31));
+    return t < 0.55f ? mix(s.top, s.middle, t / 0.55f) : mix(s.middle, s.low, (t - 0.55f) / 0.45f);
+}
+
+// Le ciel : degrade, etoiles, soleil ou lune, nuages. Le sol, dessine ensuite, cache le bas
+template <class G>
+void sky(G& g, const Daylight& d, int weather, int ox, int oy) {
+    const Stops s = skyStops(d, weather);
+    for (int y = 30; y < HORIZON; y += 2) g.fillRect(ox, y + oy, 240, 2, pack(skyAt(s, y)));
+    const bool clear = weather != DRIZZLE && weather != STORM;
+    if (clear) {
+        if (d.light < 0.5f) {
+            for (int i = 0; i < 22; i++) {
+                const int x = (i * 71 + 13) % 240, y = 32 + (i * 37) % 18;
+                g.drawPixel(x + ox, y + oy, pack(mix({200, 205, 225}, skyAt(s, y), d.light * 2)));
+            }
+        }
+        if (d.edge >= -0.25f) {
+            const float high = sinf(3.14159f * d.progress);
+            const int x = 52 + int(172 * d.progress);
+            const int y = HORIZON + 1 - int(15 * sqrtf(high > 0 ? high : 0)) + (d.edge < 0 ? int(-d.edge * 16) : 0);
+            const Rgb sun = mix({255, 105, 70}, {255, 238, 120}, unit(d.edge / 1.8f));
+            if (d.twilight > 0.1f) {  // halo
+                g.fillCircle(x + ox, y + oy, 11, pack(mix(skyAt(s, y), sun, 0.25f)));
+                g.fillCircle(x + ox, y + oy, 8, pack(mix(skyAt(s, y), sun, 0.5f)));
+            }
+            g.fillCircle(x + ox, y + oy, 5, pack(sun));
+        } else {
+            const int x = 52 + int(172 * d.progress), y = 50 - int(13 * sinf(3.14159f * d.progress));
+            g.fillCircle(x + ox, y + oy, 5, pack({235, 232, 200}));
+            g.fillCircle(x + 3 + ox, y - 2 + oy, 5, pack(skyAt(s, y - 2)));  // croissant
+        }
+    }
+    // Nuages : roses et violets a l'aube et au couchant, gris quand il pleut
+    if (clear && d.twilight < 0.15f) return;
+    Rgb top, under;
+    if (clear) {
+        top = d.morning ? Rgb{255, 196, 215} : Rgb{255, 128, 150};
+        under = d.morning ? Rgb{190, 160, 225} : Rgb{130, 66, 150};
+        top = mix(skyAt(s, 38), top, d.twilight);
+        under = mix(skyAt(s, 38), under, d.twilight);
+    } else {
+        top = mix(s.top, weather == STORM ? Rgb{20, 20, 30} : Rgb{255, 255, 255}, weather == STORM ? 0.45f : 0.3f);
+        under = mix(s.top, {0, 0, 0}, 0.2f);
+    }
+    static const int16_t CLOUDS[][3] = {{58, 36, 30}, {118, 43, 22}, {168, 33, 36}, {214, 45, 18}, {12, 32, 34}};
+    const int count = clear ? 4 : 5;
+    for (int i = 0; i < count; i++) {
+        const int x = CLOUDS[i][0] + ox, y = CLOUDS[i][1] + oy, w = CLOUDS[i][2];
+        g.fillRect(x + w / 4, y - 2, w / 2, 2, pack(top));
+        g.fillRect(x, y, w, 2, pack(top));
+        g.fillRect(x + w / 6, y + 2, w - w / 4, 2, pack(under));
+    }
+}
+
+// Le decor passe par ici : clair et vif le jour, sombre la nuit, rechauffe a l'aube et au soir.
+// Ce qui eclaire (feux, neons, couleur choisie) reste tel quel
+template <class G>
+struct Shade {
+    G& g;
+    Daylight d;
+    int weather;
+    uint16_t accent;
+    bool windows;  // les fenetres et lampadaires (LIT) s'eteignent le jour
+
+    uint16_t tone(uint16_t c) const {
+        if (c == BLACK_ || c == RED_ || c == GREEN_ || c == accent) return c;
+        if (c == LIT) return windows && d.light > 0.6f ? pack({105, 135, 160}) : c;
+        const float power = weather == STORM ? 0.35f : weather == DRIZZLE ? 0.65f : 1;
+        Rgb out = unpack(c);
+        if (c == GRASS) {
+            out = mix(out, {70, 150, 55}, d.light * power);
+        } else {
+            const float gain = 1 + 0.9f * d.light * power, lift = 18 * d.light * power;
+            out = {out.r * gain + lift, out.g * gain + lift, out.b * gain + lift};
+        }
+        out = mix(out, d.morning ? Rgb{215, 140, 165} : Rgb{230, 105, 70}, 0.22f * d.twilight * power);
+        return pack(out);
+    }
+    void fillRect(int x, int y, int w, int h, uint16_t c) { g.fillRect(x, y, w, h, tone(c)); }
+    void fillTriangle(int x0, int y0, int x1, int y1, int x2, int y2, uint16_t c) { g.fillTriangle(x0, y0, x1, y1, x2, y2, tone(c)); }
+    void fillCircle(int x, int y, int r, uint16_t c) { g.fillCircle(x, y, r, tone(c)); }
+    void fillEllipse(int x, int y, int rx, int ry, uint16_t c) { g.fillEllipse(x, y, rx, ry, tone(c)); }
+    void fillArc(int x, int y, int r0, int r1, float a0, float a1, uint16_t c) { g.fillArc(x, y, r0, r1, a0, a1, tone(c)); }
+    void drawLine(int x0, int y0, int x1, int y1, uint16_t c) { g.drawLine(x0, y0, x1, y1, tone(c)); }
+    void drawWideLine(int x0, int y0, int x1, int y1, float r, uint16_t c) { g.drawWideLine(x0, y0, x1, y1, r, tone(c)); }
+};
 
 // Un meme objet a la meme apparence d'une image a l'autre
 inline uint32_t hash(int n) {
@@ -275,11 +429,10 @@ void events(G& g, L label, const View& v, const Road& road, int ox, int oy) {
 // L'entree du tunnel, percee dans la colline
 template <class G>
 void portal(G& g, const View& v, const Road& road, int ox, int oy) {
-    const uint16_t ground = v.day ? DAY_GRASS : GRASS;
     const float t = depth(float(v.metres), 25);
     const int y = road.y(t), middle = road.middle(t), r = road.half(t) + 4 + int(10 * t);
     g.fillEllipse(middle + ox, y + oy, r * 2 + 30, r + 12 + int(14 * t), 0x1A43);
-    g.fillRect(ox, y + oy, 240, BOTTOM - y, ground);
+    g.fillRect(ox, y + oy, 240, BOTTOM - y, GRASS);
     g.fillArc(middle + ox, y + oy, r + 3, 0, 180, 360, GREY);
     g.fillArc(middle + ox, y + oy, r, 0, 180, 360, BLACK_);
     for (int yy = y; yy < BOTTOM; yy += 2) {  // la route repasse devant
@@ -304,7 +457,8 @@ void vault(G& g, const View& v, const Road& road, int ox, int oy) {
     }
     const float end = depth(v.metres < 160 ? float(v.metres) : 160.0f);
     const int ex = road.middle(end), ey = road.y(end), er = int(road.half(end) * 1.3f) + 2;
-    g.fillArc(ex + ox, ey + oy, er, 0, 180, 360, v.metres < 160 ? 0x3A0F : BLACK_);  // la nuit au bout
+    const Stops out = skyStops(daylight(v.hour, v.yearDay, v.dst), v.weather);  // le ciel au bout
+    g.fillArc(ex + ox, ey + oy, er, 0, 180, 360, v.metres < 160 ? pack(out.low) : BLACK_);
     if (v.metres < 160) g.drawArc(ex + ox, ey + oy, er + 1, er, 180, 360, LINE);
 }
 
@@ -484,7 +638,9 @@ void crossings(G& g, const View& v, const Road& road, int ox, int oy) {
 template <class G, class L>
 void drawView(G& g, L label, const View& v, int ox, int oy) {
     using namespace view;
-    if (v.ahead == ROUNDABOUT && (v.hold >= 0 || v.metres < 40)) return roundabout(g, label, v, ox, oy);
+    const Daylight day = daylight(v.hour, v.yearDay, v.dst);
+    Shade<G> land{g, day, v.weather, v.accent, true}, cars{g, day, v.weather, v.accent, false};
+    if (v.ahead == ROUNDABOUT && (v.hold >= 0 || v.metres < 40)) return roundabout(land, label, v, ox, oy);
 
     Road road{0};
     if (v.ahead == TURN && v.metres < 150) road.bend = (v.aheadLeft ? -1 : 1) * 110.0f * (150 - v.metres) / 150;
@@ -492,20 +648,23 @@ void drawView(G& g, L label, const View& v, int ox, int oy) {
     if (v.tunnel) {
         vault(g, v, road, ox, oy);
     } else {
-        g.fillRect(ox, 30 + oy, 240, HORIZON - 30, v.day ? DAY_SKY : SKY);
-        g.fillRect(ox, HORIZON + oy, 240, BOTTOM - HORIZON, v.day ? DAY_GRASS : GRASS);
-        if (v.weather == CALM && !v.day) {  // etoiles
-            for (int i = 0; i < 14; i++) g.drawPixel((i * 71 + 13) % 240 + ox, 32 + (i * 37) % 18 + oy, LINE);
-        }
+        sky(g, day, v.weather, ox, oy);
+        land.fillRect(ox, HORIZON + oy, 240, BOTTOM - HORIZON, GRASS);
     }
     for (int y = HORIZON; y < BOTTOM; y += 2) {
         const float t = float(y - HORIZON) / (BOTTOM - HORIZON);
         const int middle = road.middle(t), half = road.half(t);
-        g.fillRect(middle - half + ox, y + oy, 2 * half, 2, ASPHALT);
-        g.fillRect(middle - half + ox, y + oy, 2, 2, LINE);
-        g.fillRect(middle + half - 2 + ox, y + oy, 2, 2, LINE);
+        if (v.tunnel) {
+            g.fillRect(middle - half + ox, y + oy, 2 * half, 2, ASPHALT);
+            g.fillRect(middle - half + ox, y + oy, 2, 2, LINE);
+            g.fillRect(middle + half - 2 + ox, y + oy, 2, 2, LINE);
+        } else {
+            land.fillRect(middle - half + ox, y + oy, 2 * half, 2, ASPHALT);
+            land.fillRect(middle - half + ox, y + oy, 2, 2, LINE);
+            land.fillRect(middle + half - 2 + ox, y + oy, 2, 2, LINE);
+        }
     }
-    if (!v.tunnel && v.context == COUNTRY) junctions(g, v, road, ox, oy);
+    if (!v.tunnel && v.context == COUNTRY) junctions(land, v, road, ox, oy);
 
     // Pointilles du milieu
     const int first = int(v.travelled / 10);
@@ -516,25 +675,27 @@ void drawView(G& g, L label, const View& v, int ox, int oy) {
         g.drawWideLine(road.middle(t) + ox, road.y(t) + oy, road.middle(t2) + ox, road.y(t2) + oy, 0.4f + 2.0f * t, LINE);
     }
 
-    if (!v.tunnel) crossings(g, v, road, ox, oy);
+    if (!v.tunnel) crossings(land, v, road, ox, oy);
 
     if (v.tunnel) {
         lamps(g, v, road, ox, oy);
     } else {
         const bool entering = v.ahead == TUNNEL && v.metres < 220;
-        if (entering) portal(g, v, road, ox, oy);
+        if (entering) portal(land, v, road, ox, oy);
         View shown = v;
         if (entering) shown.travelled = v.travelled;
-        scenery(g, shown, road, ox, oy);
+        scenery(land, shown, road, ox, oy);
         if (v.context == COUNTRY) junctionSigns(g, v, road, ox, oy);
         if (v.context == HIGHWAY && !entering && v.ahead != TOLL) gantry(g, label, v, road, ox, oy);
         events(g, label, v, road, ox, oy);
-        traffic(g, v, road, ox, oy);
+        traffic(cars, v, road, ox, oy);
         if (v.weather == DRIZZLE || v.weather == STORM) {
             const int drops = v.weather == STORM ? 45 : 18;
             for (int i = 0; i < drops; i++) {
                 const int x = (i * 53 + v.now / 40) % 240, y = 30 + (i * 29 + v.now / 6) % (BOTTOM - 36);
-                g.drawLine(x + ox, y + oy, x - 2 + ox, y + 5 + oy, 0x52AA);
+                // claires sur un ciel sombre, bleutees sur un ciel clair
+                const uint16_t ink = v.weather == STORM ? 0xAE1B : day.light > 0.5f ? 0x5352 : 0x7C53;
+                g.drawLine(x + ox, y + oy, x - 2 + ox, y + 5 + oy, ink);
             }
         }
     }

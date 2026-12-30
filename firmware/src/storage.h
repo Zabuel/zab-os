@@ -8,5 +8,6 @@
 #define ZAB_SOUNDFONT "/zab/soundfont"
 #define ZAB_REMOTE "/zab/remote"
 #define ZAB_SOUNDBOX "/zab/soundbox"
+#define ZAB_MOOBOX "/zab/moobox"
 #define ZAB_NOTEPAD "/zab/notepad"
 #define ZAB_ASSISTANT "/zab/assistant"

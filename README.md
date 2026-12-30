@@ -10,23 +10,27 @@
 
 ## zab-os (`firmware/`)
 
-Un seul firmware avec tout : au démarrage, un menu en tuiles (sans connexion), rangé en dossiers.
+Un seul firmware avec tout : au démarrage, un menu en tuiles, rangé en dossiers.
 `←→` choisit, Entrée ouvre un dossier ou lance une appli, `↓` ouvre aussi un dossier (marqué d'une
 petite flèche), `↑` ou Del remonte d'un niveau, Esc revient au premier niveau. `-` / `=` règlent la
-luminosité, `C` change la couleur, `H` affiche l'aide. Le Wi-Fi n'est connecté que quand une appli en a
-besoin.
+luminosité, `C` change la couleur, `H` affiche l'aide.
+
+Au lancement, le code PIN est demandé une fois et le Wi-Fi est connecté pour toutes les applis. Sans réseau qui
+réponde, la configuration du Wi-Fi s'ouvre ; `Esc` la passe (comme à la demande du code) : c'est le **mode local**,
+où les applis qui ont besoin du Wi-Fi sont cachées. Elles portent de petites barres à côté de leur nom : Web Radio,
+Assistant, World Clock, Wi-Fi Transfer et Weather. Elles reviennent dès qu'une connexion est établie.
 
 | Dossier | Applis |
 |---|---|
 | Audio > Player | Web Radio, Music Player |
 | Audio > Tools | Voice Memo, Sound Meter, Morse |
-| Audio > Fun | Sound Box |
+| Audio > Fun | Sound Box, Moo Box |
 | Audio > Guitar | Guitar Tuner, Metronome |
-| Audio | Relax, Car Travel |
+| Audio > Relaxation | Relax, Car Travel, Fireworks |
 | Tools | Spirit Level, TV Remote, QR Code, Notepad, Calculator, Converter |
 | Tools > PC | Keyboard, Air Mouse, ShortCut, Gamepad |
 | Clock | Alarm, Countdown, Stopwatch, Pomodoro, World Clock, Days Left, Calendar |
-| Game | Dice |
+| Game | Dice, PassBomb, Marble Maze, Tightrope, Brick Breaker, Echo, Vocalize, Reflex Duel, Word Rain |
 | System | Wi-Fi Setup, Wi-Fi Transfer, USB Drive, Charge |
 | Service | Weather |
 
@@ -190,7 +194,15 @@ Des sons calmes calculés en direct : bruits blanc, rose et brun, pluie, orage, 
 chauffage de voiture (Fan). Gauche / droite pour changer, `P` ou Espace pour la pause, haut / bas pour le
 volume, `T` pour l'arrêt automatique (15, 30, 60 ou 90 min), `C` / `V` pour le visualiseur, `H` l'aide.
 
-## Car Travel (Audio)
+## Fireworks (Audio > Relaxation)
+
+Un feu d’artifice au-dessus de la ville, avec son reflet dans l’eau : sifflement, détonation et crépitement
+calculés par le Cardputer. De temps en temps, trois jets d’étincelles jaillissent du sol, et éclats comme
+étincelles sont entourés d’un halo. Les fusées partent seules ; `Espace` en lance une, `J` les jets, `A` coupe l’automatique, les
+flèches règlent le volume et la luminosité, `B` mesure les performances (résultat dans
+`/zab/fireworks-bench.txt`), `H` affiche l’aide.
+
+## Car Travel (Audio > Relaxation)
 
 Un trajet en voiture à écouter, tiré au hasard : ville, campagne, route, autoroute (tunnels, péage) puis
 retour en ville, environ trois quarts d'heure, et un nouveau départ à l'arrivée. Boîte 6 rapports,
@@ -207,6 +219,28 @@ cloches, oiseaux, tracteur…) : jamais en tunnel, ni d'oiseaux sous la pluie. C
 `/zab/car/` sur la carte SD ; sans eux, le trajet reste silencieux de ce côté. Pour les régénérer
 (`python tools/car_sounds.py`, fichiers dans `sdcard/zab/car`) puis les copier avec
 `zab.py sd put <fichier> /zab/car/<fichier>`.
+
+La pluie, l’orage et le vent sont les mêmes que ceux de `Relax`.
+
+Dans la liste du trajet (`L`), haut / bas choisissent une ligne ; on peut alors la retoucher en roulant :
+
+| Touche | Effet |
+|---|---|
+| `D` | supprime la ligne (changement de temps ou étape) |
+| `R` / `T` / `W` | pluie, orage ou vent après la ligne, jusqu’au changement suivant |
+| Gauche / Droite | raccourcit ou allonge l’étape de 1 km (100 m au moins) |
+| `C` | ciel clair après la ligne |
+| `I` | insère après la ligne une étape tirée au hasard |
+| `[` / `]` | change la manœuvre de fin d’étape (virage, stop, feu, rond-point…, tunnel sur autoroute) |
+| `S` | enregistre le trajet sous un nom (`/zab/car/trips`) |
+| `O` | ouvre un trajet enregistré et repart du début |
+
+Les étapes déjà passées ne se modifient plus, et un trajet compte 40 étapes au plus.
+
+Le ciel suit l’heure réelle (fuseau réglé, France par défaut) et la saison : course du soleil le jour,
+lune et étoiles la nuit, aube et couchant aux tons pastel. Il est bleu par temps clair, gris clair sous la
+pluie, gris foncé sous l’orage, et tout le décor s’éclaircit le jour. L’heure est prise sur Internet ;
+sans elle, on roule en début d’après-midi. Le réglage `Weather : Sunny` veut dire temps clair.
 
 ## Assistant
 
@@ -257,13 +291,16 @@ Il prend aussi des notes (« note que… », dans la note `notes` du Notepad), r
 (« retiens que la voiture est au niveau 2 », puis « où est la voiture ? »), fait un briefing (météo de la
 ville choisie dans l'application Weather, sinon il la demande à la fin, rappels du jour, actualités, puis le planning des sept prochains jours), calcule et convertit, donne le programme télé
 (« il y a quoi à la télé ce soir sur TF1 ? »), raconte des histoires
-(celle du soir l'endort) et règle son volume ou sa luminosité (« parle moins fort »).
+(celle du soir l'endort), mène une aventure dont tu es le héros (« raconte-moi une aventure de pirates » :
+sept tours, tu choisis à la voix, `stop` pour quitter) et règle son volume ou sa luminosité (« parle moins fort »).
 
 « Ouvre le métronome », « mets la radio » : il ouvre l'application, n'importe laquelle du menu ([mots exacts](documentation/mots-cles.md)). `Esc` en sortant ramène à l'assistant,
 puis `Esc` au menu. Une application ouverte depuis le menu revient au menu. Les minuteries de l'assistant
 sont annoncées au retour.
 
 Une longue réponse est dite dès les premières phrases : la suite arrive pendant qu'il parle. `R` l'arrête.
+
+`O` ouvre les options : la voix (Pixel, robot, géant, ogre, souris, lutin, hélium, fantôme) et la vitesse de parole.
 
 Il sait aussi :
 
@@ -356,6 +393,25 @@ enregistré, `H` l'aide (`Fn + H` pendant la saisie).
 De 1 à 6 dés (haut / bas), Entrée ou Espace pour lancer. Chaque dé tourne en 3D, ralentit, affiche sa
 valeur puis rejoint le bandeau du bas ; le total s'affiche à droite. `C` change la couleur, partagée
 avec le reste de `zab-os`.
+
+## Autres jeux (Game)
+
+Chaque jeu affiche ses règles puis démarre avec Entrée ; `Del` ou `Esc` revient au menu.
+
+| Jeu | Principe |
+|---|---|
+| PassBomb | Une mèche de durée secrète brûle, on se passe le Cardputer. `O` règle la durée minimale et maximale (20 s à 2 min 30). Pendant la partie : haut / bas le volume, gauche / droite la luminosité, `Opt` l'écran, `H` l'aide. |
+| Marble Maze | On incline pour mener la bille à la case en damier, sans tomber dans les trous. Labyrinthe tiré au hasard, toujours faisable. |
+| Tightrope | On incline à gauche ou à droite pour garder le funambule debout malgré le vent. Meilleur temps gardé. |
+| Brick Breaker | Casse-briques : `Ctrl` ou flèche gauche, `Espace` ou flèche droite (la première lance la balle), ou en inclinant puis Entrée. 3 balles. |
+| Echo | Une suite à répéter qui s'allonge : 4 couleurs (touches 1 à 4) ou des lettres au clavier. |
+| Vocalize | Cinq notes à écouter puis à chanter une à une (octave libre) : note sur 20. |
+| Reflex Duel | Deux joueurs, `Ctrl` et `Espace` : le premier au signal marque, un départ trop tôt donne le point à l'autre. |
+| Word Rain | Des mots français tombent : les taper avant qu'ils touchent le sol. |
+
+Au menu **Audio > Fun** : `Moo Box` (écran face à soi, on le pivote d'un quart de tour à gauche ou à droite : vache,
+canard ou cochon, au choix avec les flèches). La boîte à meuh lit `/zab/moobox/cow.wav`, `duck.wav` et
+`pig.wav` sur la carte (WAV 16 bits, mono de préférence) : on peut y mettre ses propres sons.
 
 ## Gamepad (Tools > PC)
 

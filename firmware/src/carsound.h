@@ -7,6 +7,8 @@
 
 #include "carvoice.h"
 
+#include "meteosound.h"
+
 namespace car {
 
 constexpr int RATE = 22050;
@@ -49,12 +51,15 @@ enum Ambient : int {
 };
 const char* ambientFile(int sound);  // nom sans dossier ni ".wav"
 
+// Retouches du trajet depuis la liste. "at" : un troncon ; pour le temps, le premier concerne
+enum class Edit : uint8_t { REMOVE, INSERT, LONGER, SHORTER, NEXT_EVENT, PREVIOUS_EVENT, WEATHER, NO_WEATHER };
+
 // Ce que l'ecran lit pendant que la tache audio avance
 struct Status {
     std::atomic<int> context{CITY}, limit{50}, weather{CALM}, tunnel{0};
     std::atomic<int> ahead{NONE}, aheadValue{0}, aheadLeft{0}, metres{0};
     std::atomic<int> speed{0}, gear{1}, waiting{0}, progress{0}, remaining{0};  // remaining : metres
-    std::atomic<int> day{0}, green{0}, hold{-1}, next{CITY}, odometer{0};  // odometer : decimetres
+    std::atomic<int> green{0}, hold{-1}, next{CITY}, odometer{0};  // odometer : decimetres
     std::atomic<int> car[6] = {}, carAt[6] = {};  // carAt : decimetres devant nous
     std::atomic<int> eta{0};                                                        // secondes avant l'arrivee
 };
@@ -65,11 +70,15 @@ public:
 
     void begin(uint32_t seed);
     void newTrip();
+    void restore(const Segment* segments, int n);  // un trajet enregistre, depuis le depart
     // troncon fixe, pour le test du son et les essais sur PC
     void demo(int context = ROAD, int kmh = 80, int weather = DRIZZLE);
     void meet();     // fait arriver une voiture tout de suite
     void skip();     // saute juste avant le prochain evenement
     void nextWeather(int weather);  // le temps de la prochaine etape
+    // A appeler depuis la tache qui calcule le son ; faux si c'est impossible (etape passee, trajet plein)
+    bool edit(Edit what, int at, int weather = CALM);
+    int inserted = 0;  // ou edit() a place le dernier troncon ajoute
     float render();  // un echantillon, environ -1 a 1
 
     Status status;
@@ -126,10 +135,10 @@ private:
     int gear = 1, shift = 0;
 
     float mixRain = 0, mixWind = 0, mixStorm = 0, mixTunnel = 0;
-    float windF = 0.1f, windTarget = 0.1f, windLow = 0, windBand = 0;
-    int gust = 0;
-    float strike = 0, thunder = 0;
-    int nextStrike = RATE * 4;
+    meteo::Noise weatherNoise;
+    meteo::Rain rainfall;
+    meteo::Thunder storm;
+    meteo::Wind wind;
 
     bool blink = false;
     int blinkT = 0;
@@ -149,9 +158,6 @@ private:
     void traffic(bool tunnel);
 
     float shellA = 0, shellB = 0;              // ce que les parois etouffent
-    float nearDrop = 0, farDrop = 0, farLow = 0, rainOut = 0;  // les deux couches de pluie
-    float rainPast[10] = {0};
-    int rainAt = 0;
 
     // Ambiance : une file entre l'application qui lit la carte et le son calcule
     static constexpr int RING = 4096;
@@ -172,12 +178,13 @@ private:
     float between(float from, float to) { return from + unit() * (to - from); }
     void add(int context, int limit, int event, float length, int value, int weather, bool tunnel = false);
     float endSpeed() const;
+    void setEvent(Segment& s, int event);
+    void depart();  // au debut du trajet qui est dans "trip"
     void advance();
     void control();  // toutes les BLOCK mesures : conduite, boite, meteo, voitures
     void publish();
     float passing();
     float wipers();
-    float rain();
 };
 
 }  // namespace car

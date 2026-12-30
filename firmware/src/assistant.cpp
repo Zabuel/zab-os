@@ -242,6 +242,36 @@ String urlDecode(const String& text) {
 }
 
 // La fin de la note « notes », que le PC lit a voix haute (dans ANSWER_PATH)
+// La carte peut perdre la fin d'un fichier sans le dire : on compare avec la taille annoncee
+bool saved(const char* path, int expected) {
+    File file = SD.open(path, FILE_READ);
+    const bool whole = file && (expected <= 0 || file.size() == size_t(expected));
+    if (file) file.close();
+    return whole;
+}
+
+// Redemande le dernier son au PC, mal ecrit la premiere fois
+void fetchAgain(const char* path) {
+    for (int attempt = 0; attempt < 2; attempt++) {
+        HTTPClient http;
+        http.setConnectTimeout(3000);
+        http.setTimeout(15000);
+        if (!http.begin(server.toString(), PORT, "/say")) continue;
+        http.addHeader("X-Sign", sign("again"));
+        int expected = -1;
+        if (http.POST("again") == HTTP_CODE_OK) {
+            expected = http.getSize();
+            File file = SD.open(path, FILE_WRITE);
+            if (file) {
+                http.writeToStream(&file);
+                file.close();
+            }
+        }
+        http.end();
+        if (expected > 0 && saved(path, expected)) return;
+    }
+}
+
 bool fetchNotes(String& more) {
     String body = "notes\n";
     File file = SD.open(ZAB_NOTEPAD "/notes.txt", FILE_READ);
@@ -263,12 +293,15 @@ bool fetchNotes(String& more) {
         http.addHeader("X-Sign", sign(body));
         http.addHeader("X-Stream", "1");
         if (http.POST(body) == HTTP_CODE_OK) {
+            const int expected = http.getSize();
             File answer = SD.open(ANSWER_PATH, FILE_WRITE);
             if (answer) {
                 ready = http.writeToStream(&answer) > 0;
                 answer.close();
             }
             more = http.header("X-More");
+            http.end();
+            if (ready && !saved(ANSWER_PATH, expected)) fetchAgain(ANSWER_PATH);
         }
         http.end();
     }
@@ -323,7 +356,9 @@ void send(Request& request) {
     question.close();
     if (code == HTTP_CODE_OK) {
         File answer = SD.open(ANSWER_PATH, FILE_WRITE);
-        if (!answer || http.writeToStream(&answer) <= 0) request.error = "Answer lost";
+        const int expected = http.getSize();  // a lire avant le telechargement
+        const bool received = answer && http.writeToStream(&answer) > 0;
+        if (!received) request.error = "Answer lost";
         if (answer) answer.close();
         request.emotion = emotionFrom(http.header("X-Emotion"));
         request.follow = http.header("X-Follow") == "1";
@@ -332,6 +367,10 @@ void send(Request& request) {
         request.play = http.header("X-Play");
         request.order = urlDecode(http.header("X-Do"));
         const String updated = http.header("X-Courses");
+        if (received && !saved(ANSWER_PATH, expected)) {
+            http.end();
+            fetchAgain(ANSWER_PATH);
+        }
         if (updated.length()) {
             SD.mkdir(ZAB_NOTEPAD);
             File out = SD.open(COURSES_PATH, FILE_WRITE);
@@ -522,6 +561,7 @@ int drawHelpScreen(int first) {
         "Shake it : see what happens",
         "Lay it flat : it sleeps",
         "S : Skills list",
+        "O : Voice and speed",
         "R : Stop the answer",
         "C : Change the color",
         "Up / Down : Volume",
@@ -1034,10 +1074,12 @@ void fetchPart(Part& part) {
         http.addHeader("X-Sign", sign(body));
         const int code = http.POST(body);
         if (code == HTTP_CODE_OK) {
+            const int expected = http.getSize();
             File file = SD.open(part.path, FILE_WRITE);
             if (file) {
                 part.ok = http.writeToStream(&file) > 0;
                 file.close();
+                part.ok = part.ok && saved(part.path, expected);  // sinon on le redemande
             }
             part.more = http.header("X-More");
             part.follow = http.header("X-Follow") == "1";
@@ -1118,6 +1160,98 @@ bool fetchFile(const char* route, const String& body, const char* path) {
         http.end();
     }
     return ready;
+}
+
+// ------------------------------------------------------ voix et vitesse (ecran Options)
+
+const char* const VOICE_IDS[] = {"normale", "robot", "geant", "ogre", "souris", "lutin", "helium", "fantome"};
+const char* const VOICE_NAMES[] = {"Pixel", "Robot", "Giant", "Ogre", "Mouse", "Elf", "Helium", "Ghost"};
+const char* const SPEED_NAMES[] = {"Very slow", "Slow", "Normal", "Fast", "Very fast"};
+constexpr int VOICE_COUNT = 8, SPEED_COUNT = 5;
+
+// Le PC garde les reglages : "options" les lit, "options voix=robot" en change un
+bool askOptions(const String& body, int& voice, int& speed) {
+    HTTPClient http;
+    http.setConnectTimeout(2000);
+    http.setTimeout(8000);
+    bool ready = false;
+    if (http.begin(server.toString(), PORT, "/say")) {
+        http.addHeader("X-Sign", sign(body));
+        if (http.POST(body) == HTTP_CODE_OK) {
+            const String answer = http.getString();  // « voix=robot;vitesse=3 »
+            const int cut = answer.indexOf(";vitesse=");
+            if (answer.startsWith("voix=") && cut > 0) {
+                const String id = answer.substring(5, cut);
+                for (int i = 0; i < VOICE_COUNT; i++) {
+                    if (id == VOICE_IDS[i]) voice = i;
+                }
+                speed = constrain(int(answer.substring(cut + 9).toInt()) - 1, 0, SPEED_COUNT - 1);
+                ready = true;
+            }
+        }
+        http.end();
+    }
+    return ready;
+}
+
+void drawOptions(int row, int voice, int speed) {
+    auto& lcd = M5Cardputer.Display;
+    lcd.fillScreen(BLACK);
+    lcd.setTextSize(1);  // la police de base fait deja 16 points
+    lcd.setTextColor(color(), BLACK);
+    lcd.drawString("OPTIONS", 8, 8);
+    const String lines[] = {String("Voice : ") + VOICE_NAMES[voice], String("Speed : ") + SPEED_NAMES[speed]};
+    for (int i = 0; i < 2; i++) {
+        lcd.setTextColor(i == row ? BLACK : WHITE, i == row ? color() : BLACK);
+        lcd.drawString(lines[i], 8, 40 + i * 24);
+    }
+    lcd.setTextColor(DARKGREY, BLACK);
+    lcd.drawCentreString("Up / Down, then Left / Right", 120, 98);
+    footer("Enter : Listen    Del : Back");
+}
+
+// Renvoie Menu si on quitte l'application avec Esc
+Next optionsScreen(Screen& screen) {
+    if (!found) found = findServer();
+    int voice = 0, speed = 2, row = 0;
+    if (!found || !askOptions("options", voice, speed)) {
+        footer("PC not found : start the server", RED);
+        delay(1500);
+        return Next::Home;
+    }
+    drawOptions(row, voice, speed);
+    for (;;) {
+        const CardputerWifi::Keys keys = CardputerWifi::readKeys();
+        if (keys.del) return Next::Home;
+        if (keys.enter) {  // un exemple avec la voix choisie
+            if (fetchFile("/say", "options test", ANSWER_PATH)) {
+                startSpeaker();
+                const Next next = speak(screen, face::JOY);
+                startMic();
+                if (next != Next::Home) return next;
+            }
+            drawOptions(row, voice, speed);
+        }
+        for (char c : keys.word) {
+            if (isEscape(c)) return Next::Menu;
+            if (c == ';' || c == '.') {
+                row = c == ';' ? 0 : 1;
+            } else if (c == ',' || c == '/') {
+                const int step = c == '/' ? 1 : -1;
+                const String body = row == 0
+                    ? String("options voix=") + VOICE_IDS[(voice + step + VOICE_COUNT) % VOICE_COUNT]
+                    : String("options vitesse=") + (constrain(speed + step, 0, SPEED_COUNT - 1) + 1);
+                if (!askOptions(body, voice, speed)) {
+                    footer("PC not found : start the server", RED);
+                    delay(1500);
+                }
+            } else {
+                continue;
+            }
+            drawOptions(row, voice, speed);
+        }
+        delay(10);
+    }
 }
 
 // Une phrase du PC, dite pendant la synchronisation
@@ -1612,6 +1746,18 @@ const char* runAssistant() {
                 } else {
                     footer(problem ? problem : hint(), problem ? RED : DARKGREY);
                 }
+                break;
+            } else if (c == 'o' || c == 'O') {
+                screen.active = millis();
+                asleep = false;
+                const Next next = optionsScreen(screen);
+                life.attention();
+                ear.reset();
+                used = millis();
+                hearing = false;
+                screen.pose.state = face::IDLE;
+                if (next == Next::Menu) running = false;
+                else drawScreen(screen);
                 break;
             } else if (c == 'p' || c == 'P') {
                 listening = !listening;

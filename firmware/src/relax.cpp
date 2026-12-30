@@ -8,6 +8,7 @@
 
 #include "apps.h"
 #include "config.h"
+#include "meteosound.h"
 #include "player.h"
 #include "widgets.h"
 
@@ -36,10 +37,15 @@ std::atomic<float> fade{1.0f};
 struct Generator {
     uint32_t seed = esp_random() | 1;
     float b0 = 0, b1 = 0, b2 = 0, brown = 0, low = 0, band = 0, soft = 0;
-    float drop = 0, crack = 0, thunder = 0, strike = 0, rumble = 0;
+    float crack = 0;
+    // pluie, orage et vent : les memes que dans Car Travel
+    meteo::Noise noise{esp_random() | 1};
+    meteo::Rain rainfall;
+    meteo::Thunder storm;
+    meteo::Wind wind;
     float phase = 0, period = 9, tone = 0.1f, target = 0.1f, hum = 0;
     float soft2 = 0;
-    uint32_t wait = 0, next = RATE * 3;
+    uint32_t wait = 0;
 
     float unit() {  // 0 a 1
         seed ^= seed << 13;
@@ -61,13 +67,6 @@ struct Generator {
         return brown * 3.5f;
     }
 
-    // Filtre passe-bande : "f" sa frequence, "q" sa largeur
-    float bandpass(float input, float f, float q) {
-        low += f * band;
-        band += f * (input - low - q * band);
-        return band;
-    }
-
     // "tone" glisse vers une valeur tiree au hasard toutes les "every" mesures
     void wander(uint32_t every, float from, float to, float speed) {
         if (!wait--) {
@@ -75,14 +74,6 @@ struct Generator {
             target = from + unit() * (to - from);
         }
         tone += (target - tone) * speed;
-    }
-
-    float rain(float w) {
-        // Un fond chuintant et des gouttes qui claquent
-        soft += 0.5f * (w - soft);
-        if (unit() < 0.004f) drop = 0.25f + unit() * 0.75f;
-        drop *= 0.985f;
-        return (w - soft) * 0.22f + pink(w) * 0.25f + drop * white() * 0.45f;
     }
 
     // Chauffage de voiture : un souffle d'air feutre et le ronron du moteur
@@ -101,18 +92,8 @@ struct Generator {
             case WHITE_NOISE: return w * 0.35f;
             case PINK_NOISE: return pink(w) * 0.8f;
             case BROWN_NOISE: return brownian(w) * 0.9f;
-            case RAIN: return rain(w);
-            case STORM: {
-                if (!next--) {  // un eclair toutes les 8 a 25 secondes
-                    next = RATE * (8 + unit() * 17);
-                    strike = 0.6f + unit() * 0.6f;
-                }
-                strike *= 0.99996f;                        // long roulement
-                thunder += (strike - thunder) * 0.0006f;  // montee
-                wander(RATE / 12, 0.2f, 1.0f, 0.001f);
-                rumble += 0.04f * (brownian(white()) - rumble);
-                return rain(w) * 0.8f + rumble * thunder * tone * 6.0f;
-            }
+            case RAIN: return rainfall.render(noise);
+            case STORM: return rainfall.render(noise) * 0.8f + storm.render(noise, RATE);
             case OCEAN: {
                 phase += 1.0f / (period * RATE);
                 if (phase >= 1) {
@@ -123,9 +104,7 @@ struct Generator {
                 swell *= swell;
                 return brownian(w) * (0.25f + 0.55f * swell) + pink(white()) * swell * 0.7f;
             }
-            case WIND:
-                wander(RATE * 2, 0.04f, 0.22f, 0.00008f);
-                return bandpass(w, tone, 0.35f) * (0.18f + tone * 1.5f);
+            case WIND: return wind.render(noise, RATE);
             case FIRE: {
                 if (unit() < 0.0005f) crack = unit() < 0.06f ? 1.0f : 0.15f + unit() * 0.4f;
                 crack *= 0.975f;

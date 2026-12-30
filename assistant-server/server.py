@@ -19,6 +19,9 @@ lui-même : rappels, pomodoro ; 204 s'il n'a rien). Réponse = la voix.
 X-Courses : la liste de courses du Cardputer, renvoyée quand elle change.
 Longues réponses : avec X-Stream: 1, /ask (ou /say « notes ») ne renvoie que les premières phrases et X-More: <id> ;
 la suite se demande par /say « next <id> 1 », puis 2… tant que X-More revient. Sans X-Stream, tout d'un coup.
+/say « again » redonne le dernier son de /ask ou /say, quand la carte l'a mal écrit.
+/say « options », « options voix=robot », « options vitesse=4 » (1 à 5) : réponse texte « voix=…;vitesse=… » ;
+« options test » : la voix d'un exemple.
 POST /calendar : « start » puis « poll », lecture de Google Agenda (JSON).
 Réponse   : WAV de la voix ; en-têtes X-Heard, X-Reply (UTF-8 encodé URL) et X-Emotion.
 """
@@ -173,6 +176,10 @@ def pieces(text):
     parts = []
     for part in re.split(r'(?<=[.!?…])\s+|(?<=\s;)\s+', text):
         parts += re.split(r'(?<=,)\s+', part) if len(part) > 220 else [part]
+    if len(parts[0]) > 100:  # une longue première phrase : on commence à parler dès sa première virgule
+        early = re.match(r'(.{30,100}?[,;:])\s+(.+)', parts[0], re.S)
+        if early:
+            parts[:1] = early.groups()
     found, current = [], ''
     for part in parts:
         current = f'{current} {part}'.strip()
@@ -189,6 +196,7 @@ def pieces(text):
 
 class Assistant:
     stream = None  # (identifiant, morceaux, sons déjà faits) de la réponse en cours
+    last = b''     # le dernier son envoyé : redemandé si la carte du Cardputer l'a mal écrit
 
     def start_stream(self, text):
         """Le son du premier morceau et l'identifiant pour demander la suite, vide s'il n'y en a pas."""
@@ -216,6 +224,7 @@ class Assistant:
                                 compute_type='int8_float16' if CONFIG['device'] == 'cuda' else 'int8')
         self.voice = PiperVoice.load(str(ROOT / 'models' / 'piper' / f"{CONFIG['voice']}.onnx"))
         self.history = []
+        self.woke = False
         self.voices = {}  # voix étrangères de l'interprète, chargées au besoin
         self.lock = threading.Lock()  # une question à la fois
         self.think('Bonjour')  # charge le modèle tout de suite : la première fois peut prendre une minute
@@ -229,6 +238,9 @@ class Assistant:
     def think(self, question, state={'timer': 0}):
         self.timer, self.play, self.follow, self.sound, self.courses = '', '', False, '', ''  # ordres pour le Cardputer
         self.order, self.paced = '', ()
+        told = self.adventure(question, state)
+        if told:
+            return told
         direct = skills.handle(question, state)
         if direct:
             return self.act(question, direct)
@@ -289,6 +301,27 @@ class Assistant:
     def remember(self, question, reply, emotion):
         self.history += [{'role': 'user', 'content': question}, {'role': 'assistant', 'content': f'[{emotion}] {reply[:600]}'}]
         del self.history[:-8]
+
+    def adventure(self, question, state):
+        """Une partie en cours passe avant les skills. Renvoie None hors partie."""
+        story = skills.aventure
+        if not story.start(question):
+            if not story.active():
+                return None
+            if story.STOP.search(question):
+                story.stop()
+                return "D'accord, on arrête l'aventure là.", 'neutre'
+            called = after_wake(question)
+            if self.woke or called is not None:  # « Pixel, ouvre la radio » reste un ordre
+                direct = skills.handle(called or question, state)
+                if direct:
+                    return self.act(question, direct)
+            story.answer_with(called or question)
+        message = chat(story.game['messages'], [], 350)
+        text, over = story.tell(message.get('content', ''))
+        reply, emotion = spoken(text)
+        self.follow = not over
+        return reply, emotion
 
     def act(self, question, result):
         self.timer, self.play, self.follow, self.sound = result.timer, result.play, result.follow, result.sound
@@ -362,7 +395,7 @@ class Assistant:
         pitch = pitch or PITCH
         raw = io.BytesIO()
         with wave.open(raw, 'wb') as wav:
-            self.voice.synthesize_wav(text, wav, SynthesisConfig(length_scale=pitch))
+            self.voice.synthesize_wav(text, wav, SynthesisConfig(length_scale=pitch / skills.speed()))
         raw.seek(0)
         with wave.open(raw) as wav:
             rate, sound = wav.getframerate(), np.frombuffer(wav.readframes(wav.getnframes()), dtype=np.int16)
@@ -374,6 +407,7 @@ class Assistant:
         with self.lock:
             self.timer, self.play, self.follow, self.sound, self.courses = '', '', False, '', ''
             self.order, self.paced, self.more = '', (), ''
+            self.woke = False  # « Pixel » réellement entendu
             mode = skills.interprete.active()
             if mode and wake:  # l'écoute a repris : la conversation à traduire est finie
                 skills.interprete.stop()
@@ -385,6 +419,7 @@ class Assistant:
             heard = self.listen(pcm, f'Pixel {words}'.strip() if wake else words or None)
             if wake:
                 said, heard = heard, after_wake(heard)
+                self.woke = heard is not None
                 if heard is None and skills.expects(said):  # la réponse à un jeu
                     heard = said
                 if heard is None:  # affiché pour le réglage, jamais enregistré
@@ -459,6 +494,15 @@ def serve(assistant, host='0.0.0.0'):
                     self.send_header('Content-Length', str(len(answer)))
                     self.end_headers()
                     return self.wfile.write(answer)
+                if self.path == '/say' and body == b'again':
+                    if not assistant.last:
+                        return self.send_error(404)
+                    print('voix redemandée : mal écrite sur la carte', flush=True)
+                    self.send_response(200)
+                    self.send_header('Content-Type', 'audio/wav')
+                    self.send_header('Content-Length', str(len(assistant.last)))
+                    self.end_headers()
+                    return self.wfile.write(assistant.last)
                 if self.path == '/say' and body.startswith(b'next '):  # la suite d'une réponse
                     with assistant.lock:
                         found = assistant.piece(body[5:].decode('ascii', 'replace'))
@@ -473,9 +517,16 @@ def serve(assistant, host='0.0.0.0'):
                     return self.wfile.write(found[0])
                 if self.path == '/say':
                     wanted = body.decode('utf-8', 'replace')
+                    if wanted.startswith('options') and wanted != 'options test':  # l'écran Options
+                        answer = skills.voix.options(wanted).encode('ascii')
+                        self.send_response(200)
+                        self.send_header('Content-Type', 'text/plain')
+                        self.send_header('Content-Length', str(len(answer)))
+                        self.end_headers()
+                        return self.wfile.write(answer)
                     said = skills.due() if wanted == 'due' else None
-                    text = said.reply if said else skills.say(wanted)
-                    if wanted == 'due' and not said:
+                    text = said.reply if said else skills.voix.SAMPLE if wanted == 'options test' else skills.say(wanted)
+                    if not text and wanted in ('due', 'tard'):  # rien à dire : ce n'est pas une erreur
                         self.send_response(204)
                         return self.end_headers()
                     if not text:
@@ -499,6 +550,7 @@ def serve(assistant, host='0.0.0.0'):
                     self.send_header('Content-Type', 'audio/wav')
                     self.send_header('Content-Length', str(len(sound)))
                     self.end_headers()
+                    assistant.last = sound
                     return self.wfile.write(sound)
                 wake = self.headers.get('X-Wake') == '1'
                 left = self.headers.get('X-Timer', '')
@@ -539,6 +591,7 @@ def serve(assistant, host='0.0.0.0'):
                 self.send_header('X-Do', urllib.parse.quote(assistant.order))
             self.end_headers()
             # Par morceaux : le délai vaut pour chacun, pas pour les trois mégaoctets d'un long son
+            assistant.last = sound
             began = time.time()
             for start in range(0, len(sound), 65536):
                 self.wfile.write(sound[start:start + 65536])

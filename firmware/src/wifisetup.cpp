@@ -290,11 +290,15 @@ void scanWifi() {
 
 }  // namespace
 
-void runWifiSetup() {
+namespace {
+
+// atStart : ouvert au lancement faute de connexion ; on en sort des qu'elle est etablie
+void setupMenu(bool atStart) {
     CardputerWifi::clearEscape();
     int selected = 0;
-    while (!CardputerWifi::escaped()) {
-        const String heading = WiFi.status() == WL_CONNECTED
+    while (!CardputerWifi::escaped() && !(atStart && WiFi.status() == WL_CONNECTED)) {
+        const String heading = atStart ? String("Wi-Fi - Esc : local mode")
+                               : WiFi.status() == WL_CONNECTED
                                    ? "Wi-Fi - " + WiFi.SSID().substring(0, 20)
                                    : String("Wi-Fi - not connected");
         const int choice = selectFromList(
@@ -311,3 +315,8 @@ void runWifiSetup() {
         }
     }
 }
+
+}  // namespace
+
+void runWifiSetup() { setupMenu(false); }
+void setupWifiAtStart() { setupMenu(true); }

@@ -8,6 +8,7 @@ namespace {
 constexpr size_t MAX_PIN = 32;
 uint16_t accent = YELLOW;
 bool escapeSeen = false;
+void (*idling)() = nullptr;
 bool dark = false;
 uint8_t litBrightness = 0;  // a retablir au reveil
 lgfx::LovyanGFX* target = nullptr;  // image en cours de composition
@@ -158,6 +159,7 @@ bool screenAsleep() { return dark; }
 
 Keys readKeys() {
     static std::vector<Point2D_t> previous;
+    if (idling) idling();
     M5Cardputer.update();
     auto& keyboard = M5Cardputer.Keyboard;
     const bool upper = keyboard.keysState().shift || keyboard.keysState().ctrl ||
@@ -206,6 +208,7 @@ Keys readKeys() {
 void setAccentColor(uint16_t color) { accent = color; }
 uint16_t accentColor() { return accent; }
 void clearEscape() { escapeSeen = false; }
+void setIdle(void (*idle)()) { idling = idle; }
 bool escaped() { return escapeSeen; }
 
 void showAndWait(const String& heading, const String& body) {
@@ -297,13 +300,13 @@ bool confirmPin() {
     }
 }
 
-bool promptUnlock(bool allowSetup) {
+bool promptUnlock(bool allowSetup, const char* custom) {
     int failures = 0;
     while (!isUnlocked()) {
         String pin;
         if (!hasPin() && !allowSetup) return false;
         if (hasPin()) {
-            const char* footer = allowSetup ? "Enter : OK  Tab : forgot PIN" : "Enter : OK";
+            const char* footer = custom ? custom : allowSetup ? "Enter : OK  Tab : forgot PIN" : "Enter : OK";
             if (!enterPin("PIN code", footer, pin)) {
                 if (escaped()) return false;
                 if (!allowSetup) continue;

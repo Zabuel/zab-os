@@ -60,6 +60,11 @@ def voice():
     return voix.current()
 
 
+def speed():
+    from . import voix
+    return voix.speed()
+
+
 def expects(question):
     """Une skill attend-elle cette réponse, même sans « Pixel » ?"""
     return any(skill.expects(question) for skill in ALL if hasattr(skill, 'expects'))

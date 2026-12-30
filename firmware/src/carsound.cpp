@@ -3,7 +3,6 @@
 
 #include <math.h>
 
-#include "rainfilter.h"
 #include "wiperknock.h"
 
 namespace car {
@@ -41,6 +40,17 @@ float Drive::unit() {
     seed ^= seed << 5;
     return (seed >> 8) * (1.0f / 16777216.0f);
 }
+
+namespace {
+struct EventChoice {
+    uint8_t event, left, value;
+};
+// L'ordre des touches [ et ] sur la liste du trajet
+const EventChoice EVENTS[] = {{NONE, 0, 0},       {STOP, 0, 0},       {LIGHT, 0, 0},      {TURN, 1, 0},
+                              {TURN, 0, 0},       {ROUNDABOUT, 0, 1}, {ROUNDABOUT, 0, 2}, {ROUNDABOUT, 0, 3},
+                              {SLOW, 0, 0},       {TOLL, 0, 0},       {TUNNEL, 0, 0},     {ARRIVAL, 0, 0}};
+constexpr int CHOICE_COUNT = sizeof(EVENTS) / sizeof(EVENTS[0]);
+}  // namespace
 
 void Drive::Biquad::set(float hz, bool high) {
     const float w = 6.2831853f * hz / RATE, c = cosf(w), alpha = sinf(w) * 0.7071f, a0 = 1 + alpha;
@@ -147,6 +157,11 @@ void Drive::newTrip() {
         add(context, context == COUNTRY ? 80 : context == ROAD ? 90 : 110, ARRIVAL, between(400, 900), 8, sky);
     }
 
+    depart();
+}
+
+void Drive::depart() {
+    index = 0;
     total = 0;
     for (int i = 0; i < count; i++) total += trip[i].length;
     left = trip[0].length;
@@ -156,6 +171,18 @@ void Drive::newTrip() {
     phase = DRIVING;
     blink = false;
     publish();
+}
+
+void Drive::restore(const Segment* segments, int n) {
+    if (n < 1 || n > MAX_SEGMENTS) return;
+    for (int i = 0; i < n; i++) trip[i] = segments[i];
+    count = n;
+    pending = -1;
+    speed = 0;  // on repart a l'arret
+    rpm = rpmTarget = 850;
+    gear = 1;
+    shift = 0;
+    depart();
 }
 
 // A chaque kilometre, entre 0 et "traffic" voitures, placees au hasard
@@ -224,6 +251,105 @@ void Drive::skip() {
     left = fminf(left, fmaxf(0.0f, (v * v - vf * vf) / (2 * BRAKE / 3.6f)) + 150);
 }
 
+bool Drive::edit(Edit what, int at, int weather) {
+    if (at < 0 || at > count) return false;
+    if (what == Edit::WEATHER || what == Edit::NO_WEATHER) {
+        // Du troncon "at" jusqu'au prochain changement de temps
+        if (at >= count) return false;
+        const int old = trip[at].weather;
+        const int chosen = what == Edit::WEATHER ? weather : at > 0 ? trip[at - 1].weather : CALM;
+        int end = at;
+        while (end < count && trip[end].weather == old) end++;
+        if (end <= index) return false;  // deja derriere nous
+        for (int i = at; i < end; i++) trip[i].weather = chosen;
+    } else if (what == Edit::INSERT) {
+        if (count >= MAX_SEGMENTS) return false;
+        if (at < index) return false;
+        if (at == index) at = index + 1;  // toujours devant la voiture
+        if (at == count && trip[count - 1].event == ARRIVAL) {  // rien apres l'arrivee
+            if (index == count - 1) return false;
+            at = count - 1;
+        }
+        inserted = at;
+        // Un bout de route comme celui d'avant, avec une manoeuvre tiree au hasard
+        const Segment like = trip[at - 1];
+        static const uint8_t CHOICES[4][3] = {{STOP, LIGHT, TURN},          // ville
+                                              {TURN, ROUNDABOUT, STOP},     // campagne
+                                              {SLOW, ROUNDABOUT, NONE},     // route
+                                              {SLOW, TOLL, NONE}};          // autoroute
+        const int event = CHOICES[like.context][int(unit() * 2.999f)];
+        const float length = like.context == CITY ? between(100, 500) : like.context == HIGHWAY ? between(3000, 9000) : between(1000, 4000);
+        for (int i = count; i > at; i--) trip[i] = trip[i - 1];
+        count++;
+        trip[at] = like;
+        trip[at].length = length;
+        trip[at].tunnel = false;
+        trip[at].weather = weather;  // le temps de la ligne choisie
+        setEvent(trip[at], event);
+    } else {
+        if (at < index || at >= count) return false;
+        Segment& s = trip[at];
+        // a l'arret ou dans la manoeuvre, l'etape en cours ne se retouche plus (mais se supprime)
+        if (what != Edit::REMOVE && at == index && phase != DRIVING) return false;
+        if (what == Edit::REMOVE) {
+            if (count <= 1) return false;
+            for (int i = at; i < count - 1; i++) trip[i] = trip[i + 1];
+            count--;
+            if (at == index) {  // on passe a la suivante ; s'il n'y en a plus, nouveau trajet
+                if (index >= count) {
+                    newTrip();
+                    return true;
+                }
+                left = trip[index].length;
+                phase = DRIVING;
+                timer = 0;
+            }
+        } else if (what == Edit::LONGER || what == Edit::SHORTER) {
+            const float before = s.length;
+            s.length = fminf(100000.0f, fmaxf(100.0f, before + (what == Edit::LONGER ? 1000.0f : -1000.0f)));
+            if (at == index) {  // il reste toujours de quoi freiner
+                const float v = speed / 3.6f, vf = endSpeed() / 3.6f;
+                const float floor = fminf(left, fmaxf(0.0f, (v * v - vf * vf) / (2 * BRAKE / 3.6f)) + 50);
+                left = fmaxf(floor, left + s.length - before);
+            }
+        } else {
+            // Le rang de la manoeuvre actuelle dans la ronde des choix
+            const int way = what == Edit::NEXT_EVENT ? 1 : -1;
+            int rank = 0;
+            for (int i = 0; i < CHOICE_COUNT; i++) {
+                const EventChoice& c = EVENTS[i];
+                if (s.tunnel ? c.event == TUNNEL
+                             : c.event == s.event && (s.event != TURN || bool(c.left) == s.left) && (s.event != ROUNDABOUT || c.value == s.value)) {
+                    rank = i;
+                }
+            }
+            int next = (rank + way + CHOICE_COUNT) % CHOICE_COUNT;
+            // le tunnel seulement sur autoroute, l'arrivee seulement au bout du trajet
+            while ((EVENTS[next].event == TUNNEL && s.context != HIGHWAY) || (EVENTS[next].event == ARRIVAL && at != count - 1)) {
+                next = (next + way + CHOICE_COUNT) % CHOICE_COUNT;
+            }
+            const EventChoice& c = EVENTS[next];
+            setEvent(s, c.event);
+            if (c.event == TURN) s.left = c.left;
+            if (c.event == ROUNDABOUT) s.value = c.value;
+        }
+    }
+    total = 0;
+    for (int i = 0; i < count; i++) total += trip[i].length;
+    publish();
+    return true;
+}
+
+// Une manoeuvre avec sa duree d'arret, son angle ou sa vitesse
+void Drive::setEvent(Segment& s, int event) {
+    s.tunnel = event == TUNNEL;  // le tunnel est l'etape elle-meme, sans manoeuvre au bout
+    if (s.tunnel) event = NONE;
+    s.event = event;
+    s.left = unit() < 0.5f;
+    s.value = event == STOP ? int(between(3, 8)) : event == LIGHT ? int(between(8, 20)) : event == TURN ? int(between(35, 90))
+              : event == ROUNDABOUT ? 1 + int(unit() * 3) : event == SLOW ? 45 : event == TOLL ? 7 : event == ARRIVAL ? 8 : 0;
+}
+
 // Dans un tunnel on n'entend pas le temps : il vaut aussi pour l'etape a la sortie
 void Drive::nextWeather(int weather) {
     if (index + 1 >= count) {
@@ -258,7 +384,6 @@ void Drive::publish() {
     status.speed = int(speed + 0.5f);
     status.gear = gear;
     status.waiting = phase == WAITING;
-    status.day = options.sky == SUNNY;
     for (int i = 0; i < CARS; i++) {
         const Other& other = others[i];
         status.car[i] = !other.on ? NO_CAR : (other.overtake ? OVERTAKING : ONCOMING) + (other.truck ? TRUCK : 0);
@@ -278,7 +403,7 @@ void Drive::publish() {
         if (stops(trip[i].event)) seconds += trip[i].value + 8;
     }
     status.eta = int(seconds);
-    status.progress = total > 0 ? int((total - rest) * 1000 / total) : 0;
+    status.progress = total > 0 ? int(fminf(1000.0f, fmaxf(0.0f, (total - rest) * 1000 / total))) : 0;
 }
 
 void Drive::control() {
@@ -355,15 +480,6 @@ void Drive::control() {
         toneWait = RATE * 3;
         toneTarget = between(0.9f, 1.1f);
     }
-    if ((gust -= BLOCK) <= 0) {
-        gust = RATE * 2;
-        windTarget = between(0.04f, 0.2f);
-    }
-    if (mixStorm > 0.001f && (nextStrike -= BLOCK) <= 0) {
-        nextStrike = int(RATE * between(9, 20));
-        strike = between(0.6f, 1.2f);
-    }
-
     // Essuie-glaces
     wiping = now.weather == DRIZZLE || now.weather == STORM;
     if (wiping && (knockWait -= BLOCK) <= 0) {
@@ -468,35 +584,6 @@ float Drive::wipers() {
         total += whine * 0.001534f;
     }
     return total;
-}
-
-// Des gouttes tirees au hasard, qui s'eteignent en quelques millisecondes, sans aucun fond
-// continu ; l'orage en ajoute et les grossit
-float Drive::rain() {
-    const float level = 0.050f * mixRain + 0.078f * mixStorm;
-    if (level < 0.0005f) return 0;
-    const float more = 1 + 1.5f * mixStorm;
-
-    if (unit() < 180 * DT * more) {
-        const float u = unit();
-        nearDrop += u * u * u * u * u;  // surtout des petites, quelques grosses
-    }
-    nearDrop *= 0.985f;
-    if (unit() < 126 * DT * more) {
-        const float u = unit();
-        farDrop += u * u * u;
-    }
-    farDrop *= 0.99f;
-
-    const float near = nearDrop * white() * RAIN_NEAR_GRAIN;
-    farLow += RAIN_FAR_CUT * (farDrop * white() * RAIN_FAR_GRAIN - farLow);
-
-    float y = near + farLow;
-    for (int i = 0; i < RAIN_ORDER; i++) y += RAIN_FILTER[i] * rainPast[(rainAt + i) % RAIN_ORDER];
-    rainAt = (rainAt + RAIN_ORDER - 1) % RAIN_ORDER;
-    rainPast[rainAt] = y;
-    rainOut += 0.36f * (y - rainOut);  // etouffee par la carrosserie
-    return rainOut * level * 1.05f;
 }
 
 const char* ambientFile(int sound) {
@@ -604,17 +691,6 @@ float Drive::render() {
 
     // Meteo
     float sky = 0;
-    if (mixWind > 0.001f) {
-        windF += (windTarget - windF) * 0.00008f;
-        windLow += windF * windBand;
-        windBand += windF * (white() - windLow - 0.35f * windBand);
-        sky += windBand * (0.12f + windF) * 0.5f * mixWind * level[MIX_WIND];
-    }
-    if (mixStorm > 0.001f) {
-        strike *= 0.99996f;
-        thunder += (strike - thunder) * 0.0006f;
-        sky += brown * 3.5f * thunder * 0.9f * mixStorm * level[MIX_STORM];
-    }
     sky += passing() * level[MIX_CARS];
     const float drop = white();
     splashLow += 0.35f * (drop - splashLow);
@@ -646,7 +722,13 @@ float Drive::render() {
     }
     swell += (white() - swell) * 0.0004f;                       // le souffle ondule a peine
     const float heater = fanLow.run(fanHigh.run(white())) * HEAT_GAIN * level[MIX_HEAT] * (1 + 4 * swell);
-    const float outside = sky + rain() * level[MIX_RAIN] * (32768.0f / 26000) + ambientSample() * level[MIX_AMBIENT];
+    // La pluie, l'orage et le vent de Relax, tels quels : ils ne passent pas par le filtre des parois
+    float weatherSound = 0;
+    const float wet = 1.2f * mixRain + 1.6f * mixStorm;
+    if (wet > 0.001f) weatherSound += rainfall.render(weatherNoise) * wet * level[MIX_RAIN];
+    if (mixStorm > 0.001f) weatherSound += storm.render(weatherNoise, RATE) * mixStorm * level[MIX_STORM] * 1.25f;
+    if (mixWind > 0.001f) weatherSound += wind.render(weatherNoise, RATE) * mixWind * level[MIX_WIND] * 1.25f;
+    const float outside = sky + weatherSound + ambientSample() * level[MIX_AMBIENT];
     return heater + inside + outside * (1 - mixTunnel) + cabin;
 }
 
