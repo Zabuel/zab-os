@@ -1,12 +1,13 @@
 """Les « skills » : un fichier par capacité dans ce dossier, chargé au démarrage.
 
 Un module peut définir :
-  ABOUT                                       commentaire dit quand on demande « que sais-tu faire ? »
   handle(question, etat) -> Result ou None   demandes claires, traitées sans le modèle
   answer(question, etat) -> Result ou None   suite d'un échange en cours (jeu, question posée)
-  TOOL, run(arguments, etat) -> Result        outil proposé au modèle pour les autres tournures
+  tool(), run(arguments, etat) -> Result      outil proposé au modèle pour les autres tournures
   say(demande) -> texte ou None               phrase à prononcer plus tard (minuteur)
   due(etat) -> Result ou None                 ce que l'assistant doit dire de lui-même
+Les mots reconnus et les phrases sont dans lang/<langue>/<même nom>.py (ABOUT y est le commentaire dit quand
+on demande « que sais-tu faire ? »).
 `etat` est ce que le Cardputer dit de lui : {'timer': secondes restantes, 0 si aucun}.
 """
 import importlib
@@ -28,6 +29,7 @@ class Result:
     length: int = 0         # réponse rédigée plus longue que d'habitude (jetons)
     tail: str = ''          # ajouté après la réponse rédigée
     paced: tuple = ()       # (seconde, mots) : un son au rythme imposé, à la place de la voix
+    plain: bool = False     # réponse rédigée sans le caractère choisi (traductions)
 
 
 ALL = [importlib.import_module(f'{__name__}.{found.name}') for found in pkgutil.iter_modules(__path__)]
@@ -55,7 +57,7 @@ def city(state):
 
 
 def voice():
-    """(hauteur ou None, effet, confirmation) de la voix choisie."""
+    """(hauteur ou None, effet) de la voix choisie."""
     from . import voix
     return voix.current()
 
@@ -82,7 +84,7 @@ def waiting():
 
 
 def tools():
-    return {skill.TOOL['function']['name']: skill for skill in ALL if hasattr(skill, 'TOOL')}
+    return {skill.tool()['function']['name']: skill for skill in ALL if hasattr(skill, 'tool')}
 
 
 def say(request):

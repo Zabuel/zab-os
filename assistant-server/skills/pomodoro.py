@@ -1,16 +1,11 @@
 """Pomodoro : 25 minutes de travail, 5 de pause, 15 toutes les quatre fois. Il râle si on traîne."""
-import random
-import re
 import time
+
+import lang
 
 from . import Result
 
-ABOUT = 'Pomodoro : lance un pomodoro.'
 WORK, BREAK, LONG, NAG = 25 * 60, 5 * 60, 15 * 60, 60
-YES = re.compile(r"\b(oui|ouais|ok|d'accord|reprends?|c'est parti|go|allez)\b", re.I)
-NO = re.compile(r"\b(non|stop|arrête|fini)\b", re.I)
-SCOLD = ['Hé ! La pause est finie depuis un moment. Tu reprends ?', 'Je te vois traîner... Au travail ! Tu reprends ?',
-         "Allô ? Ton travail ne va pas se faire tout seul. Tu reprends ?"]
 phase, end, done, nags = '', 0.0, 0, 0
 
 
@@ -19,10 +14,10 @@ def work():
     phase, end, nags = 'work', time.time() + WORK, 0
 
 
-def stop(reply="D'accord, pomodoro arrêté."):
+def stop(reply=None):
     global phase
     phase = ''
-    return Result(reply, 'neutre')
+    return Result(reply or lang.of(__name__).STOPPED, 'neutre')
 
 
 def playing():
@@ -30,37 +25,41 @@ def playing():
 
 
 def expects(question):
-    return playing() and len(question.split()) <= 5 and bool(YES.search(question) or NO.search(question))
+    words = lang.of(__name__)
+    return playing() and len(question.split()) <= 5 and bool(words.YES.search(question) or words.NO.search(question))
 
 
 def handle(question, state):
     global done
-    if not re.search(r'pomodoro', question, re.I):
+    words = lang.of(__name__)
+    if not words.NAMED.search(question):
         return None
-    if re.search(r'\b(arrête|annule|stop|coupe|termine)', question, re.I):
-        return stop() if phase else Result("Aucun pomodoro n'est lancé.", 'neutre')
-    if re.search(r'\b(combien|reste|où en)\b', question, re.I):
+    if words.STOPS.search(question):
+        return stop() if phase else Result(words.NONE, 'neutre')
+    if words.LEFT.search(question):
         if phase not in ('work', 'break'):
-            return Result("Aucun pomodoro n'est en cours.", 'neutre')
+            return Result(words.IDLE, 'neutre')
         minutes = max(1, round((end - time.time()) / 60))
-        return Result(f"Encore {minutes} minutes de {'travail' if phase == 'work' else 'pause'}.", 'joie')
+        return Result(words.left(minutes, phase == 'work'), 'joie')
     done = 0
     work()
-    return Result("C'est parti pour 25 minutes de travail. Concentre-toi !", 'joie')
+    return Result(words.START, 'joie')
 
 
 def answer(question, state):
+    words = lang.of(__name__)
     if not playing():
         return None
-    if NO.search(question):
+    if words.NO.search(question):
         return stop()
-    if YES.search(question):
+    if words.YES.search(question):
         work()
-        return Result('Très bien, 25 minutes. Au travail !', 'joie')
+        return Result(words.AGAIN, 'joie')
 
 
 def due(state):
     global phase, end, done, nags
+    words = lang.of(__name__)
     now = time.time()
     if not phase or now < end:
         return None
@@ -68,12 +67,12 @@ def due(state):
         done += 1
         rest = LONG if done % 4 == 0 else BREAK
         phase, end = 'break', now + rest
-        return Result(f'Bravo ! {done} pomodoro. Pause de {rest // 60} minutes.', 'joie', play='danse')
+        return Result(words.rest(done, rest // 60), 'joie', play='danse')
     if phase == 'break':
         phase, end, nags = 'waiting', now + NAG, 0
-        return Result('La pause est finie. Tu reprends ?', 'surprise', follow=True)
+        return Result(words.BREAK_OVER, 'surprise', follow=True)
     nags += 1
     end = now + NAG
-    if nags > len(SCOLD):
-        return stop('Bon, puisque tu ne réponds pas, j’arrête le pomodoro.')
-    return Result(SCOLD[nags - 1], 'triste', play='fache', follow=True)
+    if nags > len(words.SCOLD):
+        return stop(words.GIVE_UP)
+    return Result(words.SCOLD[nags - 1], 'triste', play='fache', follow=True)

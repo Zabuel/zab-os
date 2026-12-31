@@ -143,7 +143,6 @@ void drawScreen(const View& view) {
             lcd.setTextColor(view.running ? color() : DARKGREY);
             lcd.drawCentreString(tr(view.running ? N_("Moving") : N_("Paused")), 120, 96);
         }
-        drawFooter(view.air ? "M : Mode   C : Center" : "M : Mode   Esc : Restart");
     });
 }
 

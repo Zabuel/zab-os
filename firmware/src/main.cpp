@@ -5,6 +5,7 @@
 #include <vector>
 
 #include "apps.h"
+#include "background.h"
 #include "seriallink.h"
 #include "usbport.h"
 #include "config.h"
@@ -13,7 +14,9 @@
 #include "fonts_latin.h"
 #include "i18n.h"
 #include "player.h"
+#include "widgets.h"
 #include "screenshot.h"
+#include "wallpaper.h"
 
 namespace {
 
@@ -44,10 +47,138 @@ constexpr Node online(const char* name, Icon icon, void (*run)()) {
 
 void assistantHub();  // l'assistant, et les applis qu'il ouvre
 
+// Drapeaux de 24 x 15 pixels
+template <class G>
+void drawFlag(G& lcd, I18n::Lang lang, int x, int y) {
+    constexpr int W = 24, H = 15;
+    switch (lang) {
+        case I18n::FR:
+            lcd.fillRect(x, y, 8, H, 0x0235);
+            lcd.fillRect(x + 8, y, 8, H, WHITE);
+            lcd.fillRect(x + 16, y, 8, H, 0xE8E6);
+            break;
+        case I18n::ES:
+            lcd.fillRect(x, y, W, H, 0xC866);
+            lcd.fillRect(x, y + 4, W, 7, 0xFE20);
+            lcd.fillRect(x + 5, y + 5, 3, 5, 0xC866);
+            break;
+        case I18n::DE:
+            lcd.fillRect(x, y, W, 5, 0x2104);
+            lcd.fillRect(x, y + 5, W, 5, 0xD800);
+            lcd.fillRect(x, y + 10, W, 5, 0xFE60);
+            break;
+        case I18n::JA:
+            lcd.fillRect(x, y, W, H, WHITE);
+            lcd.fillCircle(x + W / 2, y + H / 2, 4, 0xB806);
+            break;
+        default:  // anglais : l'Union Jack
+            lcd.fillRect(x, y, W, H, 0x010D);
+            for (int d = -1; d <= 1; d++) {
+                lcd.drawLine(x, y + 1 + d, x + W - 1, y + H - 2 + d, WHITE);
+                lcd.drawLine(x, y + H - 2 + d, x + W - 1, y + 1 + d, WHITE);
+            }
+            lcd.drawLine(x, y, x + W - 1, y + H - 1, 0xC884);
+            lcd.drawLine(x, y + H - 1, x + W - 1, y, 0xC884);
+            lcd.fillRect(x + 9, y, 6, H, WHITE);
+            lcd.fillRect(x, y + 5, W, 5, WHITE);
+            lcd.fillRect(x + 10, y, 4, H, 0xC884);
+            lcd.fillRect(x, y + 6, W, 3, 0xC884);
+            break;
+    }
+    lcd.drawRect(x - 1, y - 1, W + 2, H + 2, 0x52AA);
+}
+
 void chooseLanguage() {
-    const std::vector<String> names(I18n::NAMES, I18n::NAMES + I18n::COUNT);
-    const int choice = CardputerWifi::selectFromList(N_("Language"), names, I18n::lang());
-    if (choice >= 0) I18n::set(I18n::Lang(choice));
+    constexpr int ROW = 22, TOP = 23;
+    int selected = I18n::lang();
+    bool redraw = true;
+    for (;;) {
+        if (redraw) {
+            redraw = false;
+            CardputerWifi::buffered(0, 0, 240, 135, [&]() {
+                auto& lcd = CardputerWifi::gfx();
+                const int y = CardputerWifi::dy();
+                lcd.fillRect(0, y, 240, 135, BLACK);
+                Widgets::drawHeader("Language", "");
+                for (int i = 0; i < I18n::COUNT; i++) {
+                    const int top = TOP + i * ROW + y;
+                    if (i == selected) lcd.fillRoundRect(4, top, 232, ROW - 1, 4, Player::DIM);
+                    drawFlag(lcd, I18n::Lang(i), 12, top + 3);
+                    lcd.setTextColor(i == selected ? Player::color() : WHITE);
+                    lcd.drawString(I18n::NAMES[i], 50, top + 3);
+                }
+            });
+        }
+        const CardputerWifi::Keys keys = CardputerWifi::readKeys();
+        if (keys.del || keys.esc) return;
+        if (keys.enter) break;
+        for (char c : keys.word) {
+            if (c == ';') selected = (selected + I18n::COUNT - 1) % I18n::COUNT;
+            else if (c == '.') selected = (selected + 1) % I18n::COUNT;
+            else continue;
+            redraw = true;
+        }
+        delay(10);
+    }
+    I18n::set(I18n::Lang(selected));
+}
+
+// Le fond d'ecran du menu : on le voit tel qu'il sera, derriere des tuiles
+void chooseWallpaper() {
+    int selected = Wallpaper::current();
+    bool redraw = true;
+    for (;;) {
+        if (redraw) {
+            redraw = false;
+            const auto draw = [&]() {
+                auto& lcd = CardputerWifi::gfx();
+                const int y = CardputerWifi::dy();
+                const uint16_t tint = Player::color();
+                Wallpaper::paint(lcd, 0, 135, y, selected);
+                lcd.setFont(&Fonts::small);
+                lcd.setTextColor(tint);
+                lcd.drawString(tr("Wallpaper"), 8, 2 + y);
+                lcd.drawFastHLine(0, 20 + y, 240, 0x3186);
+                for (int k = -1; k <= 1; k++) {
+                    const int x = 120 + k * 80;
+                    const uint16_t paper = k ? BLACK : tint;
+                    lcd.fillRoundRect(x - 34, 34 + y, 68, 68, 10, paper);
+                    if (k) lcd.drawRoundRect(x - 34, 34 + y, 68, 68, 10, tint);
+                    wallpaperIcon(lcd, x, 68 + y, k ? tint : BLACK, paper);
+                }
+                lcd.setFont(&Fonts::bold9);
+                const String name = String("< ") + tr(Wallpaper::name(selected)) + " >";
+                lcd.setTextColor(BLACK);
+                lcd.drawCentreString(name, 121, 113 + y);
+                lcd.setTextColor(WHITE);
+                lcd.drawCentreString(name, 120, 112 + y);
+                lcd.setFont(&Fonts::small);
+            };
+            // en trois bandes : une image de tout l'ecran ne tient pas toujours en memoire
+            for (int top = 0; top < 135; top += 45) CardputerWifi::buffered(0, top, 240, 45, draw);
+        }
+        const CardputerWifi::Keys keys = CardputerWifi::readKeys();
+        if (keys.del || keys.esc) return;
+        if (keys.enter) break;
+        for (char c : keys.word) {
+            if (c == ',' || c == ';') selected = (selected + Wallpaper::COUNT - 1) % Wallpaper::COUNT;
+            else if (c == '/' || c == '.') selected = (selected + 1) % Wallpaper::COUNT;
+            else if (c == 'h' || c == 'H') {
+                static const char* const LINES[] = {"Left / Right : Choose", "Enter : OK", "Del : Go back"};
+                Player::drawHelp(LINES, sizeof(LINES) / sizeof(LINES[0]), 0);
+                for (bool open = true; open; delay(10)) {
+                    const CardputerWifi::Keys more = CardputerWifi::readKeys();
+                    if (more.del || more.esc) open = false;
+                    for (char k : more.word) open = open && k != 'h' && k != 'H';
+                }
+            } else {
+                continue;
+            }
+            redraw = true;
+        }
+        delay(10);
+    }
+    Wallpaper::select(selected);
 }
 
 Node PLAYER[] = {
@@ -116,6 +247,7 @@ Node CLOCK[] = {
 };
 Node SETTINGS[] = {
     app("Language", languageIcon, chooseLanguage),
+    app("Wallpaper", wallpaperIcon, chooseWallpaper),
     app("Wi-Fi Setup", wifiIcon, runWifiSetup),
     online("Wi-Fi Transfer", transferIcon, [] { if (ensureWifi()) runTransfer(); }),
     app("USB Drive", usbIcon, runUsbDrive),
@@ -230,10 +362,15 @@ constexpr int PITCH = 80, SIDE = 68;
 constexpr int BAND_Y = 34, BAND_H = SIDE;  // zone qui glisse
 constexpr int NAME_Y = 112;
 
+// La rubrique ou l'on est : en couleur "multicolore", elle donne la teinte, jusque dans ses applis
+void followSection() {
+    Player::setSection(int((depth ? path[1] : &chosen()) - TOP));
+}
+
 // "shift" decale les tuiles pendant le glissement
 void drawTiles(lgfx::LGFXBase& g, int top, int shift) {
-    const uint16_t tint = Player::color();
-    g.fillRect(0, top, 240, BAND_H, BLACK);
+    const uint16_t accent = Player::color();
+    Wallpaper::paint(g, BAND_Y, BAND_H, top);
     const std::vector<int> entries = listed();
     const int count = entries.size(), at = place(entries);
     for (int k = -2; k <= 2; k++) {
@@ -243,6 +380,8 @@ void drawTiles(lgfx::LGFXBase& g, int top, int shift) {
         if (!count || (!loops(entries) && (index < 0 || index >= count))) continue;
         const Node& node = current().items[entries[(index % count + count) % count]];
         const bool centre = abs(x - 120) < PITCH / 2;
+        // a la racine, chaque rubrique garde sa propre teinte
+        const uint16_t tint = Player::multicolor() && !depth ? Player::sectionColor(int(&node - TOP)) : accent;
         const uint16_t paper = centre ? tint : BLACK;
         g.fillRoundRect(x - SIDE / 2, top, SIDE, SIDE, 10, paper);
         if (!centre) g.drawRoundRect(x - SIDE / 2, top, SIDE, SIDE, 10, tint);
@@ -259,8 +398,10 @@ void drawName() {
     CardputerWifi::buffered(0, NAME_Y, 240, 135 - NAME_Y, [&]() {
         auto& lcd = CardputerWifi::gfx();
         const int top = NAME_Y + CardputerWifi::dy();
-        lcd.fillRect(0, top, 240, 135 - NAME_Y, BLACK);
+        Wallpaper::paint(lcd, NAME_Y, 135 - NAME_Y, top);
         lcd.setFont(&Fonts::bold9);
+        lcd.setTextColor(BLACK);  // une ombre, pour se lire sur un fond
+        lcd.drawCentreString(tr(chosen().name), 121, top + 1);
         lcd.setTextColor(WHITE);
         lcd.drawCentreString(tr(chosen().name), 120, top);
         if (chosen().wifi) {  // petites barres apres le nom : cette appli a besoin du WiFi
@@ -276,7 +417,7 @@ void drawBrightnessLine() {
     CardputerWifi::buffered(0, NAME_Y, 240, 135 - NAME_Y, [&]() {
         auto& lcd = CardputerWifi::gfx();
         const int top = NAME_Y + CardputerWifi::dy();
-        lcd.fillRect(0, top, 240, 135 - NAME_Y, BLACK);
+        Wallpaper::paint(lcd, NAME_Y, 135 - NAME_Y, top);
         lcd.setTextColor(WHITE);
         lcd.drawString(tr("Brightness"), 24, top + 2);
         lcd.drawRightString(String(Player::brightness) + " %", 216, top + 2);
@@ -342,22 +483,41 @@ int batteryLevel() {
     return level;
 }
 
-void drawMenu() {
-    auto& lcd = M5Cardputer.Display;
-    lcd.fillScreen(BLACK);
-    lcd.setFont(&Fonts::small);
-    lcd.setTextColor(Player::color());
+// Le titre, la batterie, le WiFi et les points de ce qui tourne en fond
+void drawTopBar() {
+    auto& screen = M5Cardputer.Display;
+    screen.setFont(&Fonts::small);
     String title = depth ? "" : ROOT.name;
     for (int i = 1; i <= depth; i++) title += String(i > 1 ? " > " : "") + tr(path[i]->name);
     if (!depth && offline()) title += tr(" : local");
-    lcd.drawString(title, 8, 2);
-    if (batteryLevel() >= 0) {  // la place permet ici le chiffre
-        lcd.setTextColor(DARKGREY);
-        lcd.drawRightString(String(batteryLevel()) + " %", 184, 2);
-    }
-    drawWifiIcon();
-    lcd.drawFastHLine(0, 20, 240, 0x3186);
-    listed();  // le choix doit etre montre avant d'ecrire son nom
+    // par morceaux composes hors ecran : peindre le fond a meme l'ecran se verrait
+    CardputerWifi::buffered(0, 0, 240, BAND_Y, [&]() {
+        auto& lcd = CardputerWifi::gfx();
+        const int y = CardputerWifi::dy();
+        Wallpaper::paint(lcd, 0, BAND_Y, y);
+        lcd.setTextColor(Player::color());
+        lcd.drawString(title, 8, 2 + y);
+        if (batteryLevel() >= 0) {  // la place permet ici le chiffre
+            lcd.setTextColor(Wallpaper::current() ? LIGHTGREY : DARKGREY);
+            lcd.drawRightString(String(batteryLevel()) + " %", 184, 2 + y);
+        }
+        drawWifiIcon();
+        lcd.drawFastHLine(0, 20 + y, 240, 0x3186);
+    });
+    // ce qui tourne en fond : apres le titre, ou sous le trait s'il prend toute la place
+    const int after = 8 + screen.textWidth(title) + 8;
+    if (after <= 122) Background::drawDots(after, 10);
+    else Background::drawDots(6, 27);
+}
+
+void drawMenu() {
+    listed();  // le choix doit etre montre avant d'en prendre la couleur
+    followSection();
+    drawTopBar();
+    constexpr int GAP = BAND_Y + BAND_H;
+    CardputerWifi::buffered(0, GAP, 240, NAME_Y - GAP, [&]() {
+        Wallpaper::paint(CardputerWifi::gfx(), GAP, NAME_Y - GAP, GAP + CardputerWifi::dy());
+    });
     drawName();
     showTiles(0);
 }
@@ -421,6 +581,7 @@ RTC_NOINIT_ATTR uint8_t keptLocal;
 void keepSession() {  // appele par ESP.restart()
     ownRestart = CardputerWifi::copyKey(keptKey) ? WITH_KEY : OWN_RESTART;
     keptLocal = localMode;
+    Background::keep();
 }
 
 // Vrai si zab-os vient de redemarrer de lui-meme : rien a redemander
@@ -512,7 +673,7 @@ void setup() {
     esp_register_shutdown_handler(keepSession);
     SerialLink::begin();
     Screenshot::begin();
-    CardputerWifi::setAlways(Screenshot::poll);
+    Background::begin();  // captures d'ecran, minuteries et reveil, dans toutes les applis
     CardputerWifi::setLandscape();
     CardputerWifi::setTranslator(tr);
     CardputerWifi::setUiFont(&Fonts::small);
@@ -539,7 +700,10 @@ void loop() {
     }
     SerialLink::poll();  // le PC lit ou ecrit la carte SD
     static uint32_t shownUntil = 0;  // fin d'affichage de la luminosite
+    static uint8_t shownDots = 0;
+    if (Background::dots() != shownDots) redraw = true;
     if (redraw) {
+        shownDots = Background::dots();
         drawMenu();
         redraw = false;
         shownUntil = 0;
@@ -572,6 +736,8 @@ void loop() {
         if (!count || (!loops(entries) && (next < 0 || next >= count))) continue;
         shownUntil = 0;
         current().selected = entries[(next + count) % count];
+        followSection();
+        if (Player::multicolor() && !depth) drawTopBar();  // le titre change de teinte avec la rubrique
         drawName();
         showTiles(step);
     }

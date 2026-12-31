@@ -7,9 +7,7 @@ Now|Il est|Ahora|Jetzt|現在
 Space : Snooze|Espace : Répéter|Espacio : Posponer|Leer : Schlummern|Space : スヌーズ
 Any key : Stop|Une touche : Arrêter|Cualquier tecla : Parar|Beliebige Taste : Stopp|キーを押すと停止
 Rings in|Sonne dans|Suena en|Klingelt in|鳴るまで
-Enter : Sleep  Del : Off|Enter : Veille  Del : Non|Enter : Dormir  Del : No|Enter : Schlaf  Del : Aus|Enter : 消灯  Del : 解除
 Type the time, or use arrows|Tapez l'heure ou les flèches|Escribe la hora o flechas|Zeit tippen oder Pfeile|時刻を入力、矢印でも可
-Enter : Arm   W : Sync|Enter : Armer   W : Sync|Enter : Poner  W : Sinc|Enter : Stellen  W : Sync|Enter : セット W : 同期
 0-9 : Set the time|0-9 : Régler l'heure|0-9 : Poner la hora|0-9 : Uhrzeit stellen|0-9 : 時刻を入力
 Arrows : Set the time|Flèches : Régler l'heure|Flechas : Poner la hora|Pfeile : Uhrzeit stellen|矢印 : 時刻を合わせる
 Enter : Arm, then sleep|Enter : Armer puis veille|Enter : Activar y dormir|Enter : Stellen, dann Schlaf|Enter : セットして消灯
@@ -17,7 +15,6 @@ Asleep : any key shows it|En veille : une touche l'affiche|Dormido : una tecla l
 Del : Disarm|Del : Désarmer|Del : Desactivar|Del : Ausschalten|Del : 解除
 Ringing, Space : Snooze|Sonnerie, Espace : Répéter|Sonando, Espacio : Posponer|Klingelt, Leer : Schlummern|鳴動中、Space : スヌーズ
 W : Get the time (Wi-Fi)|W : Mettre à l'heure (Wi-Fi)|W : Obtener la hora (Wi-Fi)|W : Zeit holen (WLAN)|W : 時刻を取得 (Wi-Fi)
-Esc : Cancel and leave|Esc : Annuler et sortir|Esc : Cancelar y salir|Esc : Abbrechen und raus|Esc : 中止して終了
 Getting the time...|Recherche de l'heure...|Obteniendo la hora...|Uhrzeit wird geholt...|時刻を取得中...
 Getting the date...|Recherche de la date...|Obteniendo la fecha...|Datum wird geholt...|日付を取得中...
 No time server|Serveur de temps absent|Sin servidor de hora|Kein Zeitserver|時刻サーバーがありません
@@ -51,25 +48,19 @@ Up / Down : Scroll the list|Haut / Bas : Défiler|Arriba / Abajo : Desplazar|Hoc
 Del : Reset all / Back|Del : Tout effacer / Retour|Del : Borrar todo / Volver|Del : Alles löschen / Zurück|Del : 全消去 / 戻る
 # Calendrier
 CALENDAR|CALENDRIER|CALENDARIO|KALENDER|カレンダー
-Enter : Day   N : New|Enter : Jour  N : Ajout|Enter : Día   N : Nuevo|Enter : Tag   N : Neu|Enter : 日   N : 追加
 NEW EVENT|NOUVEAU|NUEVO|NEU|新しい予定
 Name of the event|Nom de l'évènement|Nombre del evento|Name des Termins|予定の名前
-Enter : Next|Enter : Suite|Enter : Seguir|Enter : Weiter|Enter : 次へ
-Fn + H : Help|Fn + H : Aide|Fn + H : Ayuda|Fn + H : Hilfe|Fn + H : ヘルプ
 Time|Heure|Hora|Uhrzeit|時刻
 All day|Toute la journée|Todo el día|Ganztägig|終日
 Y : Every year|Y : Chaque année|Y : Cada año|Y : Jedes Jahr|Y : 毎年
 Yes|Oui|Sí|Ja|はい
 No|Non|No|Nein|いいえ
-Enter : Save|Enter : Enregistrer|Enter : Guardar|Enter : Speichern|Enter : 保存
 Not saved : list full ?|Non gardé : liste pleine ?|No guardado : ¿lista llena?|Nicht gemerkt : Liste voll ?|保存できません : 一杯？
 DAY|JOUR|DÍA|TAG|その日の予定
 COMING|À VENIR|PRÓXIMOS|DEMNÄCHST|今後の予定
 No event|Aucun évènement|Sin eventos|Keine Termine|予定なし
 Today|Aujourd'hui|Hoy|Heute|今日
 in %d d|dans %d j|en %d d|in %d T|あと%d日
-N : New|N : Nouveau|N : Nuevo|N : Neu|N : 追加
-N : New   D : Delete|N : Ajout   D : Effacer|N : Nuevo   D : Borrar|N : Neu   D : Löschen|N : 追加   D : 削除
 Left / Right : Other day|Gauche / Droite : Autre jour|Izq / Der : Otro día|Links / Rechts : Tag|Left / Right : 別の日
 Up / Down : Other week|Haut / Bas : Autre semaine|Arriba / Abajo : Otra semana|Hoch / Runter : Woche|Up / Down : 別の週
 [ / ] : Other month|[ / ] : Autre mois|[ / ] : Otro mes|[ / ] : Monat|[ / ] : 別の月
@@ -86,7 +77,6 @@ DAYS LEFT|JOURS RESTANTS|CUENTA DE DÍAS|COUNTDOWN|残り日数
 No event yet|Aucun évènement|Aún no hay eventos|Noch kein Termin|予定がありません
 L : List, then N : New|L : Liste, puis N : Nouveau|L : Lista, luego N : Nuevo|L : Liste, dann N : Neu|L : 一覧、次に N : 追加
 L : List|L : Liste|L : Lista|L : Liste|L : 一覧
-Enter : Date|Enter : Date|Enter : Fecha|Enter : Datum|Enter : 日付
 Date of the event|Date de l'évènement|Fecha del evento|Datum des Termins|予定の日付
 List full|Liste pleine|Lista llena|Liste voll|一覧が一杯です
 Delete an event first|Effacez d'abord un évènement|Borra antes un evento|Erst einen Termin löschen|先に予定を削除してください
@@ -102,7 +92,6 @@ Date : Up / Down or digits|Date : Haut / Bas ou chiffres|Fecha : Arriba / Abajo 
 # Horloge mondiale
 WORLD CLOCK|HORLOGE|HORA|WELTUHR|世界時計
 Waiting for the time server...|Attente du serveur de temps...|Esperando la hora...|Warte auf den Zeitserver...|時刻サーバーを待っています...
-W : Wi-Fi|W : Wi-Fi|W : Wi-Fi|W : WLAN|W : Wi-Fi
 Left / Right : Change country|Gauche / Droite : Pays|Izq / Der : Cambiar país|Links / Rechts : Land|Left / Right : 国を変える
 Up / Down : Change continent|Haut / Bas : Continent|Arriba / Abajo : Continente|Hoch / Runter : Kontinent|Up / Down : 大陸を変える
 Time from the Internet (NTP)|Heure prise sur Internet (NTP)|Hora de Internet (NTP)|Zeit aus dem Internet (NTP)|時刻はネット (NTP) から
@@ -113,3 +102,8 @@ Asia|Asie|Asia|Asien|アジア
 Oceania|Océanie|Oceanía|Ozeanien|オセアニア
 North America|Amérique du Nord|Norteamérica|Nordamerika|北アメリカ
 South America|Amérique du Sud|Sudamérica|Südamerika|南アメリカ
+Esc : Leave, stays armed|Esc : Quitter, reste armé|Esc : Salir, sigue activa|Esc : Zurück, bleibt an|Esc : 戻る(セットのまま)
+Esc : Leave, it goes on|Esc : Quitter, ça continue|Esc : Salir, sigue contando|Esc : Zurück, läuft weiter|Esc : 戻る(そのまま)
+Pomodoro done|Pomodoro terminé|Pomodoro terminado|Pomodoro fertig|ポモドーロ終了
+Tab : forgot PIN|Tab : code oublié|Tab : olvidé el PIN|Tab : PIN vergessen|Tab : PIN忘れ
+Timer : %u:%02u|Minuteur : %u:%02u|Temporizador : %u:%02u|Timer : %u:%02u|タイマー : %u:%02u

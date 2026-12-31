@@ -5,7 +5,6 @@ Pair \"ZAB Input\" on the PC|Appairez \"ZAB Input\" au PC|Enlaza \"ZAB Input\" e
 Pair \"ZAB Input\"|Appairez \"ZAB Input\"|Enlaza \"ZAB Input\"|\"ZAB Input\" koppeln|\"ZAB Input\" を接続
 Plug the USB cable|Branchez le câble USB|Conecta el cable USB|USB-Kabel anschließen|USBケーブルを挿してください
 Fn + Esc : Restart|Fn + Esc : Reboot|Fn + Esc : Reiniciar|Fn + Esc : Neustart|Fn + Esc : 再起動
-Fn + H : Help|Fn + H : Aide|Fn + H : Ayuda|Fn + H : Hilfe|Fn + H : ヘルプ
 Connected|Connecté|Conectado|Verbunden|接続しました
 Waiting...|En attente...|Esperando...|Warten...|待機中...
 PC layout|Clavier du PC|Teclado del PC|PC-Layout|PCの配列
@@ -70,8 +69,6 @@ Esc : Restart|Esc : Redémarrer|Esc : Reiniciar|Esc : Neustart|Esc : 再起動
 AIR MOUSE|SOURIS AÉRIENNE|RATÓN AÉREO|LUFTMAUS|エアマウス
 Bluetooth|Bluetooth|Bluetooth|Bluetooth|Bluetooth
 USB|USB|USB|USB|USB
-M : Mode   C : Center|M : Mode   C : Centrer|M : Modo   C : Centrar|M : Modus   C : Mitte|M : モード   C : 中立
-M : Mode   Esc : Restart|M : Mode  Esc : Reboot|M : Modo  Esc : Reinic.|M : Modus  Esc : Reset|M : モード Esc : 再起動
 No motion sensor found|Aucun capteur de mouvement|No hay sensor de movimiento|Kein Bewegungssensor|モーションセンサーがありません
 Restart for Bluetooth|Redémarrage pour Bluetooth|Reinicio para Bluetooth|Neustart für Bluetooth|Bluetoothには再起動が必要
 Then open Air Mouse first|Puis ouvrez d'abord la souris|Abre primero Ratón aéreo|Dann zuerst Luftmaus öffnen|先にエアマウスを開いてください
@@ -115,7 +112,6 @@ Enter : Set this as level|Enter : Définir comme niveau|Enter : Fijar como nivel
 R : Reset the calibration|R : Effacer l'étalonnage|R : Borrar la calibración|R : Eichung zurücksetzen|R : 校正をリセット
 Del : Return to the level|Del : Retour au niveau|Del : Volver al nivel|Del : Zurück zur Waage|Del : 水準器に戻る
 SPIRIT LEVEL|NIVEAU À BULLE|NIVEL DE BURBUJA|WASSERWAAGE|水準器
-Enter : Set zero|Enter : Mettre à zéro|Enter : Poner a cero|Enter : Nullen|Enter : ゼロ設定
 Charge|Charge|Carga|Laden|充電
 Plug USB, power switch ON|USB branché, interrupteur ON|USB puesto, interruptor ON|USB anschließen, Schalter ON|USB接続、電源スイッチON
 Screen turns off after 30 s|L'écran s'éteint après 30 s|La pantalla se apaga a los 30 s|Bildschirm aus nach 30 s|30秒で画面が消えます
@@ -125,12 +121,11 @@ Volume +|Volume +|Volumen +|Lauter|音量 +
 Volume -|Volume -|Volumen -|Leiser|音量 -
 Channel +|Chaîne +|Canal +|Kanal +|CH +
 Channel -|Chaîne -|Canal -|Kanal -|CH -
-On / Off|Marche / Arrêt|Encender / Apagar|Ein / Aus|電源
+On / Off|Marche / Arrêt|Encendido|Ein / Aus|電源
 Play / Pause|Lire / Pause|Oír / Pausa|Start / Pause|再生 / 一時停止
 No code for this key|Pas de code pour cette touche|Sin código para esta tecla|Kein Code für diese Taste|このキーのコードがありません
 No digits for this TV|Pas de chiffres sur cette TV|Sin números en esta TV|Keine Ziffern bei diesem TV|このTVに数字はありません
 Channel|Chaîne|Canal|Kanal|チャンネル
-Point the top edge at the TV|Visez la TV avec le haut|Apunta el borde superior a la TV|Oberkante auf den TV richten|上端をテレビに向けてください
 Left / Right : Channel|Gauche / Droite : Chaîne|Izq / Der : Canal|Links / Rechts : Kanal|Left / Right : チャンネル
 0-9 then Enter : Channel|0-9 puis Enter : Chaîne|0-9 y Enter : Canal|0-9 dann Enter : Kanal|0-9 と Enter : チャンネル
 M : Mute|M : Muet|M : Silencio|M : Stumm|M : 消音
@@ -143,7 +138,6 @@ Select a TV|Choisir une TV|Elegir una TV|TV wählen|テレビを選ぶ
 Invalid file|Fichier invalide|Archivo no válido|Ungültige Datei|無効なファイル
 Built-in TCL used instead|TCL intégrée utilisée|Se usa la TCL integrada|Eingebaute TCL genutzt|内蔵のTCLを使います
 Del : Back|Del : Retour|Del : Volver|Del : Zurück|Del : 戻る
-Enter : Show|Enter : Afficher|Enter : Mostrar|Enter : Zeigen|Enter : 表示
 + New text|+ Nouveau texte|+ Texto nuevo|+ Neuer Text|+ 新しいテキスト
 + Share a Wi-Fi|+ Partager un Wi-Fi|+ Compartir un Wi-Fi|+ WLAN teilen|+ Wi-Fiを共有
 Enter : Open / Show|Enter : Ouvrir / Afficher|Enter : Abrir / Mostrar|Enter : Öffnen / Zeigen|Enter : 開く / 表示
@@ -154,4 +148,3 @@ Scan it with a phone camera|Scannez avec un téléphone|Escanéalo con el móvil
 Wi-Fi codes ask for the PIN|Les codes Wi-Fi exigent le PIN|Los códigos Wi-Fi piden PIN|WLAN-Codes verlangen die PIN|Wi-FiのコードはPINが必要
 QR CODE|QR CODE|CÓDIGO QR|QR-CODE|QRコード
 Wi-Fi to share|Wi-Fi à partager|Wi-Fi a compartir|WLAN zum Teilen|共有するWi-Fi
-Enter : Show  D : Delete|Enter : Voir  D : Effacer|Enter : Ver  D : Borrar|Enter : Zeigen  D : Weg|Enter : 表示  D : 削除

@@ -122,29 +122,91 @@ bool send(const String& key) {
 
 // ---------------------------------------------------------------- ecran
 
+// En capitales sans accents pour la police en pixels ; une autre ecriture (japonais) reste telle quelle
+String capitals(const String& text) {
+    static const char* const ACCENTS[][2] = {{"é", "E"}, {"è", "E"}, {"ê", "E"}, {"É", "E"}, {"à", "A"}, {"á", "A"},
+                                             {"î", "I"}, {"í", "I"}, {"ó", "O"}, {"ú", "U"}, {"ñ", "N"}};
+    String out = text;
+    for (const auto& one : ACCENTS) out.replace(one[0], one[1]);
+    out.toUpperCase();
+    return out;
+}
+
+// La telecommande dessinee ; la touche qu'on vient d'envoyer s'allume un instant. Les couleurs sont fixes :
+// avec la couleur du theme, un theme blanc ne montrait rien
+template <class G>
+void drawScheme(G& lcd, const String& message, const String& digits, int y) {
+    constexpr int CX = 52, CY = 88, R = 46;
+    constexpr uint16_t NAVY = 0x014B, PRESSED = 0xFFE0;
+    lcd.fillCircle(CX, CY + y, R, NAVY);
+    lcd.drawCircle(CX, CY + y, R, 0x3B7B);
+    // haut et bas : le son ; gauche et droite : les chaines. Appuyee, la fleche grossit et devient jaune
+    auto arrow = [&](const char* label, int ux, int uy) {
+        const bool lit = message == label;
+        const int tip = lit ? 45 : 42, base = lit ? 31 : 34, half = lit ? 12 : 8;
+        lcd.fillTriangle(CX + ux * tip, CY + uy * tip + y, CX + ux * base + uy * half, CY + uy * base + ux * half + y,
+                         CX + ux * base - uy * half, CY + uy * base - ux * half + y, lit ? PRESSED : WHITE);
+    };
+    arrow("Volume +", 0, -1);
+    arrow("Volume -", 0, 1);
+    arrow("Channel -", -1, 0);
+    arrow("Channel +", 1, 0);
+    lcd.setFont(&fonts::Font0);
+    auto name = [&](const char* text, int x, int top, const char* label) {
+        lcd.setTextColor(message == label ? PRESSED : WHITE);
+        lcd.drawCentreString(text, x, top + y);
+    };
+    name("VOL +", CX, CY - 26, "Volume +");
+    name("VOL -", CX, CY + 19, "Volume -");
+    name("P-", CX - 22, CY - 3, "Channel -");
+    name("P+", CX + 23, CY - 3, "Channel +");
+    const bool ok = message == "OK";
+    lcd.fillCircle(CX, CY + y, ok ? 13 : 11, ok ? PRESSED : BLACK);
+    lcd.setTextColor(ok ? BLACK : WHITE);
+    lcd.drawCentreString("OK", CX, CY - 3 + y);
+    // les autres touches du clavier, chacune sa couleur ; appuyee, elle deborde et blanchit
+    struct Key {
+        const char* key;
+        const char* label;
+        uint16_t ink;
+    };
+    const Key keys[] = {{"O", N_("On / Off"), 0xD000}, {"M", N_("Mute"), 0x033F}, {"P", N_("Play / Pause"), 0x0500},
+                        {"0-9", N_("Channel"), 0xFC00}};
+    for (int i = 0; i < 4; i++) {
+        const int top = 44 + 23 * i + y;
+        const bool lit = message == keys[i].label;
+        if (lit) lcd.fillRoundRect(115, top - 2, 32, 23, 7, keys[i].ink);
+        lcd.fillRoundRect(118, top, 26, 19, 5, lit ? WHITE : keys[i].ink);
+        lcd.setFont(&fonts::Font0);
+        lcd.setTextColor(lit ? BLACK : WHITE);
+        lcd.drawCentreString(keys[i].key, 131, top + 6);
+        const bool number = i == 3 && digits.length();  // la chaine en cours de saisie
+        const String label = number ? digits + " + OK" : capitals(tr(keys[i].label));
+        bool ascii = true;
+        for (size_t c = 0; c < label.length(); c++) ascii = ascii && uint8_t(label[c]) < 128;
+        if (!ascii) lcd.setFont(&Fonts::small);
+        lcd.setTextColor(number ? keys[i].ink : lit ? PRESSED : WHITE);
+        lcd.drawString(label, 151, top + (ascii ? 6 : 2));
+    }
+}
+
 void drawBody(const String& message, const String& digits) {
-    CardputerWifi::buffered(0, 24, 240, 93, [&]() {
+    CardputerWifi::buffered(0, 24, 240, 111, [&]() {
         auto& lcd = CardputerWifi::gfx();
         const int y = CardputerWifi::dy();
-        lcd.fillRect(0, 24 + y, 240, 93, BLACK);
-        lcd.setTextColor(WHITE);
-        lcd.setFont(&Fonts::bold12);
-        if (lcd.textWidth(tr(message.c_str())) > 236) lcd.setFont(&Fonts::small);
-        lcd.drawCentreString(tr(message.c_str()), 120, 30 + y);
+        lcd.fillRect(0, 24 + y, 240, 111, BLACK);
         lcd.setFont(&Fonts::small);
-        lcd.setTextColor(DARKGREY);
-        if (digits.isEmpty()) {
-            lcd.drawCentreString(tr("Point the top edge at the TV"), 120, 80 + y);
-        }
+        lcd.setTextColor(WHITE);
+        // En haut, seulement ce que le dessin ne peut pas dire : une touche que cette TV ne connait pas
+        if (message.startsWith("No ")) lcd.drawCentreString(tr(message.c_str()), 120, 24 + y);
+        drawScheme(lcd, message, digits, y - 7);
     });
-    if (!digits.isEmpty()) drawTime(62, DIGITS_H + 3, digits);
 }
 
 void drawScreen(const String& message, const String& digits) {
     String title = remote["name"] | "?";
     drawHeader("REMOTE", cut(plainText(title), 16));
     drawBody(message, digits);
-    drawFooter("L : Select a TV");
 }
 
 void drawHelpScreen() {
@@ -218,8 +280,10 @@ void runRemote() {
     char held = 0;            // fleche maintenue
     uint32_t nextRepeat = 0;  // et son prochain envoi
 
+    uint32_t litUntil = 0;  // la touche allumee s'eteint
     auto press = [&](const Action& action) {
         message = send(action.key) ? action.label : N_("No code for this key");
+        litUntil = millis() + 350;
         redraw = true;
     };
 
@@ -253,6 +317,7 @@ void runRemote() {
             } else if (isdigit((unsigned char)c)) {
                 if (digits.length() < 4) digits += c;
                 message = N_("Channel");
+                litUntil = millis() + 350;
                 redraw = true;
             } else if (actionOf(c).key) {
                 press(actionOf(c));
@@ -268,13 +333,14 @@ void runRemote() {
                 press({"ok", "OK"});
             } else {
                 // Les chiffres puis OK, comme sur la telecommande
-                message = String(tr("Channel")) + " " + digits;
+                message = "OK";
                 for (const char* p = digits.c_str(); *p; p++) {
                     if (!send(String(*p))) message = N_("No digits for this TV");
                     delay(250);
                 }
                 send("ok");
                 digits = "";
+                litUntil = millis() + 350;
                 redraw = true;
             }
         }
@@ -283,6 +349,12 @@ void runRemote() {
         if (held && !help && millis() >= nextRepeat) {
             press(actionOf(held));
             nextRepeat = millis() + 200;
+        }
+
+        if (litUntil && int32_t(millis() - litUntil) >= 0) {
+            litUntil = 0;
+            if (!message.startsWith("No ")) message = N_("Ready");
+            redraw = true;
         }
 
         if (closeHelp) {

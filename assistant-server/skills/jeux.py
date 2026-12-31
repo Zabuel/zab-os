@@ -1,47 +1,16 @@
 """Pierre feuille ciseaux, devine le nombre, boule magique, dé et pile ou face."""
 import random
-import re
 import time
+
+import lang
 
 from . import Result
 
-ABOUT = 'Jeux : chifoumi, devine le nombre, boule magique, dé.'
 PATIENCE = 120  # secondes avant qu'une partie soit oubliée
 game, secret, tries, seen, gap = '', 0, 0, 0.0, None
 
+# Les coups du chifoumi (noms internes ; comment ils se disent : lang/)
 BEATS = {'pierre': 'ciseaux', 'feuille': 'pierre', 'ciseaux': 'feuille'}
-BALL = ["Les astres sont formels : oui, mille fois oui !", "Hmm... je vois... je vois... absolument pas.",
-        "Les brumes se dissipent... fonce !", "Ma boule dit non, et elle a mauvais caractère.",
-        "C'est écrit dans les étoiles : oui.", "Très mauvaise idée, crois-en ma sagesse.",
-        "La réponse est floue... redemande après le goûter.", "Sans le moindre doute. Vas-y !",
-        "Les esprits hésitent... mais plutôt oui.", "Oh là là, surtout pas !"]
-UNITS = ['zéro', 'un', 'deux', 'trois', 'quatre', 'cinq', 'six', 'sept', 'huit', 'neuf', 'dix', 'onze', 'douze',
-         'treize', 'quatorze', 'quinze', 'seize', 'dix sept', 'dix huit', 'dix neuf']
-TENS = {20: 'vingt', 30: 'trente', 40: 'quarante', 50: 'cinquante', 60: 'soixante', 80: 'quatre vingt'}
-
-
-def spelled(n):
-    if n < 20:
-        return UNITS[n]
-    if n == 100:
-        return 'cent'
-    base = 60 if 60 <= n < 80 else 80 if n >= 80 else n // 10 * 10
-    rest = n - base
-    link = ' et ' if rest in (1, 11) and base < 80 else ' '
-    return TENS[base] + (link + UNITS[rest] if rest else '')
-
-
-NAMES = {spelled(n): n for n in range(101)} | {'quatre vingts': 80, 'une': 1}
-
-
-def number(text):
-    digits = re.search(r'\b\d{1,3}\b', text)
-    if digits:
-        return int(digits[0])
-    words = ' ' + re.sub(r'\W+', ' ', text.lower()) + ' '
-    for name in sorted(NAMES, key=len, reverse=True):  # « vingt et un » avant « un »
-        if f' {name} ' in words:
-            return NAMES[name]
 
 
 def keep(name):
@@ -50,17 +19,14 @@ def keep(name):
 
 
 def throw(mine, yours):
+    words = lang.of(__name__)
     keep('')
+    said = words.CHOICES[mine]
     if mine == yours:
-        return Result(f'Moi aussi, {mine} ! Égalité.', 'surprise', play='suspense|surprise')
+        return Result(words.tie(said), 'surprise', play='suspense|surprise')
     if BEATS[mine] == yours:
-        return Result(f'{mine.capitalize()} ! J\'ai gagné, bien fait !', 'joie', play='suspense|rire')
-    return Result(f'{mine.capitalize()}... Tu as gagné. Je boude.', 'triste', play='suspense|fache')
-
-
-def choice(text):
-    return 'pierre' if 'pierre' in text else 'feuille' if re.search('feuille|papier', text) else \
-        'ciseaux' if 'ciseau' in text else None
+        return Result(words.i_win(said), 'joie', play='suspense|rire')
+    return Result(words.you_win(said), 'triste', play='suspense|fache')
 
 
 def playing():
@@ -69,79 +35,77 @@ def playing():
 
 def expects(question):
     """Une réponse courte à la partie en cours est acceptée même sans « Pixel »."""
+    words = lang.of(__name__)
     if not playing() or len(question.split()) > 5:
         return False
-    return (number(question) if game == 'nombre' else choice(question.lower())) is not None
+    return (words.number(question) if game == 'nombre' else words.choice(question.lower())) is not None
 
 
 def hint():
     """Les mots attendus, pour aider la transcription d'une réponse d'un seul mot."""
-    if not playing():
-        return None
-    if game == 'chifoumi':
-        return 'pierre feuille ciseaux'
-    return 'un nombre'
+    return lang.of(__name__).HINTS[game] if playing() else None
 
 
 def warmth(distance):
     """Chaud ou froid, par rapport à la proposition précédente."""
+    words = lang.of(__name__)
     if distance <= 3:
-        return random.choice([' Tu brûles !', ' Oh, tu brûles !'])
+        return random.choice(words.BURNING)
     if gap is None:
         return ''
     if distance < gap:
-        return random.choice([' Tu chauffes !', ' Ça se réchauffe !'])
+        return random.choice(words.WARMER)
     if distance > gap:
-        return random.choice([' Tu refroidis !', ' Brr, tu t\'éloignes !'])
-    return ' Toujours à la même distance !'
+        return random.choice(words.COLDER)
+    return words.SAME_DISTANCE
 
 
 def handle(question, state):
     global secret, tries, gap
+    words = lang.of(__name__)
     text = question.lower().replace('’', "'")
-    if re.search(r'chifoumi|chi[- ]fou[- ]mi|pierres?\W+(papiers?|feuilles?)\W+(et )?ciseaux?', text):
+    if words.RPS.search(text):
         keep('chifoumi')
-        return Result('Allez ! Pierre, feuille ou ciseaux ? À toi !', 'joie', follow=True)
-    if re.search(r'devine[rz]? (le|un) (nombre|chiffre)|jeu du nombre', text):
+        return Result(words.GO_RPS, 'joie', follow=True)
+    if words.GUESS.search(text):
         keep('nombre')
         secret, tries, gap = random.randint(1, 100), 0, None
-        return Result("J'ai choisi un nombre entre 1 et 100. Devine !", 'joie', follow=True)
-    if re.search(r'pile ou face', text):
-        side = random.choice(['Pile', 'Face'])
-        return Result(f'Et c\'est... {side} !', 'surprise', play='suspense|joie')
-    if re.search(r'\b(lance[rz]?|jette[rz]?|tire[rz]?)\b.{0,12}\b(un dé|un de|un des|le dé|les dés)\b', text):
-        return Result(f'Le dé roule... et c\'est un {random.randint(1, 6)} !', 'surprise', play='suspense|joie')
-    if re.search(r'boule magique|\best[- ]ce que (je|j\'|on) (devrais|devrait|dois|doit|vais|va)\b', text):
-        if re.search(r'boule magique\W*$', text):
-            return Result('Pose ta question à la boule magique, commence par « est-ce que je devrais ».', 'joie',
-                          follow=True)
-        return Result(random.choice(BALL), 'surprise', play='suspense|clin')
+        return Result(words.GO_GUESS, 'joie', follow=True)
+    if words.COIN.search(text):
+        side = random.choice(words.SIDES)
+        return Result(words.coin(side), 'surprise', play='suspense|joie')
+    if words.DIE.search(text):
+        return Result(words.die(random.randint(1, 6)), 'surprise', play='suspense|joie')
+    if words.MAGIC.search(text):
+        if words.BARE_MAGIC.search(text):
+            return Result(words.ASK_MAGIC, 'joie', follow=True)
+        return Result(random.choice(words.BALL), 'surprise', play='suspense|clin')
 
 
 def answer(question, state):
     global tries, gap
+    words = lang.of(__name__)
     if not playing():
         return None
     text = question.lower()
-    if re.search(r'\b(stop|arrête|abandonne|fin du jeu|j\'en ai assez)\b', text):
-        hint = f' Le nombre était {secret}.' if game == 'nombre' else ''
+    if words.QUIT.search(text):
+        reply = words.stopped(secret if game == 'nombre' else None)
         keep('')
-        return Result(f'D\'accord, on arrête.{hint}', 'neutre')
+        return Result(reply, 'neutre')
     if game == 'chifoumi':
-        yours = choice(text)
+        yours = words.choice(text)
         return yours and throw(random.choice(list(BEATS)), yours)
-    guess = number(text)
+    guess = words.number(text)
     if guess is None:
         if len(text.split()) > 4:  # une vraie question : le modèle répond
             return None
         keep('nombre')
-        return Result('Je n\'ai pas compris. Dis-moi un nombre.', 'pensif', follow=True)
+        return Result(words.NOT_A_NUMBER, 'pensif', follow=True)
     tries += 1
     if guess == secret:
         keep('')
-        return Result(f'Bravo ! C\'était bien {guess}, trouvé en {tries} essai{"s" if tries > 1 else ""} !', 'joie',
-                      play='grimace')
+        return Result(words.found(guess, tries), 'joie', play='grimace')
     keep('nombre')
     distance = abs(secret - guess)
-    hint, gap = warmth(distance), distance
-    return Result(f'{guess} ? C\'est plus {"grand" if secret > guess else "petit"}.{hint}', 'neutre', follow=True)
+    said, gap = warmth(distance), distance
+    return Result(words.miss(guess, secret > guess, said), 'neutre', follow=True)

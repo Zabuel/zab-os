@@ -17,7 +17,7 @@ using namespace Player;
 using namespace Widgets;
 
 constexpr size_t MAX_TYPED = 60, KEPT = 20;
-constexpr int VISIBLE = 5, ROW = 18;  // lignes de l'historique
+constexpr int VISIBLE = 6, ROW = 18;  // lignes de l'historique
 
 struct Past {
     String input, result;
@@ -82,8 +82,6 @@ void drawScreen(const String& input, const String& result) {
         g.setTextColor(WHITE);
         g.drawString(tail(g, readable(input) + "_", 220), 10, 102);
         g.setTextColor(tint);
-        g.drawString(tr("H : History"), 8, 119);
-        g.drawRightString(tr("Fn + H : Help"), 232, 119);
     });
 }
 
@@ -101,8 +99,6 @@ void drawHistory(const std::vector<Past>& past, int selected, int first) {
             g.drawString(tail(g, readable(past[i].input) + " = " + past[i].result, 224), 8, y + 1);
         }
         g.setTextColor(tint);
-        g.drawString(tr("Enter : Use"), 8, 119);
-        g.drawRightString(tr("Del : Back"), 232, 119);
     });
 }
 

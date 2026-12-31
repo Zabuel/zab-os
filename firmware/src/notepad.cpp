@@ -26,7 +26,7 @@ constexpr int COLS = 29, ROWS = 6, CELL_W = 8, CELL_H = 16, LEFT = 4, TOP = 21;
 constexpr size_t MAX_BYTES = 12000;  // au-dela, la memoire ne suit plus
 constexpr uint32_t AUTOSAVE_MS = 8000;
 constexpr size_t MAX_NAME = 24;
-constexpr int LIST_VISIBLE = 5, LIST_ROW = 18;
+constexpr int LIST_VISIBLE = 6, LIST_ROW = 18;
 
 enum class Next { Back, Menu };
 
@@ -80,7 +80,6 @@ String askName(const String& title, String name) {
                 lcd.setTextColor(color());
                 lcd.drawString(tr(warning.c_str()), 12, 88);
                 lcd.setTextColor(DARKGREY);
-                lcd.drawString(tr("Enter : OK   Esc : cancel"), 8, 119);
             });
         }
         const CardputerWifi::Keys keys = CardputerWifi::readKeys();
@@ -322,7 +321,6 @@ void drawEditor(const Note& note, const std::vector<Line>& lines, size_t cursor,
         g.setFont(&Fonts::small);
         g.setTextColor(DARKGREY);
         g.drawString(String(tr("Line")) + " " + String(current + 1) + "/" + String(lines.size()), 8 + ox, 119 + oy);
-        g.drawRightString(tr("Fn + H : Help"), 232 + ox, 119 + oy);
     });
 }
 
@@ -525,7 +523,6 @@ void drawList(const std::vector<String>& files, int selected, int first) {
             lcd.setTextColor(index == selected ? BLACK : WHITE);
             lcd.drawString(plainText(files[index].substring(0, files[index].length() - 4)), 10, y + 1);
         }
-        drawFooter("N : New");
     });
 }
 

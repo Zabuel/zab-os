@@ -121,7 +121,6 @@ void drawEditor(const String& text, const Options& options) {
                          tr(options.loop ? N_("on") : N_("off")) + "  LED : " + tr(options.led ? N_("on") : N_("off")),
                      8, 99 + y);
     });
-    drawFooter("Enter : Play");
 }
 
 // Le caractere en cours et son code ; la lampe est dessinee a part
@@ -147,7 +146,6 @@ void drawPlaying(const String& text, int index) {
         }
         g.setFont(&Fonts::small);
     });
-    drawFooter("Del : Stop");
 }
 
 void drawLamp(bool on) {

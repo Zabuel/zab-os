@@ -147,7 +147,6 @@ String askCity() {
                 lcd.setTextColor(WHITE);
                 lcd.drawString(name + "_", 14, 58 + y);
                 lcd.setTextColor(DARKGREY);
-                lcd.drawString(tr("Enter : search   Esc : cancel"), 8, 119 + y);
             });
         }
         const CardputerWifi::Keys keys = CardputerWifi::readKeys();
@@ -378,7 +377,6 @@ void drawScreen(const String& title, const Forecast& forecast, bool days) {
             drawNow(forecast);
         }
     });
-    drawFooter(days ? "Left / Right : Now" : "Left / Right : Next days");
 }
 
 void drawHelpScreen() {

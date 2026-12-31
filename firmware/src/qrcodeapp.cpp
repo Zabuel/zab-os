@@ -20,7 +20,7 @@ using namespace Widgets;
 
 constexpr char SAVED[] = ZAB_CONFIG "/zab-qr.json";
 constexpr size_t MAX_TEXT = 150, KEPT = 20;  // au-dela, le code devient trop fin
-constexpr int VISIBLE = 5, ROW = 18;
+constexpr int VISIBLE = 6, ROW = 18;
 
 enum class Next { Back, Menu };
 
@@ -107,8 +107,6 @@ Next showCode(const String& content, const String& label) {
                 lcd.drawString(label.substring(i * 11, i * 11 + 11), 144, 30 + i * 17);
             }
             lcd.setTextColor(DARKGREY);
-            lcd.drawString(tr("Del : Back"), 144, 101);
-            lcd.drawString(tr("H : Help"), 144, 119);
         }
         const CardputerWifi::Keys keys = CardputerWifi::readKeys();
         if (keys.del || keys.enter) return Next::Back;
@@ -144,8 +142,6 @@ Next typeText(String& text) {
                     lcd.drawString(shown.substring(i * PER_LINE, (i + 1) * PER_LINE), 12, 32 + (i - first) * 17);
                 }
                 lcd.setTextColor(DARKGREY);
-                lcd.drawString(tr("Enter : Show"), 8, 119);
-                lcd.drawRightString(tr("Fn + H : Help"), 232, 119);
             });
         }
         const CardputerWifi::Keys keys = CardputerWifi::readKeys();
@@ -221,7 +217,6 @@ void drawList(const std::vector<String>& texts, int selected, int first) {
             lcd.setTextColor(i == selected ? BLACK : i < 2 ? color() : WHITE);
             lcd.drawString(label, 10, y + 1);
         }
-        drawFooter(selected < 2 ? "Enter : Open" : "Enter : Show  D : Delete");
     });
 }
 

@@ -10,6 +10,7 @@
 #include <time.h>
 
 #include "apps.h"
+#include "background.h"
 #include "i18n.h"
 #include "config.h"
 #include "dates.h"
@@ -159,18 +160,15 @@ void drawScreen(State state, int minutes, time_t target, int cursor) {
                                                 : String(tr("Now")) + " : " + clockText(time(nullptr)));
     const time_t now = time(nullptr);
     if (state == State::Ringing) {
-        drawTime(42, DIGITS_H + 6, clockText(now), -1, millis() / 400 % 2 == 0);
-        drawLine(98, String(tr("Space : Snooze")) + " " + String(SNOOZE_MIN) + " min", color());
-        drawFooter("Any key : Stop");
+        drawTime(50, DIGITS_H + 6, clockText(now), -1, millis() / 400 % 2 == 0);
+        drawLine(110, String(tr("Space : Snooze")) + " " + String(SNOOZE_MIN) + " min", color());
     } else if (state == State::Armed) {
-        drawTime(42, DIGITS_H + 6, clockText(target), -1, true);
+        drawTime(50, DIGITS_H + 6, clockText(target), -1, true);
         const long left = max(0L, long(target - now + 59) / 60);
-        drawLine(98, String(tr("Rings in")) + " " + String(left / 60) + " h " + String(left % 60) + " min", color());
-        drawFooter("Enter : Sleep  Del : Off");
+        drawLine(110, String(tr("Rings in")) + " " + String(left / 60) + " h " + String(left % 60) + " min", color());
     } else {
-        drawTime(42, DIGITS_H + 6, hourMinute(minutes), cursor, true);
-        drawLine(98, tr("Type the time, or use arrows"), DARKGREY);
-        drawFooter("Enter : Arm   W : Sync");
+        drawTime(50, DIGITS_H + 6, hourMinute(minutes), cursor, true);
+        drawLine(110, tr("Type the time, or use arrows"), DARKGREY);
     }
 }
 
@@ -183,7 +181,7 @@ void drawHelpScreen() {
         "Del : Disarm",
         "Ringing, Space : Snooze",
         "W : Get the time (Wi-Fi)",
-        "Esc : Cancel and leave",
+        "Esc : Leave, stays armed",
     };
     drawHelp(LINES, sizeof(LINES) / sizeof(LINES[0]), 0);
 }
@@ -218,12 +216,16 @@ void loopUi(int wanted) {
     if (wanted >= 0 && wanted < 24 * 60) {
         minutes = wanted;
         arm();
+    } else if (Background::alarmAt) {  // deja arme : on le retrouve
+        target = Background::alarmAt;
+        state = State::Armed;
     }
 
     while (true) {
         CardputerWifi::Keys keys = CardputerWifi::readKeys();
         const bool pressed = keys.enter || keys.del || !keys.word.empty();
         if (pressed) active = millis();
+        Background::alarmAt = state == State::Armed ? target : 0;  // il reste arme si on part
         for (char c : keys.word) {
             if (isEscape(c)) return;
         }
@@ -316,7 +318,7 @@ void loopUi(int wanted) {
             } else if (!help && millis() - active >= BEFORE_SLEEP_MS &&
                        M5.getBoard() == m5::board_t::board_M5CardputerADV) {
                 const uint32_t left = target - time(nullptr);
-                if (nap(min(left, MAX_SLEEP_S))) {
+                if (nap(min(min(left, MAX_SLEEP_S), Background::nextDue()))) {
                     active = millis();
                     redraw = true;
                 }
@@ -342,7 +344,9 @@ void runAlarm() {
     appArgs = "";
     if (!Dates::readClock("Alarm")) return;
     M5Cardputer.Display.fillScreen(BLACK);
+    Background::alarmShown = true;
     loopUi(wanted);
+    Background::alarmShown = false;
     M5Cardputer.Speaker.stop();
     M5Cardputer.Display.setBrightness(brightness * 255 / 100);
     applySettings();

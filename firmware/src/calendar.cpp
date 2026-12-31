@@ -20,7 +20,7 @@ using namespace Player;
 using namespace Widgets;
 using Agenda::Entry;
 
-constexpr int VISIBLE = 5, ROW = 18;
+constexpr int VISIBLE = 6, ROW = 18;
 constexpr uint16_t DIM_INK = 0x4208;
 struct Date {
     int year, month, day;
@@ -96,15 +96,15 @@ void drawMonth(const std::vector<Entry>& entries, const Date& selected) {
         const int days = Dates::monthDays(selected.year, selected.month);
         for (int day = 1; day <= days; day++) {
             const int cell = first + day - 1;
-            const int x = 2 + (cell % 7) * 34, y = 37 + (cell / 7) * 13;
+            const int x = 2 + (cell % 7) * 34, y = 37 + (cell / 7) * 16;
             const bool chosen = day == selected.day;
-            if (chosen) lcd.fillRect(x + ox, y + oy, 32, 13, color());
+            if (chosen) lcd.fillRect(x + ox, y + oy, 32, 15, color());
             else if (day == today.day && selected.month == today.month && selected.year == today.year) {
-                lcd.drawRect(x + ox, y + oy, 32, 13, color());
+                lcd.drawRect(x + ox, y + oy, 32, 15, color());
             }
             lcd.setTextColor(chosen ? BLACK : WHITE);
             lcd.setFont(&fonts::Font0);
-            lcd.drawCentreString(String(day), x + 15 + ox, y + 3 + oy);
+            lcd.drawCentreString(String(day), x + 15 + ox, y + 4 + oy);
             lcd.setFont(&Fonts::small);
             for (const Entry& e : entries) {
                 if (!Agenda::fallsOn(e, selected.year, selected.month, day)) continue;
@@ -112,7 +112,6 @@ void drawMonth(const std::vector<Entry>& entries, const Date& selected) {
                 break;
             }
         }
-        drawFooter("Enter : Day   N : New");
     });
 }
 
@@ -142,8 +141,6 @@ bool typeName(String& name, bool& leave) {
                 while (lcd.textWidth(shown) > 220) shown.remove(0, 1);
                 lcd.drawString(shown, 12 + ox, 62 + oy);
                 lcd.setTextColor(DARKGREY);
-                lcd.drawString(tr("Enter : Next"), 8 + ox, 119 + oy);
-                lcd.drawRightString(tr("Fn + H : Help"), 232 + ox, 119 + oy);
             });
         }
         const CardputerWifi::Keys keys = CardputerWifi::readKeys();
@@ -198,7 +195,6 @@ bool typeDetails(Entry& e, bool& leave) {
                 lcd.drawString(tr("Y : Every year"), 20 + ox, 72 + oy);
                 lcd.setTextColor(e.yearly ? color() : WHITE);
                 lcd.drawString(tr(e.yearly ? N_("Yes") : N_("No")), 130 + ox, 72 + oy);
-                drawFooter("Enter : Save");
             });
         }
         const CardputerWifi::Keys keys = CardputerWifi::readKeys();
@@ -289,7 +285,6 @@ bool list(const Date* day) {
                     lcd.drawString(name, 10 + ox, y + 1 + oy);
                     lcd.drawRightString(when, 230 + ox, y + 1 + oy);
                 }
-                drawFooter(shown.empty() ? "N : New" : "N : New   D : Delete");
             });
         }
         const CardputerWifi::Keys keys = CardputerWifi::readKeys();

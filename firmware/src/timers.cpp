@@ -6,6 +6,7 @@
 #include <vector>
 
 #include "apps.h"
+#include "background.h"
 #include "i18n.h"
 #include "config.h"
 #include "player.h"
@@ -18,26 +19,7 @@ using namespace Widgets;
 
 // ---------------------------------------------------------------- chronometre
 
-// Temps ecoule, a travers les pauses
-struct Clock {
-    bool running = false;
-    uint32_t since = 0, stored = 0;  // ms
-
-    uint32_t elapsed() const { return stored + (running ? millis() - since : 0); }
-    void toggle() {
-        if (running) stored = elapsed();
-        else since = millis();
-        running = !running;
-    }
-    void restart() {
-        stored = 0;
-        since = millis();
-    }
-    void reset() {
-        running = false;
-        stored = 0;
-    }
-};
+using Background::Clock;
 
 constexpr int MAX_LAPS = 99;
 constexpr int LIST_ROWS = 6, LIST_PITCH = 15;  // deux temps par ligne
@@ -85,8 +67,6 @@ void drawList(const std::vector<uint32_t>& laps, int first) {
         if (first > 0) lcd.drawString("^", 190, 2 + y);
         if (first + LIST_ROWS < lapRows(laps)) lcd.drawString("v", 202, 2 + y);
         lcd.setTextColor(DARKGREY);
-        lcd.drawString(tr("Del : Back"), 8, 119 + y);
-        lcd.drawRightString(tr("H : Help"), 232, 119 + y);
     });
 }
 
@@ -97,47 +77,10 @@ void stopwatchHelp() {
         "L : All times",
         "Up / Down : Scroll the list",
         "Del : Reset all / Back",
-        "Esc : Return to menu",
+        "Esc : Leave, it goes on",
     };
     drawHelp(LINES, sizeof(LINES) / sizeof(LINES[0]), 0);
 }
-
-// ---------------------------------------------------------------- sonnerie
-
-// "bibibibip" trois fois, sans bloquer l'ecran ni le clavier
-struct Alarm {
-    static constexpr int GROUPS = 3, BEEPS = 4;
-    static constexpr uint32_t STEP = 130, GROUP = 1200;  // ms
-    bool active = false;
-    uint32_t since = 0;
-    int next = 0;  // prochain bip
-
-    void start() {
-        active = true;
-        since = millis();
-        next = 0;
-        M5Cardputer.Speaker.setVolume(max(volume, 60) * 255 / 100);  // audible
-    }
-    void stop() {
-        if (!active) return;
-        active = false;
-        M5Cardputer.Speaker.stop();
-        applySettings();
-    }
-    void loop() {
-        if (!active) return;
-        const uint32_t at = millis() - since;
-        if (next >= GROUPS * BEEPS) {
-            if (at > (GROUPS - 1) * GROUP + BEEPS * STEP + 200) stop();
-            return;
-        }
-        if (at >= next / BEEPS * GROUP + next % BEEPS * STEP) {
-            // Le dernier bip de chaque groupe est plus long
-            M5Cardputer.Speaker.tone(2300, next % BEEPS == BEEPS - 1 ? 180 : 70);
-            next++;
-        }
-    }
-};
 
 // ---------------------------------------------------------------- decompte
 
@@ -160,8 +103,8 @@ void countdownHelp(bool pomodoro) {
         "Up / Down : Change it",
         "Enter : Start / Pause",
         "Del : Reset (twice : zero)",
+        "Esc : Leave, it goes on",
         "Any key stops the alarm",
-        "Esc : Return to menu",
     };
     static const char* const POMODORO[] = {
         "1 : 50 min",
@@ -172,7 +115,7 @@ void countdownHelp(bool pomodoro) {
         "Enter : Start / Pause",
         "Del : Reset",
         "Any key stops the alarm",
-        "Esc : Return to menu",
+        "Esc : Leave, it goes on",
     };
     if (pomodoro) drawHelp(POMODORO, sizeof(POMODORO) / sizeof(POMODORO[0]), 0);
     else drawHelp(COUNTDOWN, sizeof(COUNTDOWN) / sizeof(COUNTDOWN[0]), 0);
@@ -182,10 +125,15 @@ void runDown(bool pomodoro) {
     openApp();
     const char* title = pomodoro ? N_("POMODORO") : N_("COUNTDOWN");
     const char* key = pomodoro ? "pomodoro" : "countdown";
-    uint32_t length = pomodoro ? constrain(Config::getInt(key, 25), 1, 99) * 60
+    // Le decompte continue quand on quitte l'ecran : son etat est commun
+    Background::Down& down = pomodoro ? Background::pomodoro : Background::countdown;
+    if (!down.clock.started()) {
+        down.length = pomodoro ? constrain(Config::getInt(key, 25), 1, 99) * 60
                                : constrain(Config::getInt(key, 300), 0, 359999);
-    Clock clock;
-    Alarm alarm;
+    }
+    uint32_t& length = down.length;
+    Clock& clock = down.clock;
+    uint32_t rang = down.rang;
     bool help = false, redraw = true, finished = false;
     int cursor = 3;  // unites des minutes
     uint32_t shown = UINT32_MAX;
@@ -195,16 +143,13 @@ void runDown(bool pomodoro) {
         CardputerWifi::Keys keys = CardputerWifi::readKeys();
         for (char c : keys.word) {
             if (isEscape(c)) {
-                alarm.stop();
-                if (!pomodoro) Config::set(key, int(length));
+                if (!pomodoro && !clock.started()) Config::set(key, int(length));
                 return;
             }
         }
-        // Une touche apres la fin ne fait qu'arreter la sonnerie et rearmer
+        // Une touche apres la fin ne fait que rearmer
         if (finished && (keys.enter || keys.del || !keys.word.empty())) {
-            alarm.stop();
             finished = false;
-            clock.reset();
             redraw = true;
             keys = CardputerWifi::Keys();
         }
@@ -255,18 +200,15 @@ void runDown(bool pomodoro) {
             }
         }
 
-        if (clock.running && clock.elapsed() >= length * 1000) {
-            clock.reset();
+        if (down.rang != rang) {  // l'alerte commune vient de sonner
+            rang = down.rang;
             finished = true;
-            CardputerWifi::wakeScreen();
-            alarm.start();
             if (help) {
                 help = false;
                 M5Cardputer.Display.fillScreen(BLACK);
             }
             redraw = true;
         }
-        alarm.loop();
 
         if (!help) {
             const uint32_t left = finished ? 0 : length - min(length, clock.elapsed() / 1000);
@@ -277,7 +219,6 @@ void runDown(bool pomodoro) {
                                   : clock.running  ? "Running"
                                   : started        ? "Paused"
                                                    : "Ready");
-                drawFooter("Enter : Start / Pause");
                 if (pomodoro) {
                     // Sur leur propre ligne : en bas, elles toucheraient l'aide
                     auto& lcd = M5Cardputer.Display;
@@ -302,8 +243,8 @@ void runDown(bool pomodoro) {
 
 void runStopwatch() {
     openApp();
-    Clock clock;
-    std::vector<uint32_t> laps;
+    Clock& clock = Background::stopwatch;
+    std::vector<uint32_t>& laps = Background::laps;
     bool help = false, list = false, redraw = true;
     int first = 0;  // premiere ligne affichee de la liste
     uint32_t shown = UINT32_MAX, drawn = 0;  // centiemes affiches, et quand

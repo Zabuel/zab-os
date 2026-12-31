@@ -87,15 +87,10 @@ Wi-Fi networks|Réseaux Wi-Fi|Redes Wi-Fi|WLAN-Netze|Wi-Fiネットワーク
 Wi-Fi : not connected|Wi-Fi : non connecté|Wi-Fi : sin conexión|WLAN : nicht verbunden|Wi-Fi : 未接続
 At least %d characters|%d caractères minimum|Mínimo %d caracteres|Mindestens %d Zeichen|%d文字以上
 Press Enter|Appuyez sur Enter|Pulsa Enter|Enter drücken|Enterを押してください
-Wi-Fi connection|Connexion Wi-Fi|Conexión Wi-Fi|WLAN-Verbindung|Wi-Fi接続
-Del : stop|Del : arrêter|Del : parar|Del : Stopp|Del : 中止
 Searching...|Recherche...|Buscando...|Suchen...|検索中...
-Testing|Essai|Probando|Teste|テスト中
-Fail|Échec|Fallo|Fehler|失敗
 Forgot PIN?|Code PIN oublié ?|¿Olvidaste el PIN?|PIN vergessen?|PINを忘れましたか？
 Erase saved networks?|Effacer les réseaux ?|¿Borrar las redes?|Netze löschen?|保存したWi-Fiを消しますか？
 Enter : erase  Del : cancel|Enter : effacer  Del : annuler|Enter : borrar  Del : cancelar|Enter : löschen  Del : Abbruch|Enter : 消去  Del : 中止
-Enter : OK  Del : back  Esc : menu|Enter : OK  Del : retour  Esc : menu|Enter : OK  Del : volver  Esc : menú|Enter : OK  Del : zurück  Esc : Menü|Enter : 決定  Del : 戻る  Esc : 終了
 No Wi-Fi available|Wi-Fi indisponible|Wi-Fi no disponible|Kein WLAN verfügbar|Wi-Fiがありません
 Press Enter to retry|Enter pour réessayer|Enter para reintentar|Enter : neuer Versuch|Enterで再試行
 PIN code|Code PIN|Código PIN|PIN-Code|PINコード
@@ -122,3 +117,13 @@ Encrypting...|Chiffrement...|Cifrando...|Verschlüsseln...|暗号化中...
 PIN changed|Code PIN changé|PIN cambiado|PIN geändert|PINを変更しました
 PIN not changed|PIN inchangé|PIN sin cambios|PIN nicht geändert|PINを変更できません
 Check the SD card|Vérifiez la carte SD|Revisa la tarjeta SD|SD-Karte prüfen|SDカードを確認してください
+Wallpaper|Fond d'écran|Fondo|Hintergrund|かべがみ
+Night|Nuit|Noche|Nacht|よる
+Sunset|Coucher de soleil|Atardecer|Abendrot|ゆうやけ
+Mountains|Montagnes|Montañas|Berge|やま
+Neon grid|Grille néon|Neón|Neongitter|ネオン
+Ocean|Océan|Océano|Ozean|うみ
+Forest|Forêt|Bosque|Wald|もり
+Manga|Manga|Manga|Manga|まんが
+Race|Course|Carrera|Rennen|レース
+Heavy metal|Heavy metal|Heavy metal|Heavy Metal|ヘビメタ

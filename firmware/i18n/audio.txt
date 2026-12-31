@@ -3,7 +3,6 @@ VOL|VOL|VOL|VOL|音量
 Reading...|Lecture...|Leyendo...|Lesen...|読込中...
 No file here|Aucun fichier ici|No hay archivos|Keine Datei hier|ファイルがありません
 Play this folder|Lire ce dossier|Reproducir la carpeta|Ordner abspielen|このフォルダを再生
-Enter : OK  Del : back  Esc : menu|Enter : OK  Del : retour  Esc : menu|Enter : OK  Del : volver  Esc : menú|Enter : OK  Del : zurück  Esc : Menü|Enter : 決定  Del : 戻る  Esc : 終了
 Not enough memory|Mémoire insuffisante|Memoria insuficiente|Zu wenig Speicher|メモリ不足
 Cannot read this file|Fichier illisible|No se puede leer el archivo|Datei nicht lesbar|このファイルは読めません
 Loading...|Chargement...|Cargando...|Laden...|読込中...
@@ -49,8 +48,7 @@ Timer done|Minuterie finie|Tiempo cumplido|Zeit abgelaufen|タイマー終了
 Left / Right : Other sound|Gauche / Droite : Autre son|Izq / Der : Otro sonido|Links / Rechts : Anderer Klang|Left / Right : 音を変える
 T : Sleep timer|T : Minuterie de sommeil|T : Temporizador de sueño|T : Schlaftimer|T : おやすみタイマー
 Del : Back|Del : Retour|Del : Volver|Del : Zurück|Del : 戻る
-Enter : Random sound|Enter : Son au hasard|Enter : Sonido al azar|Enter : Zufallsklang|Enter : ランダム再生
-Same key : Stop|Même touche : Stop|Misma tecla : Parar|Gleiche Taste : Stopp|同じキー : 停止
+Enter : Stop or random|Entrée : Stop ou hasard|Enter : Parar o al azar|Enter : Stopp / Zufall|Enter : 停止 / ランダム
 Press a key|Appuyez sur une touche|Pulsa una tecla|Taste drücken|キーを押してね
 SOUND BOX|BOÎTE À SONS|SONIDOS|GERÄUSCHBOX|効果音
 sounds|sons|sonidos|Klänge|音
@@ -67,7 +65,6 @@ No file|Fichier absent|Falta el archivo|Datei fehlt|ファイルなし
 MEMO|MÉMO|NOTA|MEMO|メモ
 Enter : yes   Del : no|Enter : oui   Del : non|Enter : sí   Del : no|Enter : ja   Del : nein|Enter : はい   Del : いいえ
 Cannot write on the card|Écriture impossible sur la carte|No se puede escribir en la tarjeta|Karte nicht beschreibbar|カードに書き込めません
-R / Enter : stop|R / Enter : arrêter|R / Enter : parar|R / Enter : Stopp|R / Enter : 停止
 RECORD|ENREGISTRER|GRABAR|AUFNAHME|録音
 Starting...|Démarrage...|Iniciando...|Starten...|開始中...
 Microphone unavailable|Micro indisponible|Micrófono no disponible|Mikrofon nicht verfügbar|マイクが使えません

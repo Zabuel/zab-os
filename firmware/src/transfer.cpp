@@ -452,7 +452,6 @@ void drawScreen(const String& code) {
                                      "    " + String(tr("Sent")) + " : " + String(unsigned(takenFiles)), 120, 88);
         }
         lcd.setTextColor(DARKGREY);
-        lcd.drawRightString(tr("H : Help"), 232, 119);
     });
 }
 

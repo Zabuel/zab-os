@@ -26,7 +26,7 @@ constexpr int CHUNK = 2048;  // echantillons : 128 ms
 constexpr int CHUNKS = 4;    // deux chez le micro, deux pendant qu'on ecrit
 constexpr int HEADER = 44;
 constexpr size_t MAX_NAME = 24;
-constexpr int VISIBLE = 5, ROW = 18;
+constexpr int VISIBLE = 6, ROW = 18;
 
 int16_t* audio = nullptr;  // CHUNKS blocs, le temps de l'application
 
@@ -138,7 +138,7 @@ uint32_t capture() {
         return 0;
     }
 
-    drawScreen(N_("RECORD"), N_("R / Enter : stop"));
+    drawScreen(N_("RECORD"), "");
     M5Cardputer.Display.setTextColor(DARKGREY);
     M5Cardputer.Display.drawCentreString(tr("Starting..."), 120, 50);
 
@@ -451,7 +451,6 @@ Next browse() {
 void drawHome() {
     auto& lcd = M5Cardputer.Display;
     drawScreen(N_("VOICE MEMO"), "");
-    lcd.drawRightString(tr("H : Help"), 232, 119);  // a droite : le gain est a gauche
     lcd.fillCircle(60, 52, 9, color());
     lcd.setTextColor(WHITE);
     lcd.drawString(tr("R : Record"), 84, 44);

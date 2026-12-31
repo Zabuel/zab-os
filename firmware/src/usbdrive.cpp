@@ -78,7 +78,6 @@ void drawScreen() {
     lcd.drawCentreString(tr("Plug the USB cable into the PC"), 120, 36);
     lcd.setTextColor(DARKGREY);
     lcd.drawCentreString(tr("Eject the drive on the PC first"), 120, 100);
-    drawFooter("Esc : Restart");
 }
 
 void drawHelpScreen() {

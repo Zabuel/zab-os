@@ -10,26 +10,15 @@ import zipfile
 from datetime import datetime, timedelta
 from pathlib import Path
 
+import lang
 import tools
 
 from . import Result
 
 PRIORITY = 3  # avant le calendrier, qui prendrait « ce soir » pour lui
-ABOUT = "Programme télé : qu'y a-t-il à la télé ce soir ?"
 URL = 'https://xmltvfr.fr/xmltv/xmltv_tnt.zip'
 CACHE = Path(__file__).resolve().parent.parent / 'cache_tv.zip'
 MAIN = ['tf1', 'france2', 'france3', 'canalplus', 'france5', 'm6', 'arte']  # « à la télé », sans chaîne
-ASKS = re.compile(r"\bprogrammes? (?:de )?(?:la )?(?:tv|télé\w*)\b|\bà la (?:télé\w*|tv)\b|\bprogramme de ce soir\b|\bquoi la (?:télé\w*|tv)\b", re.I)  # « à la » est parfois avalé
-# « il y a quoi sur TF1 ce soir ? » : une chaîne et un moment suffisent
-ON = re.compile(r"\b(?:sur|de) (.+)", re.I)
-WHEN = re.compile(r"\bce soir\b|\bdemain soir\b|\bmaintenant\b|\ben ce moment\b|\btout de suite\b", re.I)
-# Une note, un rappel ou un rendez-vous qui parle de télé n'est pas pour nous
-OTHERS = re.compile(r"\b(note|retiens|souviens|rappelle|ajoute|planning|calendrier|agenda|rendez[- ]vous)\b", re.I)
-NOW = re.compile(r"\bmaintenant\b|\ben ce moment\b|\btout de suite\b|\blà\b|\bactuellement\b", re.I)
-# Ce que la transcription fait de « TF1 »
-HEARD = re.compile(r"\b(?:t[eé]u?f+ ?(?:1\b|un\b|in\b|ain\b)|teufin|teffin|tes fins\b)", re.I)
-NUMBERS = {'un': '1', 'une': '1', 'deux': '2', 'trois': '3', 'quatre': '4', 'cinq': '5', 'six': '6'}
-
 loaded = (None, None)  # (date du fichier lu, {clé: (nom, [(début, fin, titre)])})
 
 
@@ -39,7 +28,7 @@ def key(name):
     words = re.findall(r'[a-z0-9]+', ''.join(c for c in text if not unicodedata.combining(c)))
     for i in range(1, len(words)):
         if words[i - 1] in ('tf', 'france', 'm', 'w'):
-            words[i] = NUMBERS.get(words[i], words[i])
+            words[i] = lang.of(__name__).NUMBERS.get(words[i], words[i])
     return ''.join(words)
 
 
@@ -99,10 +88,6 @@ def channel_in(text, channels):
     return max(found, key=len) if found else None
 
 
-def hour(moment):
-    return f'{moment.hour} heures' + (f' {moment.minute:02d}' if moment.minute else '')
-
-
 def evening(shows, day):
     """Les émissions de la soirée : la première partie (après 20 h 45) puis les suivantes."""
     begin = datetime(day.year, day.month, day.day, 20, 45).astimezone()
@@ -112,12 +97,13 @@ def evening(shows, day):
 
 
 def answer_for(question, channels, now=None):
+    say = lang.of(__name__)
     now = now or datetime.now().astimezone()
     name = channel_in(question, channels)
     wanted = [name] if name else [c for c in MAIN if c in channels]
-    tomorrow = bool(re.search(r'\bdemain\b', question, re.I))
-    live = bool(NOW.search(question))
-    moment = 'En ce moment' if live else 'Demain soir' if tomorrow else 'Ce soir'
+    tomorrow = bool(say.TOMORROW.search(question))
+    live = bool(say.NOW.search(question))
+    moment = say.moment(live, tomorrow)
     day = now.date() + timedelta(days=1 if tomorrow else 0)
     lines = []
     for channel in wanted:
@@ -128,31 +114,32 @@ def answer_for(question, channels, now=None):
         start, _, show = chosen[0]
         if name:
             after = [s for s in shows if s[0] >= chosen[0][1] and s[1] - s[0] >= timedelta(minutes=20)][:1]
-            then = f' Ensuite, à {hour(after[0][0])} : {after[0][2]}.' if after else ''
-            since = f'depuis {hour(start)}' if live else f'à {hour(start)}'
-            return Result(f'{moment} sur {title}, {since} : {show}.{then}', 'joie')
-        lines.append(f'sur {title}, {show}')
+            return Result(say.one(moment, title, start, show, live, (after[0][0], after[0][2]) if after else None), 'joie')
+        lines.append((title, show))
     if not lines:
-        return Result("Je n'ai pas le programme pour ce moment-là.", 'triste')
-    return Result(f"{moment} : " + ' ; '.join(lines) + '.', 'joie', length=450)
+        return Result(say.NO_PROGRAMME, 'triste')
+    return Result(say.several(moment, lines), 'joie', length=450)
 
 
 def handle(question, state):
-    text = HEARD.sub('TF1', question.replace('’', "'"))
-    if OTHERS.search(text):
+    say = lang.of(__name__)
+    if not say.ENABLED:
         return None
-    asks = ASKS.search(text)
-    on = ON.search(text)
+    text = say.HEARD.sub('TF1', question.replace('’', "'"))
+    if say.OTHERS.search(text):
+        return None
+    asks = say.ASKS.search(text)
+    on = say.ON.search(text)
     # Sans « télé », il faut « sur <chaîne> » et un moment, pour ne pas voler d'autres questions
-    if not asks and not (on and WHEN.search(text)):
+    if not asks and not (on and say.WHEN.search(text)):
         return None
     if not tools.WEB:
-        return Result("La consultation d'internet est désactivée, je ne peux pas lire le programme.", 'triste') if asks else None
+        return Result(say.OFFLINE, 'triste') if asks else None
     channels = guide()
     if channels is None:
-        return Result("Je n'arrive pas à récupérer le programme télé.", 'triste') if asks else None
+        return Result(say.NO_GUIDE, 'triste') if asks else None
     if not asks and not channel_in(on[1], channels):
         return None
-    if asks and re.search(r'\bsur\b', text, re.I) and not channel_in(text, channels):
-        return Result("Je ne connais pas cette chaîne : je n'ai que celles de la TNT.", 'pensif')
+    if asks and say.ON_WORD.search(text) and not channel_in(text, channels):
+        return Result(say.NO_CHANNEL, 'pensif')
     return answer_for(text, channels)

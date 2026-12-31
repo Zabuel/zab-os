@@ -17,6 +17,8 @@ struct Canvas : M5Canvas {
 };
 
 bool leaving(const CardputerWifi::Keys& keys);  // Del ou Esc
+// H pendant le jeu : revoir les regles de intro(), une touche pour reprendre (vrai)
+bool help(const CardputerWifi::Keys& keys);
 // Regles puis Entree (vrai) ; Del ou Esc (faux). "extra" : touche en plus, renvoyee dans "pressed"
 bool intro(const char* title, const char* const* lines, int count, const char* extra = nullptr,
            char* pressed = nullptr);

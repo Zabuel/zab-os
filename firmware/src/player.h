@@ -18,6 +18,9 @@ extern int brightness;            // pourcentage
 void loadColor();
 void loadBrightness();
 void stepColor();                 // couleur suivante, enregistree
+bool multicolor();                // la derniere couleur : chaque rubrique du menu a la sienne
+void setSection(int section);     // la rubrique ou l'on est, qui donne la couleur en multicolore
+uint16_t sectionColor(int section);
 void stepBrightness(bool more);  // de 10 en 10, appliquee et enregistree
 void setupAudio();     // a appeler avant de lancer la tache audio
 uint16_t color();      // couleur choisie avec C, lue par setupAudio
@@ -39,7 +42,7 @@ void feedScope(const int16_t* mono, int count, uint32_t rate);
 
 // Nom en grand entre "<" et ">", sous l'en-tete
 void drawTitle(const String& name);
-void drawVolume();  // bas de l'ecran, avec "H : Help"
+void drawVolume();  // en bas de l'ecran
 void drawBrightness();
 
 // Traite les touches communes. Renvoie 0 si la touche n'en est pas une, sinon

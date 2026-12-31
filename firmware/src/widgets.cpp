@@ -105,7 +105,6 @@ void drawFooter(const String& left) {
         lcd.fillRect(0, 118 + y, 240, 17, BLACK);
         lcd.setTextColor(DARKGREY);
         lcd.drawString(tr(left.c_str()), 8, 119 + y);
-        lcd.drawRightString(tr("H : Help"), 232, 119 + y);
     });
 }
 

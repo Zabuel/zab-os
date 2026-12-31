@@ -5,10 +5,13 @@
 #include "apps.h"
 #include "i18n.h"
 #include "bomb.h"
+#include "browser.h"
 #include "config.h"
 #include "game.h"
 #include "marble.h"
 #include "rope.h"
+#include "storage.h"
+#include "wav.h"
 #include "player.h"
 #include "widgets.h"
 
@@ -34,7 +37,6 @@ void bombOptions() {
             }
             lcd.setTextColor(DARKGREY, BLACK);
             lcd.drawCentreString(tr("Up / Down, then Left / Right"), 120, 98);
-            lcd.drawCentreString(tr("Del : Back"), 120, 119);
             redraw = false;
         }
         const CardputerWifi::Keys keys = CardputerWifi::readKeys();
@@ -110,6 +112,37 @@ struct Fuse {
         slot = (slot + 1) % 3;
     }
 };
+
+// Un son de la boite a sons ("Magic", "Sad trombone"), lu sur la carte ; Del ou Esc le coupe. Faux s'il n'y est pas
+bool boxSound(const char* wanted) {
+    String path;
+    for (const String& file : listFiles(ZAB_SOUNDBOX, ".wav")) {
+        if (file.indexOf(wanted) >= 0) path = String(ZAB_SOUNDBOX) + "/" + file;
+    }
+    constexpr int CHUNK = 1024, CHANNEL = 2;
+    std::unique_ptr<int16_t[]> blocks(new (std::nothrow) int16_t[3 * CHUNK]);
+    File file = path.length() ? SD.open(path) : File();
+    Wave wave;
+    if (!blocks || !file || !readWave(file, wave) || !file.seek(wave.start)) return false;
+    uint32_t sent = 0;
+    int slot = 0;
+    while (sent < wave.size && !leaving(CardputerWifi::readKeys())) {
+        if (M5Cardputer.Speaker.isPlaying(CHANNEL) < 2) {
+            int16_t* block = blocks.get() + slot * CHUNK;
+            const int bytes = file.read(reinterpret_cast<uint8_t*>(block), min<uint32_t>(CHUNK * 2, wave.size - sent));
+            if (bytes < 2) break;
+            M5Cardputer.Speaker.playRaw(block, bytes / 2, wave.rate, wave.stereo, 1, CHANNEL);
+            sent += bytes;
+            slot = (slot + 1) % 3;
+        }
+        delay(5);
+    }
+    while (M5Cardputer.Speaker.isPlaying(CHANNEL) && !leaving(CardputerWifi::readKeys())) delay(5);
+    M5Cardputer.Speaker.stop(CHANNEL);
+    while (M5Cardputer.Speaker.isPlaying(CHANNEL)) delay(1);  // les blocs vont etre liberes
+    file.close();
+    return true;
+}
 
 void bombHelp() {
     static const char* const LINES[] = {
@@ -192,10 +225,11 @@ void drawBomb(Canvas& g, int wobble, int frame, const String& note = String()) {
 
 // ------------------------------------------------------- labyrinthe a bille
 
-constexpr int COLS = 19, ROWS = 11, CELL = 12, LEFT = 5, TOP = 1;
+constexpr int COLS = 14, ROWS = 8, CELL = 16, LEFT = 7, TOP = 2;
+constexpr int ART = 3;  // un point des dessins (bille, trou)
 constexpr int PIXEL = 2, MIDDLE = CELL / 2 + 1;  // un point du dessin ; centre d'une case, murs compris
 constexpr uint8_t EAST = 1, SOUTH = 2;  // murs d'une case
-constexpr float BALL = 4.2f;
+constexpr float BALL = 5.6f;
 
 struct Maze {
     uint8_t walls[ROWS][COLS];
@@ -234,7 +268,7 @@ struct Maze {
         for (int at = ROWS * COLS - 1; at; at = from[at]) way[at] = true;
         way[0] = true;
         // Les trous sont hors du chemin, pres de lui pour qu'ils genent
-        for (int placed = 0, tries = 0; placed < 14 && tries < 600; tries++) {
+        for (int placed = 0, tries = 0; placed < 9 && tries < 600; tries++) {
             const int at = esp_random() % (ROWS * COLS), x = at % COLS, y = at / COLS;
             if (way[at] || hole[y][x] || (x < 2 && y < 2)) continue;
             hole[y][x] = true;
@@ -274,10 +308,10 @@ struct Maze {
     }
 
     // Un petit dessin en gros pixels, coin en haut a gauche
-    static void sprite(Canvas& g, const char* const* art, int rows, int left, int top) {
+    static void sprite(Canvas& g, const char* const* art, int rows, int left, int top, int size, uint8_t ink = THEME) {
         for (int r = 0; r < rows; r++) {
             for (int c = 0; art[r][c]; c++) {
-                if (art[r][c] == '#') g.fillRect(left + c * PIXEL, top + r * PIXEL, PIXEL, PIXEL, THEME);
+                if (art[r][c] == '#') g.fillRect(left + c * size, top + r * size, size, size, ink);
             }
         }
     }
@@ -291,12 +325,12 @@ struct Maze {
                 const int left = LEFT + c * CELL, top = TOP + r * CELL;
                 if (walls[r][c] & EAST) g.fillRect(left + CELL, top, PIXEL, CELL + PIXEL, THEME);
                 if (walls[r][c] & SOUTH) g.fillRect(left, top + CELL, CELL + PIXEL, PIXEL, THEME);
-                if (hole[r][c]) sprite(g, HOLE_ART, 4, left + 3, top + 3);
+                if (hole[r][c]) sprite(g, HOLE_ART, 4, left + 3, top + 3, ART, GREY);
             }
         }
-        sprite(g, FLAG_ART, 5, LEFT + (COLS - 1) * CELL + 2, TOP + (ROWS - 1) * CELL + 2);  // l'arrivee
+        sprite(g, FLAG_ART, 5, LEFT + (COLS - 1) * CELL + 3, TOP + (ROWS - 1) * CELL + 3, PIXEL);  // l'arrivee
         // La bille avance de point en point, sur la meme grille que les murs
-        sprite(g, MARBLE_ART, 4, LEFT + PIXEL * lroundf((x - 4 - LEFT) / PIXEL), TOP + PIXEL * lroundf((y - 4 - TOP) / PIXEL));
+        sprite(g, MARBLE_ART, 4, LEFT + PIXEL * lroundf((x - 6 - LEFT) / PIXEL), TOP + PIXEL * lroundf((y - 6 - TOP) / PIXEL), ART, BAD);
         g.show();
     }
 };
@@ -437,6 +471,34 @@ void runPassBomb() {
     }
 }
 
+// La bille qui roule : un grondement d'autant plus fort qu'elle va vite
+struct Rolling {
+    static constexpr int BLOCK = 512, RATE = 11025, CHANNEL = 1;
+    int16_t blocks[3][BLOCK];
+    int slot = 0, phase = 0;
+    float low = 0, low2 = 0;
+
+    void feed(float speed) {
+        if (speed < 6 || M5Cardputer.Speaker.isPlaying(CHANNEL) >= 2) return;
+        int16_t* out = blocks[slot];
+        const int bump = max(120, int(9000 / (speed + 20)));  // les inegalites du plateau, plus serrees avec la vitesse
+        for (int i = 0; i < BLOCK; i++) {
+            low += 0.16f * (int(esp_random() % 2001) - 1000 - low);
+            low2 += 0.16f * (low - low2);
+            if (++phase >= bump) phase = 0;
+            out[i] = int16_t(constrain(low2 * (16 + 26.0f * (bump - phase) / bump), -30000.0f, 30000.0f));
+        }
+        M5Cardputer.Speaker.setChannelVolume(CHANNEL, uint8_t(min(255.0f, 40 + speed * 2)));
+        M5Cardputer.Speaker.playRaw(out, BLOCK, RATE, false, 1, CHANNEL, false);
+        slot = (slot + 1) % 3;
+    }
+    ~Rolling() {
+        M5Cardputer.Speaker.stop(CHANNEL);
+        while (M5Cardputer.Speaker.isPlaying(CHANNEL)) delay(1);
+        M5Cardputer.Speaker.setChannelVolume(CHANNEL, 255);
+    }
+};
+
 void runMarbleMaze() {
     Widgets::openApp();
     Canvas g;
@@ -445,7 +507,9 @@ void runMarbleMaze() {
                                         "Holes send you back.", "Hold it still, then Enter."};
     if (!intro("MARBLE MAZE", RULES, 4)) return;
     std::unique_ptr<Maze> maze(new (std::nothrow) Maze);
-    if (!maze) return noMemory("Marble Maze");
+    std::unique_ptr<Rolling> sound(new (std::nothrow) Rolling);
+    if (!maze || !sound) return noMemory("Marble Maze");
+    Rolling& rolling = *sound;
     for (;;) {
         maze->build();
         float zx = 0, zy = 0, x = LEFT + MIDDLE, y = TOP + MIDDLE, vx = 0, vy = 0;
@@ -454,7 +518,9 @@ void runMarbleMaze() {
         uint32_t last = micros();
         int falls = 0;
         for (;;) {
-            if (leaving(CardputerWifi::readKeys())) return;
+            const CardputerWifi::Keys keys = CardputerWifi::readKeys();
+            if (leaving(keys)) return;
+            if (help(keys)) last = micros();
             float sx = zx, sy = zy;
             slope(sx, sy);
             const float dt = min(0.04f, (micros() - last) / 1e6f);
@@ -469,18 +535,21 @@ void runMarbleMaze() {
             }
             const int c = (x - LEFT - 1) / CELL, r = (y - TOP - 1) / CELL;
             const float dx = x - (LEFT + c * CELL + MIDDLE), dy = y - (TOP + r * CELL + MIDDLE);
-            if (maze->hole[r][c] && dx * dx + dy * dy < 12) {
-                beep(180, 250);
+            if (maze->hole[r][c] && dx * dx + dy * dy < 22) {
+                maze->draw(g, x, y);  // la boule au fond du trou pendant l'explosion
+                if (!boxSound("Bomb")) beep(180, 250);
+                last = micros();
                 falls++;
                 x = LEFT + MIDDLE;
                 y = TOP + MIDDLE;
                 vx = vy = 0;
             }
+            rolling.feed(sqrtf(vx * vx + vy * vy));
             maze->draw(g, x, y);
             if (c == COLS - 1 && r == ROWS - 1) break;
             delay(8);
         }
-        beep(1800, 200);
+        if (!boxSound("Magic")) beep(1800, 200);
         if (!again("Well done !", String(tr("Duration")) + " : " + String((millis() - start) / 1000) + " s",
                    String(tr("Falls")) + " : " + String(falls))) {
             return;
@@ -501,7 +570,9 @@ void runTightrope() {
         const uint32_t start = millis();
         uint32_t last = micros(), gust = start;
         while (fabsf(angle) < 1.1f) {
-            if (leaving(CardputerWifi::readKeys())) return;
+            const CardputerWifi::Keys keys = CardputerWifi::readKeys();
+            if (leaving(keys)) return;
+            if (help(keys)) last = micros();
             float sx = zx, sy = zy;
             slope(sx, sy);
             const float seconds = (millis() - start) / 1000.0f;
@@ -522,7 +593,7 @@ void runTightrope() {
             drawRope(g, angle + (angle > 0 ? 0.14f : -0.14f) * fall, fall * fall, wind, held);
             delay(30);
         }
-        beep(200, 400);
+        if (!boxSound("Sad trombone")) beep(200, 400);
         const int score = held;
         if (!again("Fallen !", String(tr("You held")) + " : " + String(score) + " s", String(tr("Best")) + " : " + String(best("ropeBest", score)) + " s")) {
             return;

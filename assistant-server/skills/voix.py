@@ -1,36 +1,25 @@
 """Voix rigolotes et vitesse de diction, demandées à la voix ou choisies dans l'écran « Options » du Cardputer.
-Les deux sont gardées ici (state.json) : l'écran et la voix restent d'accord."""
+Les deux sont gardées ici (state.json) : l'écran et la voix restent d'accord. Les noms des voix sont ceux que
+le Cardputer connaît, quelle que soit la langue."""
 import re
 
+import lang
 import memory
 
-from . import Result
+from . import Result, caractere
 
-ABOUT = 'Voix : parle comme un robot, parle plus vite, ou voix normale.'
-# nom -> hauteur (None : la voix habituelle), effet, confirmation
-VOICES = {'normale': (None, '', 'Me revoilà avec ma voix habituelle.'),
-          'robot': (1.0, 'robot', 'Bip bip. Mode robot activé.'),
-          'geant': (0.72, '', 'Ho ho ho ! Me voilà devenu très grand.'),
-          'ogre': (0.6, '', 'Grrr... Je suis un ogre, et j’ai faim.'),
-          'souris': (1.85, '', 'Hi hi ! Je suis toute petite maintenant.'),
-          'lutin': (1.55, '', 'Hop là ! Me voilà en lutin.'),
-          'helium': (2.15, '', 'Oh ! J’ai avalé un ballon d’hélium.'),
-          'fantome': (0.95, 'fantome', 'Houuu... Je suis un fantôme.')}
-WORDS = {'robot': r'robot', 'geant': r'géant|monstre', 'ogre': r'ogre', 'souris': r'souris',
-         'lutin': r'lutin|schtroumpf', 'helium': r'hélium', 'fantome': r'fantôme'}
+# nom -> hauteur (None : la voix habituelle), effet
+VOICES = {'normale': (None, ''), 'robot': (1.0, 'robot'), 'geant': (0.72, ''), 'ogre': (0.6, ''),
+          'souris': (1.85, ''), 'lutin': (1.55, ''), 'helium': (2.15, ''), 'fantome': (0.95, 'fantome')}
 SPEEDS = (0.75, 0.87, 1.0, 1.15, 1.3)  # très lente à très rapide
-FASTER = re.compile(r"\bparle[rsz]?\b.{0,20}\b(?:plus vite|plus rapidement|moins lentement)\b", re.I)
-SLOWER = re.compile(r"\bparle[rsz]?\b.{0,20}\b(?:plus lentement|moins vite|moins rapidement)\b", re.I)
-USUAL = re.compile(r"\b(?:vitesse (?:normale|habituelle)|parle[rsz]? à (?:une )?vitesse normale)\b", re.I)
-SAMPLE = "Bonjour, je suis Pixel. Voilà comment je parle maintenant." 
-NORMAL = re.compile(r"\b(voix (normale|habituelle|d'avant|par défaut|de base)|parle normalement|redeviens normale?|"
-                    r"voix (de )?pixel|(reprends?|remets?|retrouve) (ta|ma) (vraie )?voix)\b", re.I)
-ORDER = re.compile(r"\b(parle[rz]?|voix|prends|fais|reprends?|remets?|retrouve|redeviens)\b", re.I)
 
 
 def current():
-    name = memory.load('voice', 'normale')
-    return VOICES.get(name, VOICES['normale'])
+    """(hauteur ou None, effet) : la voix choisie, sinon celle du caractère."""
+    pitch, effect = VOICES.get(memory.load('voice', 'normale'), VOICES['normale'])
+    if memory.load('voice', 'normale') == 'normale':
+        pitch = caractere.CHARACTERS[caractere.current()]
+    return pitch, effect
 
 
 def level():
@@ -44,43 +33,47 @@ def speed():
 
 
 def options(request):
-    """« options », « options voix=robot » ou « options vitesse=4 » : applique et dit où on en est."""
+    """« options », « options voix=robot », « options vitesse=4 » ou « options caractere=pirate » : applique et dit où on en est."""
     name, _, value = request.partition(' ')[2].partition('=')
     if name == 'voix' and value in VOICES:
         memory.save('voice', value)
     elif name == 'vitesse' and value in ('1', '2', '3', '4', '5'):
         memory.save('speed', int(value))
+    elif name == 'caractere' and value in caractere.CHARACTERS:
+        memory.save('character', value)
     chosen = memory.load('voice', 'normale')
-    return f"voix={chosen if chosen in VOICES else 'normale'};vitesse={level()}"
+    return f"voix={chosen if chosen in VOICES else 'normale'};vitesse={level()};caractere={caractere.current()}"
 
 
 def pace(wanted):
+    words = lang.of(__name__)
     wanted = max(1, min(len(SPEEDS), wanted))
-    said = 'Je parle à ma vitesse habituelle.' if wanted == 3 else 'Voilà, je parle plus vite.' if wanted > level() \
-        else 'D’accord, je parle plus lentement.' if wanted < level() else 'Je ne peux pas aller plus loin.'
+    said = words.SAME if wanted == 3 else words.FASTER_NOW if wanted > level() \
+        else words.SLOWER_NOW if wanted < level() else words.LIMIT
     memory.save('speed', wanted)
     return Result(said, 'joie')
 
 
 def choose(name):
     memory.save('voice', name)  # la confirmation est déjà dite avec la nouvelle voix
-    return Result(VOICES[name][2], 'joie')
+    return Result(lang.of(__name__).SAID[name], 'joie')
 
 
 def handle(question, state):
+    words = lang.of(__name__)
     text = question.lower().replace('’', "'")
-    if re.search(r'\bgarde\b.{0,15}\bvoix\b', text):
-        return Result("C'est noté, je garde cette voix jusqu'à ce que tu demandes la normale.", 'joie')
-    if FASTER.search(text):
+    if words.KEEP.search(text):
+        return Result(words.KEPT, 'joie')
+    if words.FASTER.search(text):
         return pace(level() + 1)
-    if SLOWER.search(text):
+    if words.SLOWER.search(text):
         return pace(level() - 1)
-    if USUAL.search(text):
+    if words.USUAL.search(text):
         return pace(3)
-    if not ORDER.search(text):
+    if not words.ORDER.search(text):
         return None
-    for name, words in WORDS.items():
-        if re.search(rf'\b(comme|voix)\b.{{0,20}}\b({words})', text):
+    for name, said in words.WORDS.items():
+        if re.search(words.CHOOSE.format(words=said), text):
             return choose(name)
-    if NORMAL.search(text):
+    if words.NORMAL.search(text):
         return choose('normale')

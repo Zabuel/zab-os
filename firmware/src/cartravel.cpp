@@ -47,7 +47,7 @@ constexpr int TRAFFIC_COUNT = sizeof(TRAFFIC) / sizeof(TRAFFIC[0]);
 const char* const SKIES[] = {N_("All"), N_("Sunny"), N_("Rainy"), N_("Thunder")};
 const char* const PLACES[] = {N_("City"), N_("Country"), N_("Road"), N_("Highway")};
 const char* const CHANGES[] = {N_("Clear sky"), N_("Rain"), N_("Wind"), N_("Thunder")};  // dans l'ordre de car::Weather
-constexpr int OPTION_ROWS = 7, LIST_ROWS = 6;
+constexpr int OPTION_ROWS = 7, LIST_ROWS = 7;
 const char* const VEHICLES[car::VEHICLE_COUNT] = {N_("Berline"), N_("Break"), N_("Moto"), N_("Camion")};
 
 // La table de mixage : noms affiches et cles de sauvegarde, dans l'ordre de car::Mix
@@ -55,7 +55,7 @@ const char* const MIX_NAMES[car::MIX_COUNT] = {N_("Engine"), N_("Ambient"),  N_(
                                                N_("Blinker"), N_("Rain"),      N_("Thunder"), N_("Wind"),  N_("Heating")};
 const char* const MIX_KEYS[car::MIX_COUNT] = {"carVolEngine",  "carVolAmbient", "carVolCars", "carVolWiper",
                                               "carVolBlinker", "carVolRain", "carVolStorm",   "carVolWind",  "carVolHeat"};
-constexpr int MIX_ROWS = 6;
+constexpr int MIX_ROWS = 7;
 
 car::Options loadOptions() {
     car::Options o;
@@ -310,7 +310,6 @@ void drawDrive() {
         String rest = distance(s.remaining) + " : " + String(minutes) + " min";
         if (TIMERS[timer]) rest = String(tr("Timer")) + " : " + String((remaining + 59999) / 60000) + " min";
         lcd.drawCentreString(rest, 128 + ox, 117 + oy);
-        lcd.drawRightString("H", 234 + ox, 117 + oy);
         drawOverlay(lcd, ox, oy);
     });
 }
@@ -350,6 +349,14 @@ void drawHelpScreen() {
     drawHelp(LINES, sizeof(LINES) / sizeof(LINES[0]), 0);
 }
 
+// Un message pose en bas de l'ecran, par-dessus la derniere ligne
+template <class G>
+void drawBanner(G& lcd, int ox, int oy, const char* text, uint16_t ink) {
+    lcd.fillRect(ox, 118 + oy, 240, 17, BLACK);
+    lcd.setTextColor(ink);
+    lcd.drawString(text, 8 + ox, 119 + oy);
+}
+
 void drawOptions(int selected, const char* message) {
     const car::Options& o = drive->options;
     fullScreen([&]() {
@@ -368,14 +375,13 @@ void drawOptions(int selected, const char* message) {
             {"Vehicle", VEHICLES[o.vehicle]},
         };
         for (int i = 0; i < OPTION_ROWS; i++) {
-            const int y = 22 + 14 * i + oy;
-            if (i == selected) lcd.fillRoundRect(4 + ox, y, 232, 14, 4, DIM);
+            const int y = 23 + 16 * i + oy;
+            if (i == selected) lcd.fillRoundRect(4 + ox, y, 232, 16, 4, DIM);
             lcd.setTextColor(i == selected ? color() : WHITE);
             lcd.drawString(tr(rows[i][0].c_str()), 12 + ox, y);
             lcd.drawRightString(String("< ") + tr(rows[i][1].c_str()) + " >", 228 + ox, y);
         }
-        lcd.setTextColor(*message == 'K' ? RED : *message ? color() : DARKGREY);
-        lcd.drawString(tr(*message ? message : N_("< > : Change    D : Default volumes")), 8 + ox, 121 + oy);
+        if (*message) drawBanner(lcd, ox, oy, tr(message), *message == 'K' ? RED : color());
     });
 }
 
@@ -393,7 +399,7 @@ void drawSounds(int selected) {
         for (int i = 0; i < car::AMBIENT_COUNT; i++) checked += sounds >> i & 1;
         Widgets::drawHeader("SOUNDS", String(checked) + " / " + String(int(car::AMBIENT_COUNT)));
         for (int i = 0; i < car::AMBIENT_COUNT; i++) {
-            const int x = (i / 6) * 120 + ox, y = 24 + 16 * (i % 6) + oy;
+            const int x = (i / 6) * 120 + ox, y = 25 + 18 * (i % 6) + oy;
             const bool on = sounds >> i & 1;
             if (i == selected) lcd.fillRoundRect(x + 2, y - 1, 116, 16, 4, DIM);
             lcd.drawRect(x + 7, y + 2, 11, 11, i == selected ? color() : WHITE);
@@ -401,8 +407,6 @@ void drawSounds(int selected) {
             lcd.setTextColor(on ? WHITE : DARKGREY);
             lcd.drawString(tr(NAMES[i]), x + 24, y);
         }
-        lcd.setTextColor(DARKGREY);
-        lcd.drawString(tr("Space : Check    A : All / None"), 8 + ox, 121 + oy);
     });
 }
 
@@ -422,7 +426,7 @@ void drawVolumes(int selected, int first) {
         lcd.fillRect(ox, oy, 240, 135, BLACK);
         Widgets::drawHeader("VOLUMES", String(selected + 1) + " / " + String(int(car::MIX_COUNT)));
         for (int row = 0; row < MIX_ROWS; row++) {
-            const int i = first + row, y = 24 + 16 * row + oy, value = drive->options.volume[i];
+            const int i = first + row, y = 23 + 16 * row + oy, value = drive->options.volume[i];
             if (i == selected) lcd.fillRoundRect(4 + ox, y - 1, 232, 16, 4, DIM);
             lcd.setTextColor(i == selected ? color() : WHITE);
             lcd.drawString(tr(MIX_NAMES[i]), 10 + ox, y);
@@ -431,8 +435,6 @@ void drawVolumes(int selected, int first) {
                 lcd.fillRect(96 + 5 * step + ox, y + 3, 4, 9, step < value ? color() : (i == selected ? BLACK : DIM));
             }
         }
-        lcd.setTextColor(DARKGREY);
-        lcd.drawString(tr("Left / Right : Set    D : Default"), 8 + ox, 121 + oy);
     });
 }
 
@@ -489,7 +491,7 @@ void drawList(int first, int picked, const char* message) {
         lcd.fillRect(ox, oy, 240, 135, BLACK);
         Widgets::drawHeader("TRIP", String(current + 1) + " / " + String(drive->segments()));
         for (int row = 0; row < LIST_ROWS && first + row < count; row++) {
-            const int i = rows[first + row], y = 24 + 16 * row + oy;
+            const int i = rows[first + row], y = 23 + 16 * row + oy;
             if (first + row == picked) lcd.fillRoundRect(17 + ox, y - 1, 222, 16, 4, DIM);
             lcd.drawFastVLine(9 + ox, y - (row ? 1 : -7), row ? 17 : 9, DIM);
             if (i < 0) {  // le temps change ici
@@ -510,8 +512,7 @@ void drawList(int first, int picked, const char* message) {
             lcd.drawString(text, 20 + ox, y);
             lcd.drawRightString(distance(int(s.length)), 236 + ox, y);
         }
-        lcd.setTextColor(*message ? color() : DARKGREY);
-        lcd.drawString(tr(*message ? message : N_("DIRTWC [ ] < >   S Save   O Open")), 8 + ox, 121 + oy);
+        if (*message) drawBanner(lcd, ox, oy, tr(message), color());
     });
 }
 
@@ -597,7 +598,6 @@ String askTripName(AmbientFeeder& ambient) {
                 lcd.setTextColor(color());
                 lcd.drawString(tr(warning.c_str()), 12 + ox, 88 + oy);
                 lcd.setTextColor(DARKGREY);
-                lcd.drawString(tr("Enter : OK   Esc : cancel"), 8 + ox, 119 + oy);
             });
         }
         const CardputerWifi::Keys keys = CardputerWifi::readKeys();
@@ -711,7 +711,6 @@ bool openTrip(AmbientFeeder& ambient, String& message) {
                     lcd.drawString(names[top + row], 12 + ox, y);
                 }
                 lcd.setTextColor(DARKGREY);
-                lcd.drawString(tr("Enter : OK   Del : Back"), 8 + ox, 121 + oy);
             });
         }
         const CardputerWifi::Keys keys = CardputerWifi::readKeys();

@@ -2,9 +2,6 @@
 CALCULATOR|CALCULATRICE|CALCULADORA|RECHNER|電卓
 HISTORY|HISTORIQUE|HISTORIAL|VERLAUF|履歴
 Nothing yet|Rien pour l'instant|Aún nada|Noch nichts|まだありません
-H : History|H : Historique|H : Historial|H : Verlauf|H : 履歴
-Fn + H : Help|Fn + H : Aide|Fn + H : Ayuda|Fn + H : Hilfe|Fn + H : ヘルプ
-Enter : Use|Enter : Reprendre|Enter : Usar|Enter : Übernehmen|Enter : 使う
 Del : Back|Del : Retour|Del : Volver|Del : Zurück|Del : 戻る
 Error|Erreur|Error|Fehler|エラー
 0-9 : Type|0-9 : Saisir|0-9 : Escribir|0-9 : Eingeben|0-9 : 入力
@@ -66,7 +63,6 @@ week|semaine|semana|Woche|週
 Getting the rates...|Recherche des taux...|Obteniendo las tasas...|Kurse werden geholt...|レートを取得中...
 No rates received|Aucun taux reçu|No llegaron las tasas|Keine Kurse erhalten|レートを受信できません
 Code : |Code : |Código : |Code : |コード : 
-, / : Type|, / : Type|, / : Tipo|, / : Art|, / : 種類
 R : Get the rates|R : Chercher les taux|R : Obtener las tasas|R : Kurse holen|R : レートを取得
 0-9 : Type a value|0-9 : Saisir une valeur|0-9 : Escribir un valor|0-9 : Wert eingeben|0-9 : 数値を入力
 Up / Down : Unit|Haut / Bas : Unité|Arriba / Abajo : Unidad|Hoch / Runter : Einheit|Up / Down : 単位
@@ -90,7 +86,6 @@ Humidity|Humidité|Humedad|Feuchte|湿度
 Wind|Vent|Viento|Wind|風
 WEATHER|MÉTÉO|TIEMPO|WETTER|天気
 City name|Nom de la ville|Nombre de la ciudad|Name der Stadt|都市名
-Enter : search   Esc : cancel|Enter : chercher   Esc : annuler|Enter : buscar   Esc : cancelar|Enter : suchen   Esc : Abbruch|Enter : 検索   Esc : 中止
 Searching...|Recherche...|Buscando...|Suchen...|検索中...
 Min / Max|Min / Max|Mín / Máx|Min / Max|最低 / 最高
 No data - R : retry|Pas de données - R : réessayer|Sin datos - R : reintentar|Keine Daten - R : neu|データなし - R : 再試行
@@ -98,8 +93,6 @@ Loading...|Chargement...|Cargando...|Laden...|読込中...
 Cannot reach the server|Serveur injoignable|No se alcanza el servidor|Server nicht erreichbar|サーバーに接続できません
 No city found|Aucune ville trouvée|No se encontró la ciudad|Keine Stadt gefunden|都市が見つかりません
 Cities|Villes|Ciudades|Städte|都市
-Left / Right : Now|Gauche / Droite : Actuel|Izq / Der : Ahora|Links / Rechts : Jetzt|Left / Right : 現在
-Left / Right : Next days|< > : Jours suivants|Izq / Der : Próximos días|< > : Vorschau|Left / Right : 週間予報
 S : Search a city|S : Chercher une ville|S : Buscar una ciudad|S : Stadt suchen|S : 都市を検索
 Up / Down : Saved cities|Haut / Bas : Villes gardées|Arriba / Abajo : Ciudades|Hoch / Runter : Städte|Up / Down : 保存した都市
 Left / Right : Now / Days|Gauche / Droite : Actuel / Jours|Izq / Der : Ahora / Días|Links / Rechts : Jetzt / Tage|Left / Right : 現在 / 週間
@@ -153,14 +146,11 @@ R : Rename|R : Renommer|R : Renombrar|R : Umbenennen|R : 名前変更
 D : Delete|D : Effacer|D : Borrar|D : Löschen|D : 削除
 Up / Down : Select|Haut / Bas : Choisir|Arriba / Abajo : Elegir|Hoch / Runter : Wählen|Up / Down : 選ぶ
 Notes : /zab/notepad|Notes : /zab/notepad|Notas : /zab/notepad|Notizen : /zab/notepad|メモ : /zab/notepad
-Space : Launch    H : Help|Espace : Tirer    H : Aide|Espacio : Lanzar    H : Ayuda|Leer : Start    H : Hilfe|Space : 打上げ    H : ヘルプ
 Automatic : On|Automatique : oui|Automático : sí|Automatik : an|自動 : 入
 Automatic : Off|Automatique : non|Automático : no|Automatik : aus|自動 : 切
-Any key : back|Une touche : retour|Cualquier tecla : volver|Beliebige Taste : zurück|キーを押すと戻る
 Space / Enter : Launch|Espace / Enter : Tirer|Espacio / Enter : Lanzar|Leer / Enter : Start|Space / Enter : 打ち上げる
 J : Ground fountains|J : Fontaines au sol|J : Fuentes de suelo|J : Bodenfontänen|J : 噴水花火
 A : Automatic On / Off|A : Automatique oui / non|A : Automático sí / no|A : Automatik an / aus|A : 自動 入 / 切
 B : Benchmark|B : Mesure de vitesse|B : Prueba de velocidad|B : Leistungstest|B : 性能テスト
 Left / Right : Brightness|Gauche / Droite : Luminosité|Izq / Der : Brillo|Links / Rechts : Helligkeit|Left / Right : 明るさ
 Opt : Screen off / on|Opt : Écran éteint / allumé|Opt : Pantalla sí / no|Opt : Bild aus / an|Opt : 画面 切 / 入
-Enter : OK   Esc : cancel|Enter : OK   Esc : annuler|Enter : OK   Esc : cancelar|Enter : OK   Esc : Abbruch|Enter : 決定   Esc : 中止

@@ -180,7 +180,7 @@ std::vector<uint8_t> newKeys(std::vector<Point2D_t>& previous) {
 
 void loopUi(const std::vector<Clip>& clips, Voice& voice) {
     // L'aide donne la touche de chaque son
-    std::vector<String> texts = {tr("Enter : Random sound"), tr("Same key : Stop"), tr("Up / Down : Volume")};
+    std::vector<String> texts = {tr("Enter : Stop or random"), tr("Up / Down : Volume")};
     for (const Clip& clip : clips) texts.push_back(labelOf(clip.key) + " : " + clip.name);
     std::vector<const char*> lines;
     for (const String& text : texts) lines.push_back(text.c_str());
@@ -220,13 +220,12 @@ void loopUi(const std::vector<Clip>& clips, Voice& voice) {
                 if (code == KEY_BACKSPACE) closeHelp = true;
             } else if (code == ';' || code == '.') {
                 handleCommonKey(code);
-            } else if (code == KEY_ENTER) {
-                play(esp_random() % clips.size());
+            } else if (code == KEY_ENTER) {  // toutes les autres touches ont un son
+                if (voice.playing()) voice.stop();
+                else play(esp_random() % clips.size());
             } else {
                 const int index = indexOf(clips, code);
-                if (index < 0) continue;
-                if (index == current && voice.playing()) voice.stop();
-                else play(index);
+                if (index >= 0) play(index);  // coupe le son en cours, le meme repart du debut
             }
         }
         if (closeHelp) {

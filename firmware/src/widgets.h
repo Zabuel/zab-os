@@ -14,7 +14,7 @@ String hms(uint32_t seconds);  // "HH:MM:SS"
 void drawTime(int top, int area, const String& time, int cursor = -1, bool lit = true);
 
 void drawHeader(const char* title, const String& right);  // avec l'icone Wi-Fi
-void drawFooter(const String& left);                      // avec "H : Help"
+void drawFooter(const String& left);                      // une information, jamais les touches
 
 void openApp();  // carte, couleur, son, ecran vide
 

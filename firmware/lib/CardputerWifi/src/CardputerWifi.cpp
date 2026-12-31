@@ -404,7 +404,18 @@ bool connectSaved(ProgressCallback progress, CancelCallback cancelled) {
     WiFi.mode(WIFI_STA);
     WiFi.disconnect();
     delay(100);
-    const int found = WiFi.scanNetworks();
+    WiFi.scanNetworks(true);  // sans bloquer : l'ecran s'anime pendant la recherche
+    int found = WiFi.scanComplete();
+    bool abandoned = false;
+    while (found == WIFI_SCAN_RUNNING) {
+        if (cancelled && cancelled()) abandoned = true;
+        delay(20);
+        found = WiFi.scanComplete();
+    }
+    if (abandoned) {
+        WiFi.scanDelete();
+        return false;
+    }
 
     // Signal de chaque reseau enregistre, 0 s'il n'est pas visible
     std::vector<std::pair<int, const Network*> > order;

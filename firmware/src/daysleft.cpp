@@ -27,7 +27,7 @@ using Dates::today;
 
 constexpr char SAVED[] = ZAB_CONFIG "/zab-days.json";
 constexpr size_t MAX_NAME = 24, KEPT = 30;
-constexpr int VISIBLE = 5, ROW = 18;
+constexpr int VISIBLE = 6, ROW = 18;
 constexpr uint16_t DIM_INK = 0x4208;
 
 enum class Next { Back, Menu, Done };
@@ -132,7 +132,6 @@ void drawEvent(const std::vector<Event>& events, int index) {
             lcd.drawCentreString(tr("No event yet"), 120 + ox, 52 + oy);
             lcd.setTextColor(DARKGREY);
             lcd.drawCentreString(tr("L : List, then N : New"), 120 + ox, 74 + oy);
-            drawFooter("L : List");
             return;
         }
         const Event& e = events[index];
@@ -189,8 +188,6 @@ Next typeName(String& name) {
                 lcd.setTextColor(WHITE);
                 lcd.drawString(name + "_", 12 + ox, 62 + oy);
                 lcd.setTextColor(DARKGREY);
-                lcd.drawString(tr("Enter : Date"), 8 + ox, 119 + oy);
-                lcd.drawRightString(tr("Fn + H : Help"), 232 + ox, 119 + oy);
             });
         }
         const CardputerWifi::Keys keys = CardputerWifi::readKeys();
@@ -247,7 +244,6 @@ Next typeDate(Event& e) {
                     lcd.drawCentreString(text, X[i] + W[i] / 2 + ox, 63 + oy);
                 }
                 lcd.setFont(&Fonts::small);
-                drawFooter("Enter : Save");
             });
         }
         const CardputerWifi::Keys keys = CardputerWifi::readKeys();
@@ -334,7 +330,6 @@ void drawList(const std::vector<Event>& events, int selected, int first) {
             lcd.drawString(name, 10 + ox, y + 1 + oy);
             lcd.drawRightString(dateText(events[i]), 230 + ox, y + 1 + oy);
         }
-        drawFooter(events.empty() ? "N : New" : "N : New   D : Delete");
     });
 }
 

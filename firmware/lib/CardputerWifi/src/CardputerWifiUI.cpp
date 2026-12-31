@@ -1,6 +1,7 @@
 #include "CardputerWifiUI.h"
 
 #include <algorithm>
+#include <atomic>
 
 #define N_(text) text  // texte a traduire, repere par l'outil de traduction
 
@@ -50,16 +51,69 @@ void pause(const String& heading, const String& body) {
     }
 }
 
+// Le pave numerique : un chiffre allume sa touche et joue sa note
+void drawPinPad(const String& heading, const String& footer, int length, char lit) {
+    static const char KEYS[] = "123456789 0 ";
+    static const uint16_t INKS[10] = {0x780F, 0xF800, 0xFC00, 0xFFE0, 0x07E0, 0x07FF, 0x35FF, 0x001F, 0xA11F, 0xF81F};
+    auto& lcd = gfx();
+    lcd.fillScreen(BLACK);
+    lcd.setTextColor(accent);
+    lcd.drawString(T(heading.c_str()), 4, 0);
+    for (int i = 0; i < 12; i++) {
+        const char key = KEYS[i];
+        if (key == ' ') continue;
+        const int x = 6 + i % 3 * 40, y = 22 + i / 3 * 28;
+        const uint16_t ink = INKS[key - '0'];
+        if (key == lit) {
+            lcd.fillRoundRect(x, y, 37, 26, 6, ink);
+            lcd.setTextColor(BLACK);
+        } else {
+            lcd.fillRoundRect(x, y, 37, 26, 6, 0x18E3);
+            lcd.drawRoundRect(x, y, 37, 26, 6, ink);
+            lcd.setTextColor(WHITE);
+        }
+        lcd.drawCentreString(String(key), x + 18, y + 5);
+    }
+    // Les etoiles du code, centrees dans leur cadre (3 points de marge) : six par ligne, quatre lignes au plus
+    constexpr int STAR_W = 14, PITCH = 16, PAD = 3, BOX_X = 131, BOX_W = 104, MIDDLE = 77;  // a mi-hauteur du pave
+    const int shown = std::min(length, 24), rows = std::max(1, (shown + 5) / 6);
+    const int height = rows * PITCH - (PITCH - STAR_W) + 2 * PAD + 2, top = MIDDLE - height / 2;
+    lcd.drawRoundRect(BOX_X, top, BOX_W, height, 4, accent);
+    for (int i = 0; i < shown; i++) {
+        static const uint8_t STAR[] = {0x08, 0x08, 0x7F, 0x3E, 0x1C, 0x36, 0x22};  // en gros pixels
+        const int row = i / 6, inRow = std::min(6, shown - row * 6);
+        const int x = BOX_X + (BOX_W - (inRow * PITCH - (PITCH - STAR_W))) / 2 + i % 6 * PITCH;
+        const int y = top + 1 + PAD + row * PITCH;
+        for (int r = 0; r < 7; r++) {
+            for (int c = 0; c < 7; c++) {
+                if (STAR[r] & 64 >> c) lcd.fillRect(x + c * 2, y + r * 2, 2, 2, accent);
+            }
+        }
+    }
+    // Sous les etoiles : ce qu'il faut savoir, jamais le mode d'emploi habituel
+    String note = footer;
+    if (note.startsWith("Enter : OK")) note = note.indexOf("Tab") > 0 ? N_("Tab : forgot PIN") : "";
+    if (note.length()) {
+        lcd.setTextColor(DARKGREY);
+        lcd.drawRightString(T(note.c_str()), 238, 116);
+    }
+}
+
 // Saisie masquee. Renvoie false si Tab est presse, ou Del sur une saisie vide
 // quand delCancels.
 bool enterPin(const String& heading, const String& footer, String& pin, bool delCancels = false) {
+    static const int NOTES[10] = {1319, 523, 587, 659, 698, 784, 880, 988, 1047, 1175};  // 0 a 9
     pin = "";
     bool redraw = true;
+    char lit = 0;
+    uint32_t litUntil = 0;
     while (true) {
+        if (lit && int32_t(millis() - litUntil) >= 0) {
+            lit = 0;
+            redraw = true;
+        }
         if (redraw) {
-            String stars;
-            for (size_t i = 0; i < pin.length(); i++) stars += '*';
-            buffered(0, 0, 240, 135, [&]() { show(heading, stars, footer); });
+            buffered(0, 0, 240, 135, [&]() { drawPinPad(heading, footer, pin.length(), lit); });
             redraw = false;
         }
         Keys keys = readKeys();
@@ -74,36 +128,152 @@ bool enterPin(const String& heading, const String& footer, String& pin, bool del
             if (pin.length() < MAX_PIN) {
                 pin += c;
                 redraw = true;
+                const bool digit = c >= '0' && c <= '9';
+                M5Cardputer.Speaker.tone(digit ? NOTES[c - '0'] : 440, 110);
+                lit = digit ? c : 0;
+                litUntil = millis() + 160;
             }
         }
         delay(10);
     }
 }
 
+// Un texte centre en gros pixels, avec une ombre ; les titres ondulent et sont plus hauts que larges, pour que le
+// plus long tienne a la meme taille que les autres. La police en pixels n'a que l'ASCII : les accents sont dessines
+// au-dessus de la lettre ; les autres ecritures (japonais) gardent la police de l'application, agrandie aussi
+void pixelText(lgfx::LovyanGFX& lcd, const String& text, int y, int size, uint16_t ink, bool wave) {
+    static const struct {
+        uint8_t code;  // second octet UTF-8, apres 0xC3
+        char base, mark;
+    } ACCENTS[] = {{0xA9, 'e', '/'}, {0xA8, 'e', '`'}, {0xAA, 'e', '^'}, {0xBC, 'u', ':'}};
+    String plain;
+    String marks;
+    bool pixels = true;
+    for (size_t i = 0; i < text.length(); i++) {
+        char letter = text[i], mark = ' ';
+        if (uint8_t(letter) >= 128) {
+            bool known = false;
+            for (const auto& one : ACCENTS) {
+                if (uint8_t(letter) == 0xC3 && i + 1 < text.length() && uint8_t(text[i + 1]) == one.code) {
+                    letter = one.base;
+                    mark = one.mark;
+                    known = true;
+                }
+            }
+            if (!known) pixels = false;
+            else i++;
+        }
+        plain += letter;
+        marks += mark;
+    }
+    const String& shown = pixels ? plain : text;
+    const int tall = wave ? size + 1 : size;
+    const auto* font = lcd.getFont();
+    if (pixels) {
+        lcd.setFont(&fonts::Font0);
+        lcd.setTextSize(size, tall);
+    } else {
+        lcd.setTextSize(size);
+    }
+    int x = 120 - lcd.textWidth(shown) / 2;
+    const float time = millis() / 130.0f;
+    for (size_t i = 0, letter = 0; i < shown.length(); letter++) {
+        size_t next = i + 1;
+        while (next < shown.length() && (uint8_t(shown[next]) & 0xC0) == 0x80) next++;  // un caractere UTF-8 entier
+        const String one = shown.substring(i, next);
+        const int lift = wave ? int(lroundf(4 * sinf(time - letter * 0.7f))) : 0;
+        const char mark = pixels ? marks[i] : ' ';
+        for (int pass = 0; pass < 2; pass++) {  // l'ombre, puis la lettre
+            const int off = pass ? 0 : 2;
+            const uint16_t color = pass ? ink : 0x39E7;
+            const int left = x + off + dx(), top = y + lift + off + dy();
+            auto dot = [&](int column, int row) { lcd.fillRect(left + column * size, top + row * tall, size, tall, color); };
+            lcd.setTextColor(color);
+            lcd.drawString(one, left, top);
+            if (mark == '/') dot(3, 0), dot(2, 1);
+            if (mark == '`') dot(1, 0), dot(2, 1);
+            if (mark == '^') dot(2, 0), dot(1, 1), dot(3, 1);
+            if (mark == ':') dot(1, 0), dot(3, 0);
+        }
+        x += lcd.textWidth(one);
+        i = next;
+    }
+    lcd.setTextSize(1);
+    lcd.setFont(font);
+}
+
+// La ligne qui ondule, redessinee hors ecran pour ne pas clignoter
+void waveTitle(const char* title, int y) {
+    buffered(0, y - 5, 240, 36, [&]() {
+        gfx().fillRect(0, y - 5 + dy(), 240, 36, BLACK);
+        pixelText(gfx(), T(title), y, 2, accent, true);
+    });
+}
+
+// Verifie le code pendant que « Verification... » ondule. Le calcul de la cle prend un moment : il part sur
+// l'autre coeur, l'ecran reste a celui-ci
+bool checkPin(const String& pin) {
+    struct Job {
+        const String* pin;
+        std::atomic<bool> done;
+        bool ok;
+    } job{&pin, {false}, false};
+    const auto work = [](void* self) {
+        Job& task = *static_cast<Job*>(self);
+        task.ok = unlock(*task.pin);
+        task.done = true;
+        vTaskDelete(nullptr);
+    };
+    M5Cardputer.Display.fillScreen(BLACK);
+    if (xTaskCreatePinnedToCore(work, "pin", 12288, &job, 1, nullptr, 0) != pdPASS) {
+        waveTitle(N_("Checking..."), 55);
+        return unlock(pin);
+    }
+    const uint32_t start = millis();
+    while (!job.done || millis() - start < 700) {  // le temps de voir la vague
+        waveTitle(N_("Checking..."), 55);
+        delay(40);
+    }
+    return job.ok;
+}
+
 bool testSaved() {
     auto& lcd = M5Cardputer.Display;
-    std::vector<String> lines;
-    auto draw = [&]() {
-        show(N_("Wi-Fi connection"), "", N_("Del : stop"));
-        size_t first = lines.size() > 6 ? lines.size() - 6 : 0;
-        for (size_t i = first; i < lines.size(); i++) {
-            lcd.drawString(lines[i], 4, 20 + (i - first) * 17);
-        }
+    String trying;  // au milieu : le reseau en cours d'essai, remplace par le suivant
+    String joined;  // en bas : celui qui a repondu
+    const char* title = N_("Searching...");
+    int y = 55;  // au milieu tant qu'il n'y a pas de liste
+    uint32_t drawn = 0;
+    auto animate = [&]() {
+        if (millis() - drawn < 50) return;
+        drawn = millis();
+        waveTitle(title, y);
     };
-    show(N_("Searching..."), "", "");
+    auto draw = [&]() {
+        lcd.fillScreen(BLACK);
+        waveTitle(title, y);
+        if (trying.length()) pixelText(lcd, trying, 62, 2, WHITE, false);
+        if (joined.length()) pixelText(lcd, joined + " OK", 108, 2, GREEN, false);
+    };
+    draw();
 
     bool connected = connectSaved(
         [&](const String& ssid, Attempt attempt) {
-            const String text = String(T("Testing")) + " [" + ssid.substring(0, 16) + "]...";
-            if (attempt == Attempt::Testing) lines.push_back(text);
-            else lines.back() = text + (attempt == Attempt::Ok ? "OK" : T("Fail"));
+            title = N_("Connecting...");
+            y = 8;
+            if (attempt == Attempt::Testing) trying = ssid.substring(0, 19);
+            if (attempt == Attempt::Ok) {
+                joined = ssid.substring(0, 16);
+                trying = "";
+            }
             draw();
         },
-        []() {
+        [&]() {  // appele sans cesse pendant l'attente : c'est lui qui fait onduler
+            animate();
             const Keys keys = readKeys();
             return keys.del || keys.esc;
         });
-    if (!lines.empty()) delay(1000);
+    if (trying.length() || joined.length()) delay(1000);
     return connected;
 }
 
@@ -244,7 +414,7 @@ int selectFromList(const String& title, const std::vector<String>& items,
             first = std::min(first, selected);
             first = std::max(first, selected - VISIBLE + 1);
             buffered(0, 0, 240, 135, [&]() {
-                show(title, "", N_("Enter : OK  Del : back  Esc : menu"));
+                show(title, "", "");
                 for (int row = 0; row < VISIBLE && first + row < count; row++) {
                     int index = first + row;
                     gfx().drawString((index == selected ? "> " : "  ") + items[index], 4,
@@ -308,8 +478,7 @@ bool confirmPin() {
     while (true) {
         String pin;
         if (!enterPin(N_("PIN code"), N_("Enter : OK  Del : back"), pin, true)) return false;
-        show(N_("Checking..."), "", "");
-        if (unlock(pin)) return true;
+        if (checkPin(pin)) return true;
         failures++;
         show(N_("Wrong PIN"), "", "");
         delay(1000 * std::min(failures, 10));
@@ -332,8 +501,7 @@ bool promptUnlock(bool allowSetup, const char* custom) {
                 }
                 continue;
             }
-            show(N_("Checking..."), "", "");
-            if (!unlock(pin)) {
+            if (!checkPin(pin)) {
                 // Attente croissante entre les essais
                 failures++;
                 show(N_("Wrong PIN"), "", "");
@@ -378,8 +546,7 @@ void promptChangePin() {
     String current;
     while (true) {
         if (!enterPin(N_("Current PIN"), N_("Enter : OK  Del : back"), current, true)) return;
-        show(N_("Checking..."), "", "");
-        if (unlock(current)) break;
+        if (checkPin(current)) break;
         failures++;
         show(N_("Wrong PIN"), "", "");
         delay(1000 * std::min(failures, 10));

@@ -1,22 +1,12 @@
 # Jeux et petits outils audio
-Enter : Start    Del : Back|Enter : Jouer    Del : Retour|Enter : Jugar    Del : Volver|Enter : Start    Del : Zurück|Enter : 開始    Del : 戻る
-Enter : Again    Del : Back|Enter : Rejouer    Del : Retour|Enter : Otra vez    Del : Volver|Enter : Nochmal    Del : Zurück|Enter : もう一度    Del : 戻る
 Space|Espace|Espacio|Leer|Space
 Score|Score|Puntos|Punkte|得点
-Balls|Billes|Bolas|Bälle|ボール
 Best|Record|Récord|Rekord|最高
-Left or Right : Launch|Gauche ou Droite : Lancer|Izq o Der : Lanzar|Links / Rechts : Start|Left か Right : 発射
-Too early !|Trop tôt !|¡Muy pronto!|Zu früh !|早すぎ！
-Space wins|Espace gagne|Gana Espacio|Leer gewinnt|Spaceの勝ち
-Ctrl wins|Ctrl gagne|Gana Ctrl|Ctrl gewinnt|Ctrlの勝ち
 Space wins !|Espace gagne !|¡Gana Espacio!|Leer siegt !|Spaceの優勝！
 Ctrl wins !|Ctrl gagne !|¡Gana Ctrl!|Ctrl siegt !|Ctrlの優勝！
-lives|vies|vidas|Leben|残機
 Words|Mots|Palabras|Wörter|単語
 Ctrl or Left : go left|Ctrl ou Gauche : à gauche|Ctrl o Izq : a la izquierda|Ctrl oder Links : nach links|Ctrl / Left : 左へ
 Space or Right : go right|Espace ou Droite : à droite|Espacio o Der : a la derecha|Leer oder Rechts : nach rechts|Space / Right : 右へ
-The first one launches.|Le premier appui lance.|La primera pulsación lanza.|Der erste Druck startet.|最初の入力で発射します。
-Or tilt, then Enter.     3 balls.|Ou penchez + Enter.   3 billes.|O inclina + Enter.     3 bolas.|Oder kippen + Enter.  3 Bälle.|傾けても可、Enterで開始。球は3個
 Two players, one key each :|Deux joueurs, une touche :|Dos jugadores, una tecla :|Zwei Spieler, je eine Taste :|2人で遊ぶ、キーは1つずつ :
 Left : Ctrl    Right : Space|Gauche : Ctrl   Droite : Espace|Izq : Ctrl   Der : Espacio|Links : Ctrl   Rechts : Leer|左 : Ctrl    右 : Space
 Press first when GO appears.|Appuyez au signal GO.|Pulsa primero al salir GO.|Bei GO zuerst drücken.|GOが出たら先に押す。
@@ -29,9 +19,6 @@ Esc : Quit        3 lives.|Esc : Quitter        3 vies.|Esc : Salir        3 vid
 BRICK BREAKER|CASSE-BRIQUES|ROMPELADRILLOS|STEINBRECHER|ブロック崩し
 Game over|Partie finie|Fin del juego|Spiel vorbei|ゲームオーバー
 REFLEX DUEL|DUEL RÉFLEXE|DUELO DE REFLEJOS|REAKTIONSDUELL|早押し対決
-Get ready...|Prêts...|Preparados...|Achtung...|よーい...
-GO !|GO !|¡YA!|LOS !|GO！
-Tie !|Égalité !|¡Empate!|Gleichstand !|引き分け！
 WORD RAIN|PLUIE DE MOTS|LLUVIA DE LETRAS|WORTREGEN|単語の雨
 Die|Dé|Dado|Würfel|サイコロ
 to roll|lancer|lanzar|würfeln|を振る
@@ -85,13 +72,9 @@ Too low|Trop bas|Muy bajo|Zu tief|低すぎ
 Note|Note|Nota|Ton|音
 Mark|Note|Nota|Wertung|点数
 Repeat the sequence : it grows.|Répétez la suite : elle grandit.|Repite la serie : va creciendo.|Folge wiederholen : sie wächst.|順番を繰り返す。だんだん長く
-1 : Colors (keys 1 to 4)|1 : Couleurs (touches 1 à 4)|1 : Colores (teclas 1 a 4)|1 : Farben (Tasten 1 bis 4)|1 : 色 (キー 1~4)
 2 : Letters (type them)|2 : Lettres (à taper)|2 : Letras (escríbelas)|2 : Buchstaben (tippen)|2 : 文字 (入力する)
 Enter : Colors|Enter : Couleurs|Enter : Colores|Enter : Farben|Enter : 色
-Listen to 5 notes,|Écoutez 5 notes,|Escucha 5 notas,|Höre 5 Töne|5つの音を聞いて、
 then sing them one by one.|puis chantez-les une à une.|y cántalas una a una.|und singe sie einzeln nach.|1つずつ歌おう。
-Any octave counts.|Toutes les octaves comptent.|Vale cualquier octava.|Jede Oktave zählt.|どのオクターブでもOK。
-Your mark is out of 20.|La note est sur 20.|La nota es sobre 20.|Bewertung bis 20.|20点満点で採点します。
 ECHO|ÉCHO|ECO|ECHO|エコー
 Missed !|Raté !|¡Fallo!|Daneben !|ミス！
 VOCALIZE|VOCALISES|VOCALIZAR|SINGTRAINER|発声練習
@@ -109,7 +92,6 @@ off|non|no|aus|切
 Loop|Boucle|Bucle|Schleife|反復
 MORSE|MORSE|MORSE|MORSEN|モールス
  wpm| mots/min| ppm| WpM| wpm
-Del : Stop|Del : Arrêter|Del : Parar|Del : Stopp|Del : 停止
 Type the message|Tapez le message|Escribe el mensaje|Nachricht tippen|文を入力
 Enter : Play|Enter : Jouer|Enter : Reproducir|Enter : Abspielen|Enter : 再生
 Del : Stop / Erase|Del : Arrêter / Effacer|Del : Parar / Borrar|Del : Stopp / Löschen|Del : 停止 / 消去
@@ -141,3 +123,24 @@ Cursor on the left : tune up|Curseur à gauche : montez|Cursor a la izq. : sube|
 Cursor on the right : down|Curseur à droite : descendez|Cursor a la der. : baja|Zeiger rechts : tiefer|目盛が右 : 弦をゆるめる
 IN TUNE box : in tune|Case JUSTE : accordée|Casilla AFINADA : bien|Feld STIMMT : passt|OKの枠 : 合っています
 Del : Return to tuner|Del : Retour à l'accordeur|Del : Volver al afinador|Del : Zurück zum Stimmgerät|Del : チューナーへ戻る
+Easy|Facile|Fácil|Leicht|かんたん
+Medium|Moyen|Medio|Mittel|ふつう
+Hard|Difficile|Difícil|Schwer|むずかしい
+Glue|Glu|Pegamento|Kleber|のり
+Gun|Mitraille|Ametralladora|MG|マシンガン
+Inverted !|Inversé !|¡Invertido!|Vertauscht !|左右逆 !
+Level|Niveau|Nivel|Level|面
+You win !|Gagné !|¡Ganaste!|Gewonnen !|クリア !
+10 levels, 3 balls.|10 niveaux, 3 balles.|10 niveles, 3 bolas.|10 Level, 3 Bälle.|全10面、ボール3個
+Bonus : G glue, M gun,|Bonus : G glu, M tir,|Bonus : G pega, M tiro,|Bonus : G Kleber, M MG,|ボーナス : G のり M じゅう
+I inverted, B many balls.|I inversion, B multiballe.|I invertir, B multibola.|I vertauscht, B viele.|I 左右逆 B たくさん
+Enter : shoot or release|Entrée : tirer ou relancer|Enter : tiro o lanzar|Enter : Schuss / Ball|Enter : はっしゃ
+Notes|Notes|Notas|Noten|音
+Custom|Perso|Libre|Eigene|カスタム
+No sharps nor flats|Sans dièse ni bémol|Sin sostenidos ni bemoles|Ohne Vorzeichen|シャープ・フラットなし
+All the notes|Toutes les notes|Todas las notas|Alle Töne|すべての音
+1 : Colors (keys D F G H)|1 : Couleurs (D F G H)|1 : Colores (D F G H)|1 : Farben (D F G H)|1 : 色 (D F G H キー)
+Listen to the notes,|Écoutez les notes,|Escucha las notas,|Hör dir die Töne an,|音をよく聞いて
+Left or Right : the level|Gauche, droite : niveau|Izq. o der. : el nivel|Links, rechts : Stufe|左右 : レベル
+Up or Down : how many notes|Haut, bas : nombre|Arriba, abajo : cuántas|Hoch, runter : Anzahl|上下 : 音の数
+Any octave. Mark out of 20.|Toute octave. Note sur 20.|Cualquier octava. De 0 a 20.|Jede Oktave. Note bis 20.|どのオクターブもOK、20点まで

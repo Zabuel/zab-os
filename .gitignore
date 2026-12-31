@@ -20,7 +20,8 @@ assistant-server/stories/
 
 # Fichiers créés par l'utilisation de la carte SD
 sdcard/zab/config/
-sdcard/zab/assistant/
+sdcard/zab/assistant/*
+!sdcard/zab/assistant/noserver_*.wav
 sdcard/zab/notes/
 sdcard/zab/notepad/
 sdcard/zab/screenshot/

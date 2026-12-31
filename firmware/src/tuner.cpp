@@ -40,7 +40,6 @@ void drawFrame() {
     lcd.drawCentreString("A4 = 440 Hz", 130, 2);
     drawWifiIcon();
     lcd.drawFastHLine(0, 20, 240, DIM);
-    lcd.drawRightString(tr("H : Help"), 232, 119);
 }
 
 void paintNote(const Reading& r) {

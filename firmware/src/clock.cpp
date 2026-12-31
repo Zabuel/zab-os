@@ -250,7 +250,6 @@ void runWorldClock() {
         if (!help) {
             if (redraw) {
                 drawPlace(PLACES[place]);
-                drawFooter("W : Wi-Fi");
             }
             if (redraw || time(nullptr) != shown) {
                 shown = time(nullptr);

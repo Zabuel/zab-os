@@ -11,7 +11,7 @@
 namespace {
 
 constexpr size_t MAX_ENTRIES = 500;
-constexpr int VISIBLE = 5, ROW = 18;
+constexpr int VISIBLE = 6, ROW = 18;
 
 bool before(const String& a, const String& b) {
     return strcasecmp(a.c_str(), b.c_str()) < 0;
@@ -127,7 +127,6 @@ Pick browse(String& target, String here, String from, const char* extension, boo
                         lcd.drawString(cut(rows[index], 32), 10, y + 1);
                     }
                     lcd.setTextColor(DARKGREY);
-                    lcd.drawString(tr("Enter : OK  Del : back  Esc : menu"), 8, 119);
                 });
             }
 

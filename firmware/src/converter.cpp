@@ -187,8 +187,7 @@ void drawScreen(int which, int source, int cursor, bool locked, int first, const
             g.drawRightString(shown, 230, top);
         }
     });
-    if (!money) drawFooter(", / : Type");
-    else drawFooter(ratesDate.length() ? "R : " + ratesDate : String("R : Get the rates"));
+    if (money) drawFooter(ratesDate.length() ? ratesDate : String("R : Get the rates"));
 }
 
 void drawHelpScreen() {

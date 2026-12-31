@@ -127,7 +127,6 @@ void runSpiritLevel() {
         if (!help && (redraw || millis() - drawn > 40)) {
             if (redraw) {
                 drawHeader("SPIRIT LEVEL", "");
-                drawFooter("Enter : Set zero");
                 redraw = false;
             }
             drawn = millis();

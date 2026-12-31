@@ -152,8 +152,6 @@ void drawScreen(const Link& link, bool french) {
     if (link.ble) BleLink::report(text, sizeof(text));
     if (link.ble && BleLink::unpaired(text)) snprintf(text, sizeof(text), "%s", tr("Pair \"ZAB Input\" on the PC"));
     lcd.drawCentreString(text, 120, 92);
-    lcd.drawString(tr("Fn + Esc : Restart"), 8, 119);
-    lcd.drawRightString(tr("Fn + H : Help"), 232, 119);
 }
 
 void drawHelpScreen() {

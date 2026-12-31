@@ -80,8 +80,6 @@ void drawScreen(bool ble) {
     drawHeader("GAMEPAD", ble ? "Bluetooth" : "USB");
     auto& lcd = M5Cardputer.Display;
     lcd.setTextColor(DARKGREY);
-    lcd.drawString(tr("Fn + Esc : Restart"), 8, 119);
-    lcd.drawRightString(tr("Fn + H : Help"), 232, 119);
 }
 
 void drawState(const State& state, bool connected, bool ble, bool tilt) {

@@ -5,6 +5,7 @@
 #include "i18n.h"
 #include <CardputerWifiUI.h>
 #include <math.h>
+#include <atomic>
 
 #include "apps.h"
 #include "config.h"
@@ -19,7 +20,7 @@ using namespace Widgets;
 constexpr int MAX_DICE = 6;
 constexpr int AREA_X = 60, AREA_Y = 21, AREA_W = 120, AREA_H = 79;  // le de qui tourne
 constexpr float HALF = 20.0f, EYE = 300.0f;                         // demi-arete, recul de l'oeil
-constexpr uint32_t ROLL_MS = 1500;
+constexpr uint32_t ROLL_MS = 1000;
 
 struct Vec {
     float x, y, z;
@@ -225,9 +226,61 @@ void drawScreen(const Table& table) {
     drawBand(table);
 }
 
+// Le son d'un de : des « tocs » de bois qui montent et s'espacent tant qu'il tourne.
+// Calcule sur l'autre coeur : sur celui de l'ecran, il arretait l'animation.
+struct Suspense {
+    static constexpr int BLOCK = 512, RATE = 11025, CHANNEL = 1;
+    // Le de parait arrete aux 8/10 du lancer (il ne lui reste que quelques degres) : les tocs finissent la
+    static constexpr int ROLL = RATE * (ROLL_MS * 8 / 10) / 1000;
+    int slot = 0, at = 0, end = 0;
+    std::atomic<bool> quit{false}, finished{true};
+
+    ~Suspense() { cancel(); }
+    void start() {
+        cancel();
+        at = 0;
+        end = ROLL;
+        quit = false;
+        finished = false;
+        if (xTaskCreatePinnedToCore(run, "dice", 4096, this, 2, nullptr, PRO_CPU_NUM) != pdPASS) finished = true;
+    }
+    void cancel() {  // attend la fin de la tache
+        quit = true;
+        while (!finished) delay(2);
+    }
+    bool done() const { return finished && !M5Cardputer.Speaker.isPlaying(CHANNEL); }
+    static float wave(int i, float hz) { return sinf(6.2831853f * hz * i / RATE); }
+
+    float next() const {
+        static const int WHEN[] = {0, 70, 145, 230, 325, 430, 545, 670};  // ms
+        static const float NOTE[] = {523, 587, 659, 784, 880, 1047, 1175, 1319};
+        int k = 7;
+        while (k && at < WHEN[k] * RATE / 1000) k--;
+        const int i = at - WHEN[k] * RATE / 1000;
+        return (wave(i, NOTE[k]) * expf(-i / 160.0f) + 0.35f * wave(i, NOTE[k] * 2.76f) * expf(-i / 60.0f)) * 13000;
+    }
+    static void run(void* self) {
+        Suspense& sound = *static_cast<Suspense*>(self);
+        static int16_t blocks[3][BLOCK];
+        while (sound.at < sound.end && !sound.quit) {
+            if (M5Cardputer.Speaker.isPlaying(CHANNEL) >= 2) {
+                delay(4);
+                continue;
+            }
+            for (int i = 0; i < BLOCK; i++, sound.at++) {
+                blocks[sound.slot][i] = sound.at < sound.end ? int16_t(constrain(sound.next(), -30000.0f, 30000.0f)) : 0;
+            }
+            M5Cardputer.Speaker.playRaw(blocks[sound.slot], BLOCK, RATE, false, 1, CHANNEL, false);
+            sound.slot = (sound.slot + 1) % 3;
+        }
+        sound.finished = true;
+        vTaskDelete(nullptr);
+    }
+};
+
 // Un de : il tourne vite puis ralentit jusqu'a presenter sa valeur. Renvoie
 // false si on demande a partir
-bool spin(Table& table, int value) {
+bool spin(Table& table, int value, Suspense& sound) {
     Vec axis = {float(int(esp_random() % 201) - 100), float(int(esp_random() % 201) - 100),
                 float(int(esp_random() % 81) - 40)};
     const float length = sqrtf(axis.x * axis.x + axis.y * axis.y + axis.z * axis.z);
@@ -256,13 +309,17 @@ bool roll(Table& table) {
     table.thrown = 0;
     for (int i = 0; i < table.count; i++) table.values[i] = 1 + esp_random() % 6;
     drawBand(table);
+    Suspense sound;
     while (table.thrown < table.count) {
         drawSides(table, true);
-        if (!spin(table, table.values[table.thrown])) return false;
-        delay(250);  // le temps de lire
+        sound.start();
+        if (!spin(table, table.values[table.thrown], sound)) {
+            sound.cancel();
+            M5Cardputer.Speaker.stop(1);
+            return false;
+        }
         table.thrown++;
         drawBand(table);
-        delay(150);
     }
     drawSides(table, false);
     return true;

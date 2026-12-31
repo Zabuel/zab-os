@@ -167,11 +167,10 @@ void drawProgress() {
 
 void drawTimer() {
     auto& lcd = M5Cardputer.Display;
-    lcd.fillRect(128, 116, 54, 19, BLACK);
+    lcd.fillRect(128, 116, 112, 19, BLACK);
     lcd.setTextColor(duration ? color() : DARKGREY);
     const String left = duration ? String((remaining + 59999) / 60000) + " min" : String(tr("No end"));
-    // Avant « H : Help », plus large dans certaines langues
-    lcd.drawString(left, max(120, min(132, 232 - int(lcd.textWidth(tr("H : Help"))) - 5 - int(lcd.textWidth(left)))), 119);
+    lcd.drawRightString(left, 232, 119);
 }
 
 void drawScreen() {

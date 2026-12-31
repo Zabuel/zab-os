@@ -1,7 +1,8 @@
 """Installe tout ce qu'il faut au serveur de l'assistant. Rejouable : ce qui est déjà là est gardé.
 
 Lancer install.bat (qui installe Python au besoin), ou :
-  python setup.py                       installe sans rien demander
+  python setup.py                       installe, en proposant chaque langue absente (o/n)
+  python setup.py --defaults            installe sans rien demander
   python setup.py --check               dit seulement ce qui est prêt, sans rien changer
   python setup.py --langues anglais,japonais   ajoute des langues à l'interprète
   python setup.py --questions           pour choisir les réglages
@@ -35,6 +36,7 @@ VOICES = 'https://huggingface.co/rhasspy/piper-voices/resolve/main/'
 LANGUAGES = {'anglais': 'en_US-lessac-medium', 'espagnol': 'es_ES-davefx-medium', 'allemand': 'de_DE-thorsten-medium',
              'italien': 'it_IT-paola-medium', 'portugais': 'pt_BR-faber-medium', 'néerlandais': 'nl_NL-alex-medium',
              'japonais': 'ja_JP-kokoro-medium'}
+SPOKEN = {'espagnol', 'allemand'}  # en plus de l'anglais et du français, l'assistant les parle
 REPORT = []  # (état, élément, détail, indispensable)
 
 
@@ -71,6 +73,21 @@ def nvidia():
 
 # ------------------------------------------------------------ Réglages
 
+def offer(languages, ask=input):
+    """Propose chaque langue absente, une par une ; Entrée vaut non."""
+    absent = [name for name in LANGUAGES if name != 'anglais' and name not in languages]  # l'anglais est toujours installé
+    if absent:
+        print('  Langues en plus (une voix de 60 Mo ou plus chacune) :')
+    for name in absent:
+        use = 'assistant et interprète' if name in SPOKEN else 'interprète seulement'
+        try:
+            answer = ask(f'  Installer {name} ({use}) ? (o/n) [n] : ')
+        except EOFError:  # personne pour répondre
+            return
+        if answer.strip().lower().startswith(('o', 'y')):
+            languages.append(name)
+
+
 def configure(args):
     print('\n== Réglages ==')
     saved = json.loads(settings.FILE.read_text(encoding='utf-8')) if settings.FILE.exists() else {}
@@ -101,11 +118,14 @@ def configure(args):
     for name, voice in LANGUAGES.items():
         if (ROOT / 'models' / 'piper' / f'{voice}.onnx').exists() and name not in config['languages']:
             config['languages'].append(name)
+    # Rien n'est demandé si les langues sont déjà dites (--langues) ou s'il n'y a personne devant l'écran
+    if not (args.check or args.defaults or args.langues) and sys.stdin and sys.stdin.isatty():
+        offer(config['languages'])
     if not args.check:
         kept = {**config, 'device': chosen or 'auto'}  # « auto » : revu à chaque installation
         settings.FILE.write_text(json.dumps(kept, indent=2, ensure_ascii=False), encoding='utf-8')
     print(f"  modèle {config['model']}, calcul {config['device']}, "
-          f"interprète : {', '.join(config['languages']) or 'aucune langue (option --langues)'}")
+          f"interprète : {', '.join(config['languages']) or 'aucune langue (relancer pour en ajouter)'}")
     return config
 
 
@@ -175,7 +195,10 @@ def voices(config, check):
     print('\n== Voix ==')
     folder = ROOT / 'models' / 'piper'
     wanted = [(config['voice'], 'voix française', True)]
-    wanted += [(LANGUAGES[name], f'voix {name}', False) for name in config['languages'] if name in LANGUAGES]
+    # zab-os est en anglais par défaut : l'assistant a besoin de cette voix, sinon il répond en français
+    wanted.append((LANGUAGES['anglais'], 'voix anglaise', False))
+    wanted += [(LANGUAGES[name], f'voix {name}', False) for name in config['languages']
+               if name in LANGUAGES and name != 'anglais']
     try:
         request = urllib.request.Request(VOICES + 'voices.json', headers={'User-Agent': 'zab-os-setup'})
         with urllib.request.urlopen(request, timeout=30) as answer:

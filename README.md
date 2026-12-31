@@ -17,7 +17,16 @@
 Un seul firmware avec tout : au démarrage, un menu en tuiles, rangé en dossiers.
 `←→` choisit, Entrée ouvre un dossier ou lance une appli, `↓` ouvre aussi un dossier (marqué d'une
 petite flèche), `↑` ou Del remonte d'un niveau, Esc revient au premier niveau. `-` / `=` règlent la
-luminosité, `C` change la couleur, `H` affiche l'aide.
+luminosité, `C` change la couleur, `H` affiche l'aide. Les écrans ne rappellent plus les touches en bas : `H` les
+donne dans les applications, et revoit les règles pendant Brick Breaker, Marble Maze, Tightrope et au choix de
+Vocalize. Dans Echo et Word Rain, `H` sert au jeu : les règles sont à l'écran de départ.
+
+Le **code PIN** se tape sur un pavé numérique dessiné : chaque chiffre allume sa touche et joue sa note.
+
+**En fond** : le chronomètre, le compte à rebours, le Pomodoro et le réveil continuent quand on quitte leur
+application. Un point après le titre du menu le signale (orange : décompte, vert : chronomètre, rouge : réveil).
+À la fin, un bandeau sonne par-dessus l'application en cours ; une touche l'arrête (`Espace` reporte le réveil de
+9 minutes). Cardputer éteint, rien ne sonne ; dans Gamepad et Keyboard, l'alerte attend qu'on en sorte.
 
 **Capture d'écran** : le bouton `G0` (BtnGO), dans n'importe quelle application, enregistre l'écran dans
 `/zab/screenshot/shot-0001.bmp` (240 × 135) sur la carte SD. La lumière clignote une fois quand c'est fait, trois fois en
@@ -39,7 +48,7 @@ Assistant, World Clock, Wi-Fi Transfer et Weather. Elles reviennent dès qu'une 
 | Tools > PC | Keyboard, Air Mouse, ShortCut, Gamepad |
 | Clock | Alarm, Countdown, Stopwatch, Pomodoro, World Clock, Days Left, Calendar |
 | Game | Dice, PassBomb, Marble Maze, Tightrope, Brick Breaker, Echo, Vocalize, Reflex Duel, Word Rain |
-| System | Wi-Fi Setup, Wi-Fi Transfer, USB Drive, Charge |
+| System | Language, Wallpaper, Wi-Fi Setup, Wi-Fi Transfer, USB Drive, Charge |
 | Service | Weather |
 
 Dans les lecteurs, Esc revient au menu. Pour accéder à la carte SD depuis le PC, utilise le mode USB de M5Launcher,
@@ -166,7 +175,7 @@ effet. L'alarme d'un décompte le rallume aussi.
 </p>
 
 Affichage en pixels (`MM:SS.CC` pour le chrono, `HH:MM:SS` après une heure et pour le compte à rebours, `MM:SS` pour le Pomodoro) dans la couleur de `zab-os`. `H` affiche l'aide, Esc revient au menu
-(ce qui arrête le décompte : il ne continue pas en arrière-plan).
+sans arrêter le chronomètre ni le décompte.
 
 | Appli | Touches |
 |---|---|
@@ -362,12 +371,15 @@ sont annoncées au retour.
 
 Une longue réponse est dite dès les premières phrases : la suite arrive pendant qu'il parle. `R` l'arrête.
 
-`O` ouvre les options : la voix (Pixel, robot, géant, ogre, souris, lutin, hélium, fantôme) et la vitesse de parole.
+`O` ouvre les options : la voix (Pixel, robot, géant, ogre, souris, lutin, hélium, fantôme), la vitesse de parole et le
+caractère (normal, grognon, coach, pirate, majordome, dragueur, grossier, technique). « Pixel, sois grognon » ou
+« redeviens normal » font de même. Le caractère règle le ton des réponses rédigées par le modèle, et la voix si aucune
+n'est choisie ; les réponses toutes faites (minuteur, jeux, blagues) ne changent pas.
 
 Il sait aussi :
 
-- **réveil** : « réveille-moi à 7 h » ouvre l'application Alarm déjà armée. Tant qu'elle est armée, il n'entend
-  plus ; `Esc` annule et ramène à l'assistant ;
+- **réveil** : « réveille-moi à 7 h » ouvre l'application Alarm déjà armée. Tant qu'il est dans cette application,
+  il n'entend plus ; `Esc` laisse le réveil armé et ramène à l'assistant ;
 - **ambiances** : « mets la pluie pendant 20 minutes » ouvre Relax sur ce son, qui s'arrête seul et éteint
   l'écran (« que peux-tu mettre pour dormir ? » donne la liste) ;
 - **respiration** : « exercice de respiration », une minute, le visage suit le rythme ;
@@ -378,8 +390,7 @@ Il sait aussi :
 - **calendrier** : « retiens que l'anniversaire de Marie est le 3 mars », « qu'est-ce que j'ai demain ? », « mon planning » (de la semaine, de la semaine prochaine, de janvier) ;
 - **notes** : « lis-moi mes notes » ;
 - **interprète** : « fais l'interprète en anglais », puis chacun parle à son tour, jusqu'à « stop ». Il faut
-  la langue à l'installation :
-  `assistant-server/install.bat --langues anglais`.
+  la voix de la langue : `assistant-server/install.bat` la propose (o/n).
 
 L'application **Calendar** (menu Clock) montre un mois, les évènements d'un jour et ceux à venir ; elle les
 garde dans `/zab/config/zab-calendar.json` sur la carte.
@@ -390,6 +401,9 @@ garde dans `/zab/config/zab-calendar.json` sur la carte.
 
 Au repos il vit sa vie : petites surprises, ennui si on l'oublie, joie au retour, un mot sur l'heure
 après 23 h, et le tournis si on le secoue.
+
+L'assistant écoute et répond en français, anglais, espagnol ou allemand selon la langue de zab-os ; en japonais, il
+parle encore français ([détails](assistant-server/README.md#langues)).
 
 L'assistant connaît la date et peut consulter la météo, Wikipédia et le web (DuckDuckGo) : ces
 questions-là sortent du réseau local.
@@ -402,10 +416,10 @@ questions-là sortent du réseau local.
 
 Règle l'heure avec les chiffres ou les flèches, puis Entrée arme le réveil. Après quelques secondes le
 Cardputer passe en veille légère (écran, son et Wi-Fi coupés) et repart à l'heure dite. Une touche
-montre l'alarme réglée, Del la désarme, Esc quitte. Quand il sonne, Espace reporte de 9 minutes, toute
+montre l'alarme réglée, Del la désarme, Esc quitte en la laissant armée. Quand il sonne, Espace reporte de 9 minutes, toute
 autre touche arrête.
 
-L'application doit rester ouverte, et le Cardputer allumé. L'heure vient d'Internet (`W` pour la
+Le Cardputer doit rester allumé (il ne passe en veille que si l'application Alarm est ouverte). L'heure vient d'Internet (`W` pour la
 reprendre) ; le fuseau est celui de la France, ou la règle POSIX de la clé `timezone` de
 `zab-os.json`. L'horloge de veille n'est pas un quartz précis : vérifie l'écart sur une nuit avant de
 t'y fier.
@@ -514,11 +528,11 @@ Chaque jeu affiche ses règles puis démarre avec Entrée ; `Del` ou `Esc` revie
 | PassBomb | Une mèche de durée secrète brûle, on se passe le Cardputer. `O` règle la durée minimale et maximale (20 s à 2 min 30). Pendant la partie : haut / bas le volume, gauche / droite la luminosité, `Opt` l'écran, `H` l'aide. |
 | Marble Maze | On incline pour mener la bille à la case en damier, sans tomber dans les trous. Labyrinthe tiré au hasard, toujours faisable. |
 | Tightrope | On incline à gauche ou à droite pour garder le funambule debout malgré le vent. Meilleur temps gardé. |
-| Brick Breaker | Casse-briques : `Ctrl` ou flèche gauche, `Espace` ou flèche droite (la première lance la balle), ou en inclinant puis Entrée. 3 balles. |
-| Echo | Une suite à répéter qui s'allonge : 4 couleurs (touches 1 à 4) ou des lettres au clavier. |
-| Vocalize | Cinq notes à écouter puis à chanter une à une (octave libre) : note sur 20. |
+| Brick Breaker | Casse-briques en 10 niveaux : `Ctrl` ou flèche gauche, `Espace` ou flèche droite, ou en inclinant. 3 balles. Des bonus tombent : **G** glue (la balle colle à la raquette, seule `Entrée` la relance), **M** mitraillette (10 tirs avec `Entrée`), **I** gauche et droite inversées, **B** trois balles. |
+| Echo | Une suite à répéter qui s'allonge : 4 couleurs (touches `D` `F` `G` `H`) ou des lettres au clavier. |
+| Vocalize | Des notes à écouter puis à chanter une à une (octave libre), avec un visualiseur de hauteur : note sur 20. Facile (1 note) et moyen (3) sans dièse ni bémol, difficile (5) avec toutes ; `←→` le niveau, `↑↓` le nombre de notes. |
 | Reflex Duel | Deux joueurs, `Ctrl` et `Espace` : le premier au signal marque, un départ trop tôt donne le point à l'autre. |
-| Word Rain | Des mots français tombent : les taper avant qu'ils touchent le sol. |
+| Word Rain | Des mots tombent, dans la langue choisie : les taper avant qu'ils touchent le sol. Trois vitesses. |
 
 <p>
   <img src="documentation/screens/moo-box.png" width="240" alt="Moo Box">
@@ -603,7 +617,7 @@ tu tapes : vérifie que c'est bien le tien qui affiche la connexion.
 </p>
 
 Une touche, un son : lettres, chiffres, flèches gauche et droite, Espace, Del, Tab, ponctuation, Ctrl, Alt, Opt, Fn et
-Aa. La même touche une seconde fois arrête le son, Entrée en joue un au hasard, les flèches haut et
+Aa. Une touche coupe le son en cours et lance le sien (la même le reprend au début). `Entrée` arrête le son, ou en joue un au hasard s'il n'y en a pas, les flèches haut et
 bas règlent le volume, `H` liste les sons et Esc revient au menu. Ici, Opt joue un son au lieu d'éteindre l'écran.
 
 Les sons sont les WAV (PCM 16 bits) de `/zab/soundbox/`. Le début du nom donne la touche : le
@@ -639,6 +653,17 @@ Les icônes viennent de Font Awesome, chargé depuis Internet par le navigateur.
 
 Le code change à chaque ouverture ; après 20 codes faux l'accès est bloqué. La liaison n'est pas
 chiffrée (HTTP) : à utiliser sur un réseau de confiance. Esc arrête le serveur.
+
+## Couleurs
+
+`C` dans le menu change la couleur. La dernière, multicolore, donne une teinte à chaque rubrique (menus et applis)
+et des visualiseurs audio arc-en-ciel.
+
+## Wallpaper
+
+`System > Wallpaper` choisit le fond affiché derrière les tuiles du menu : aucun, nuit, coucher de soleil,
+montagnes, grille néon, océan, forêt, ville, manga, course ou heavy metal. `Gauche` / `Droite` pour prévisualiser, `Entrée` pour
+garder, `Del` pour annuler.
 
 ## USB Drive
 

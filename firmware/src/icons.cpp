@@ -531,6 +531,15 @@ void fireworksIcon(lgfx::LGFXBase& g, int x, int y, uint16_t ink, uint16_t paper
     (void)paper;
 }
 
+// Un tableau : la montagne et le soleil
+void wallpaperIcon(lgfx::LGFXBase& g, int x, int y, uint16_t ink, uint16_t paper) {
+    g.fillRoundRect(x - 23, y - 19, 46, 38, 5, ink);
+    g.fillRect(x - 19, y - 15, 38, 30, paper);
+    g.fillCircle(x + 9, y - 7, 5, ink);
+    g.fillTriangle(x - 19, y + 14, x - 7, y - 4, x + 6, y + 14, ink);
+    g.fillTriangle(x - 2, y + 14, x + 9, y + 3, x + 18, y + 14, ink);
+}
+
 // Deux bulles de dialogue
 void languageIcon(lgfx::LGFXBase& g, int x, int y, uint16_t ink, uint16_t paper) {
     g.fillRoundRect(x - 23, y - 21, 32, 24, 6, ink);

@@ -39,7 +39,6 @@ OPTIONS|OPTIONS|OPCIONES|OPTIONEN|設定
 Traffic|Circulation|Tráfico|Verkehr|交通
 Weather|Météo|Tiempo|Wetter|天気
 Vehicle|Véhicule|Vehículo|Fahrzeug|車
-< > : Change    D : Default volumes|< > : Modifier  D : Volumes d'origine|< > : Cambiar  D : Volumen inicial|< > : Ändern   D : Lautst. Standard|< > : 変更    D : 初期音量
 Fire engine|Pompiers|Bomberos|Feuerwehr|消防車
 Ambulance|Ambulance|Ambulancia|Krankenwagen|救急車
 Police|Police|Policía|Polizei|パトカー
@@ -53,12 +52,9 @@ Birds|Oiseaux|Pájaros|Vögel|鳥
 Cow bells|Vaches|Cencerros|Kuhglocken|カウベル
 Tractor|Tracteur|Tractor|Traktor|トラクター
 SOUNDS|SONS|SONIDOS|KLÄNGE|音
-Space : Check    A : All / None|Espace : Cocher   A : Tout / Rien|Espacio : Marcar  A : Todo / Nada|Leer : Wählen   A : Alle / Keine|Space : 選択    A : 全部 / なし
 VOLUMES|VOLUMES|VOLÚMENES|LAUTSTÄRKEN|音量
 Off|Non|No|Aus|切
-Left / Right : Set    D : Default|Gauche / Droite : Régler  D : Origine|Izq / Der : Ajustar   D : Inicial|Links / Rechts : Wert   D : Standard|Left / Right : 調整    D : 初期値
 TRIP|TRAJET|TRAYECTO|FAHRT|旅程
-DIRTWC [ ] < >   S Save   O Open|DIRTWC [ ] < >   S Garder  O Ouvrir|DIRTWC [ ] < >  S Guardar  O Abrir|DIRTWC [ ] < >  S Sichern  O Öffnen|DIRTWC [ ] < >  S 保存  O 開く
 Already behind you|Déjà derrière vous|Ya quedó atrás|Schon vorbei|もう通り過ぎました
 Nothing after this line|Rien après cette ligne|Nada después de esta línea|Nach dieser Zeile nichts|この行の先はありません
 Trip is full|Trajet complet|Trayecto lleno|Fahrt ist voll|旅程が一杯です
@@ -66,7 +62,6 @@ Pick a road line|Choisissez un tronçon|Elige un tramo|Einen Abschnitt wählen|�
 Too late for this one|Trop tard pour celui-ci|Demasiado tarde para este|Dafür ist es zu spät|もう間に合いません
 SAVE TRIP|GARDER LE TRAJET|GUARDAR TRAYECTO|FAHRT SICHERN|旅程を保存
 Trip name|Nom du trajet|Nombre del trayecto|Name der Fahrt|旅程の名前
-Enter : OK   Esc : cancel|Enter : OK   Esc : annuler|Enter : OK   Esc : cancelar|Enter : OK   Esc : Abbruch|Enter : 決定   Esc : 中止
 Name not allowed|Nom interdit|Nombre no permitido|Name nicht erlaubt|使えない名前です
 Exists : Enter to replace|Existe : Enter pour remplacer|Existe : Enter para sustituir|Vorhanden : Enter ersetzt|同名あり : Enter で上書き
 Cannot save : check the SD card|Échec : vérifiez la carte SD|No guardado : revisa la SD|Fehler : SD-Karte prüfen|保存失敗 : SDカードを確認
@@ -74,7 +69,6 @@ Saved|Enregistré|Guardado|Gesichert|保存しました
 Cannot save : card full ?|Échec : carte pleine ?|No guardado : ¿tarjeta llena?|Fehler : Karte voll?|保存失敗 : カードが一杯？
 No saved trip yet : S to save|Aucun trajet : S pour garder|Sin trayectos : S para guardar|Keine Fahrt : S sichert|旅程がありません : S で保存
 OPEN TRIP|OUVRIR UN TRAJET|ABRIR TRAYECTO|FAHRT ÖFFNEN|旅程を開く
-Enter : OK   Del : Back|Enter : OK   Del : Retour|Enter : OK   Del : Volver|Enter : OK   Del : Zurück|Enter : 決定   Del : 戻る
 Cannot read this trip|Trajet illisible|No se puede leer|Fahrt nicht lesbar|この旅程は読めません
 Heating : On|Chauffage : oui|Calefacción : sí|Heizung : an|暖房 : 入
 Heating : Off|Chauffage : non|Calefacción : no|Heizung : aus|暖房 : 切

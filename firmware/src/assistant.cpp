@@ -40,7 +40,7 @@ constexpr int CHUNK = 1024, CHUNKS = 4;  // micro : blocs de 64 ms
 constexpr int BLOCK = 2048, BLOCKS = 3;  // haut-parleur
 constexpr int SAMPLES = BLOCK * BLOCKS;  // la memoire sert a l'un puis a l'autre
 constexpr uint32_t MAX_BYTES = RATE * 2 * 15, MIN_BYTES = RATE * 2 * 2 / 5;
-constexpr int FACE_Y = 14, CHANNEL = 2;
+constexpr int FACE_Y = 17, CHANNEL = 2;
 constexpr int RING = 12, PREROLL = 8;  // ecoute : un demi-seconde gardee avant la voix
 constexpr int END_QUIET = 14;          // 900 ms de silence : la phrase est finie
 constexpr uint32_t MAX_PHRASE = RATE * 2 * 10, SLEEP_AFTER = 180000;
@@ -200,6 +200,7 @@ void fetchReminders(const String& spec) {
         http.setTimeout(10000);
         if (!http.begin(server.toString(), PORT, "/say")) continue;
         http.addHeader("X-Sign", sign(body));
+        http.addHeader("X-Lang", I18n::CODES[I18n::lang()]);
         if (http.POST(body) == HTTP_CODE_OK) {
             File file = SD.open(reminderPath(i), FILE_WRITE);
             if (file) {
@@ -259,6 +260,7 @@ void fetchAgain(const char* path) {
         http.setTimeout(15000);
         if (!http.begin(server.toString(), PORT, "/say")) continue;
         http.addHeader("X-Sign", sign("again"));
+        http.addHeader("X-Lang", I18n::CODES[I18n::lang()]);
         int expected = -1;
         if (http.POST("again") == HTTP_CODE_OK) {
             expected = http.getSize();
@@ -292,6 +294,7 @@ bool fetchNotes(String& more) {
     http.collectHeaders(wanted, 1);
     if (http.begin(server.toString(), PORT, "/say")) {
         http.addHeader("X-Sign", sign(body));
+        http.addHeader("X-Lang", I18n::CODES[I18n::lang()]);
         http.addHeader("X-Stream", "1");
         if (http.POST(body) == HTTP_CODE_OK) {
             const int expected = http.getSize();
@@ -340,6 +343,7 @@ void send(Request& request) {
     int code = 0;
     if (http.begin(server.toString(), PORT, "/ask")) {
         http.addHeader("X-Sign", signature);
+        http.addHeader("X-Lang", I18n::CODES[I18n::lang()]);
         http.addHeader("X-Timer", String(countdown.left()));
         http.addHeader("X-Stream", "1");  // les longues reponses arrivent par morceaux
         if (request.wake) http.addHeader("X-Wake", "1");
@@ -528,12 +532,11 @@ bool listening = false;  // « Pixel » active (P) ; choix garde d'une fois a l'
 const char* hint() {
     static char text[64];
     const uint32_t left = countdown.left();
-    if (asleep && !left) return listening ? N_("Zzz...    Say : Pixel") : N_("Zzz...    Hold R : Talk");
     if (left) {
-        snprintf(text, sizeof(text), tr("Timer : %u:%02u    H : Help"), unsigned(left / 60), unsigned(left % 60));
+        snprintf(text, sizeof(text), tr("Timer : %u:%02u"), unsigned(left / 60), unsigned(left % 60));
         return text;
     }
-    return listening ? N_("Say : Pixel    H : Help") : N_("Hold R : Talk    H : Help");
+    return asleep ? "Zzz..." : "";
 }
 
 void drawScreen(Screen& screen) {
@@ -550,15 +553,15 @@ int drawHelpScreen(int first) {
         "P : Pixel listening",
         "Say : Pixel, then ask",
         "Left / Right : Sensitivity",
-        "Say : Minuteur 5 minutes",
+        "Say : Set a 5 minute timer",
         "Timer speaks in this app only",
-        "Say : Dors",
-        "Say : Ouvre le metronome",
+        "Say : Go to sleep",
+        "Say : Open the metronome",
         "App opened by voice : Esc = back",
-        "Say : Reveille-moi a 7 h",
+        "Say : Wake me up at 7",
         "Alarm armed : it cannot hear",
-        "Say : Fais tes animations",
-        "Say : Que sais-tu faire",
+        "Say : Show your animations",
+        "Say : What can you do",
         "Shake it : see what happens",
         "Lay it flat : it sleeps",
         "S : Skills list",
@@ -576,45 +579,45 @@ int drawHelpScreen(int first) {
 // Ce qu'on peut lui demander, en francais puisqu'il ecoute en francais
 int drawSkillsScreen(int first) {
     static const char* const LINES[] = {
-        "Timer : Minuteur 5 minutes",
-        "Game : Chifoumi",
-        "Game : Devine le nombre",
-        "8 ball : Est-ce que je devrais",
-        "Dice : Lance un de",
-        "Coin : Pile ou face",
-        "Joke : La blague du jour",
-        "Horoscope : Mon horoscope",
-        "Faces : Fais tes animations",
-        "Noises : Fais un rot, un pet",
-        "Reminder : Rappelle-moi a 19 h",
-        "Shopping : Ajoute du lait a la liste",
-        "Translate : Traduis merci en grec",
-        "Pomodoro : Lance un pomodoro",
-        "Sleep : Dors",
-        "Note : Note que...",
-        "Memory : Retiens que...",
-        "Find : Ou est la voiture",
-        "Briefing : Fais le briefing",
-        "Settings : Parle moins fort",
-        "Apps : Ouvre le metronome",
-        "Math : 15 pour cent de 80",
-        "Story : Raconte une histoire",
-        "Alarm : Reveille-moi a 7 h",
-        "Sounds : Mets la pluie 20 minutes",
-        "Sounds : Quoi pour dormir ?",
-        "Breathe : Exercice de respiration",
-        "Calendar : Qu'ai-je demain ?",
-        "Birthday : Retiens l'anniversaire...",
-        "Notes : Lis mes notes",
-        "Interpreter : Interprete anglais",
-        "Voice : Parle comme un robot",
-        "Voice : Voix normale",
-        "Fun : Compliment ou clash",
-        "Weather : Quelle meteo",
-        "Wikipedia : Qui est...",
-        "Web : Cherche sur internet",
-        "News : Les actualites",
-        "All : Que sais-tu faire",
+        "Timer : Set a 5 minute timer",
+        "Game : Rock paper scissors",
+        "Game : Guess the number",
+        "8 ball : Should I...",
+        "Dice : Roll a die",
+        "Coin : Heads or tails",
+        "Joke : Tell me a joke",
+        "Horoscope : My horoscope",
+        "Faces : Show your animations",
+        "Noises : Burp, fart",
+        "Reminder : Remind me at 7 pm",
+        "Shopping : Add milk to the list",
+        "Translate : Translate hello to Greek",
+        "Pomodoro : Start a pomodoro",
+        "Sleep : Go to sleep",
+        "Note : Note that...",
+        "Memory : Remember that...",
+        "Find : Where is the car",
+        "Briefing : My briefing",
+        "Settings : Speak more quietly",
+        "Apps : Open the metronome",
+        "Math : 15 percent of 80",
+        "Story : Tell me a story",
+        "Alarm : Wake me up at 7",
+        "Sounds : Play rain 20 minutes",
+        "Sounds : What sounds ?",
+        "Breathe : Breathing exercise",
+        "Calendar : What's on tomorrow ?",
+        "Birthday : Remember a birthday...",
+        "Notes : Read my notes",
+        "Interpreter : French interpreter",
+        "Voice : Talk like a robot",
+        "Voice : Normal voice",
+        "Fun : Compliment me, roast me",
+        "Weather : How's the weather",
+        "Wikipedia : Who is...",
+        "Web : Search the internet",
+        "News : The news",
+        "All : What can you do",
     };
     return drawHelp(LINES, sizeof(LINES) / sizeof(LINES[0]), first, false, "SKILLS");
 }
@@ -814,7 +817,7 @@ Next speak(Screen& screen, face::Emotion emotion, const String& path = ANSWER_PA
     file.seek(wave.start);
     screen.pose.state = face::SPEAKING;
     screen.pose.emotion = emotion;
-    footer(N_("R : Stop"), color());
+    footer("");
 
     uint32_t sent = 0, start = 0;
     int slot = 0;
@@ -881,9 +884,20 @@ Next speak(Screen& screen, face::Emotion emotion, const String& path = ANSWER_PA
     return next;
 }
 
+// Sans le serveur du PC, Pixel ne peut rien faire : il le dit, avec un son de la carte dans la langue choisie
+Next sayNoServer(Screen& screen) {
+    const String path = String(ZAB_ASSISTANT "/noserver_") + I18n::CODES[I18n::lang()] + ".wav";
+    if (!SD.exists(path)) return Next::Home;
+    startSpeaker();
+    const Next next = speak(screen, face::SAD, path);
+    startMic();
+    footer(N_("PC not found : start the server"), RED);
+    return next;
+}
+
 // Joue les numeros demandes, l'un apres l'autre. Une touche les arrete.
 Next perform(Screen& screen, const String& names) {
-    footer(N_("Any key : Stop"), color());
+    footer("");
     for (int start = 0; start < int(names.length());) {
         int comma = names.indexOf(',', start);
         if (comma < 0) comma = names.length();
@@ -979,6 +993,7 @@ bool fetchLate(const String& path) {
     bool ready = false;
     if (http.begin(server.toString(), PORT, "/say")) {
         http.addHeader("X-Sign", sign("tard"));
+        http.addHeader("X-Lang", I18n::CODES[I18n::lang()]);
         if (http.POST("tard") == HTTP_CODE_OK) {
             File file = SD.open(path, FILE_WRITE);
             if (file) {
@@ -1009,6 +1024,7 @@ bool fetchNews(const String& path, News& news, bool& lost) {
     bool ready = false;
     if (http.begin(server.toString(), PORT, "/say")) {
         http.addHeader("X-Sign", sign("due"));
+        http.addHeader("X-Lang", I18n::CODES[I18n::lang()]);
         const int code = http.POST("due");
         lost = code < 0;
         if (code == HTTP_CODE_OK) {
@@ -1073,6 +1089,7 @@ void fetchPart(Part& part) {
         http.collectHeaders(wanted, 2);
         if (!http.begin(server.toString(), PORT, "/say")) continue;
         http.addHeader("X-Sign", sign(body));
+        http.addHeader("X-Lang", I18n::CODES[I18n::lang()]);
         const int code = http.POST(body);
         if (code == HTTP_CODE_OK) {
             const int expected = http.getSize();
@@ -1151,6 +1168,7 @@ bool fetchFile(const char* route, const String& body, const char* path) {
     bool ready = false;
     if (http.begin(server.toString(), PORT, route)) {
         http.addHeader("X-Sign", sign(body));
+        http.addHeader("X-Lang", I18n::CODES[I18n::lang()]);
         if (http.POST(body) == HTTP_CODE_OK) {
             File file = SD.open(path, FILE_WRITE);
             if (file) {
@@ -1168,16 +1186,19 @@ bool fetchFile(const char* route, const String& body, const char* path) {
 const char* const VOICE_IDS[] = {"normale", "robot", "geant", "ogre", "souris", "lutin", "helium", "fantome"};
 const char* const VOICE_NAMES[] = {N_("Pixel"), N_("Robot"), N_("Giant"), N_("Ogre"), N_("Mouse"), N_("Elf"), N_("Helium"), N_("Ghost")};
 const char* const SPEED_NAMES[] = {N_("Very slow"), N_("Slow"), N_("Normal"), N_("Fast"), N_("Very fast")};
-constexpr int VOICE_COUNT = 8, SPEED_COUNT = 5;
+const char* const CHARACTER_IDS[] = {"normal", "grognon", "coach", "pirate", "majordome", "dragueur", "grossier", "technique"};
+const char* const CHARACTER_NAMES[] = {N_("Usual"), N_("Grumpy"), N_("Coach"), N_("Pirate"), N_("Butler"), N_("Flirt"), N_("Rude"), N_("Technical")};
+constexpr int VOICE_COUNT = 8, SPEED_COUNT = 5, CHARACTER_COUNT = 8;
 
 // Le PC garde les reglages : "options" les lit, "options voix=robot" en change un
-bool askOptions(const String& body, int& voice, int& speed) {
+bool askOptions(const String& body, int& voice, int& speed, int& character) {
     HTTPClient http;
     http.setConnectTimeout(2000);
     http.setTimeout(8000);
     bool ready = false;
     if (http.begin(server.toString(), PORT, "/say")) {
         http.addHeader("X-Sign", sign(body));
+        http.addHeader("X-Lang", I18n::CODES[I18n::lang()]);
         if (http.POST(body) == HTTP_CODE_OK) {
             const String answer = http.getString();  // « voix=robot;vitesse=3 »
             const int cut = answer.indexOf(";vitesse=");
@@ -1187,6 +1208,11 @@ bool askOptions(const String& body, int& voice, int& speed) {
                     if (id == VOICE_IDS[i]) voice = i;
                 }
                 speed = constrain(int(answer.substring(cut + 9).toInt()) - 1, 0, SPEED_COUNT - 1);
+                const int last = answer.indexOf(";caractere=");  // absent d'un serveur plus ancien
+                const String mood = last > 0 ? answer.substring(last + 11) : String("normal");
+                for (int i = 0; i < CHARACTER_COUNT; i++) {
+                    if (mood == CHARACTER_IDS[i]) character = i;
+                }
                 ready = true;
             }
         }
@@ -1195,32 +1221,32 @@ bool askOptions(const String& body, int& voice, int& speed) {
     return ready;
 }
 
-void drawOptions(int row, int voice, int speed) {
+void drawOptions(int row, int voice, int speed, int character) {
     auto& lcd = M5Cardputer.Display;
     lcd.fillScreen(BLACK);
     lcd.setTextSize(1);  // la police de base fait deja 16 points
     lcd.setTextColor(color(), BLACK);
     lcd.drawString(tr("OPTIONS"), 8, 8);
-    const String lines[] = {String(tr("Voice")) + " : " + tr(VOICE_NAMES[voice]), String(tr("Speed")) + " : " + tr(SPEED_NAMES[speed])};
-    for (int i = 0; i < 2; i++) {
+    const String lines[] = {String(tr("Voice")) + " : " + tr(VOICE_NAMES[voice]), String(tr("Speed")) + " : " + tr(SPEED_NAMES[speed]),
+                            String(tr("Character")) + " : " + tr(CHARACTER_NAMES[character])};
+    for (int i = 0; i < 3; i++) {
         lcd.setTextColor(i == row ? BLACK : WHITE, i == row ? color() : BLACK);
-        lcd.drawString(lines[i], 8, 40 + i * 24);
+        lcd.drawString(lines[i], 8, 30 + i * 22);
     }
     lcd.setTextColor(DARKGREY, BLACK);
     lcd.drawCentreString(tr("Up / Down, then Left / Right"), 120, 98);
-    footer(N_("Enter : Listen    Del : Back"));
 }
 
 // Renvoie Menu si on quitte l'application avec Esc
 Next optionsScreen(Screen& screen) {
     if (!found) found = findServer();
-    int voice = 0, speed = 2, row = 0;
-    if (!found || !askOptions("options", voice, speed)) {
+    int voice = 0, speed = 2, character = 0, row = 0;
+    if (!found || !askOptions("options", voice, speed, character)) {
         footer(N_("PC not found : start the server"), RED);
         delay(1500);
         return Next::Home;
     }
-    drawOptions(row, voice, speed);
+    drawOptions(row, voice, speed, character);
     for (;;) {
         const CardputerWifi::Keys keys = CardputerWifi::readKeys();
         if (keys.del) return Next::Home;
@@ -1231,25 +1257,26 @@ Next optionsScreen(Screen& screen) {
                 startMic();
                 if (next != Next::Home) return next;
             }
-            drawOptions(row, voice, speed);
+            drawOptions(row, voice, speed, character);
         }
         for (char c : keys.word) {
             if (isEscape(c)) return Next::Menu;
             if (c == ';' || c == '.') {
-                row = c == ';' ? 0 : 1;
+                row = constrain(row + (c == ';' ? -1 : 1), 0, 2);
             } else if (c == ',' || c == '/') {
                 const int step = c == '/' ? 1 : -1;
                 const String body = row == 0
                     ? String("options voix=") + VOICE_IDS[(voice + step + VOICE_COUNT) % VOICE_COUNT]
-                    : String("options vitesse=") + (constrain(speed + step, 0, SPEED_COUNT - 1) + 1);
-                if (!askOptions(body, voice, speed)) {
+                    : row == 1 ? String("options vitesse=") + (constrain(speed + step, 0, SPEED_COUNT - 1) + 1)
+                               : String("options caractere=") + CHARACTER_IDS[(character + step + CHARACTER_COUNT) % CHARACTER_COUNT];
+                if (!askOptions(body, voice, speed, character)) {
                     footer(N_("PC not found : start the server"), RED);
                     delay(1500);
                 }
             } else {
                 continue;
             }
-            drawOptions(row, voice, speed);
+            drawOptions(row, voice, speed, character);
         }
         delay(10);
     }
@@ -1381,7 +1408,7 @@ Next exchange(Screen& screen, Request& request, const char*& problem, face::Emot
     if (request.error) {
         problem = request.error;
         mood = face::SAD;
-        return Next::Home;
+        return found ? Next::Home : sayNoServer(screen);
     }
     if (request.ignored) return Next::Home;
     asleep = false;  // on lui parle : il se reveille
@@ -1549,7 +1576,9 @@ const char* runAssistant() {
     listening = Config::getInt("wakeListening", 0) != 0;
     Dates::readClock("Assistant");  // pour l'agenda
     drawScreen(screen);
-    if (!found) footer(N_("PC not found : start the server"), RED);
+    if (!found) {
+        footer(N_("PC not found : start the server"), RED);
+    }
     uint32_t used = millis();  // dernier echange : sans rien, l'ecran s'eteint
     bool dozed = false, hearing = false;
     uint32_t shownLeft = 0;
@@ -1566,6 +1595,7 @@ const char* runAssistant() {
     life.attention();
     bool help = false, skills = false, running = true;  // help : une liste est affichee
     int helpLine = 0;
+    if (!found) running = sayNoServer(screen) != Next::Menu;
     while (running) {
         CardputerWifi::Keys keys = CardputerWifi::readKeys();
         const int due = countdown.due();

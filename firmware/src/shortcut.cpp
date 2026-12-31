@@ -76,7 +76,6 @@ void drawScreen(bool connected, bool ble) {
     for (int i = 0; i < COUNT; i++) drawTile(i, false);
     drawStatus(connected, ble);
     M5Cardputer.Display.setTextColor(DARKGREY);
-    M5Cardputer.Display.drawRightString(tr("H : Help"), 236, 119);
 }
 
 void send(const Shortcut& shortcut, bool ble) {

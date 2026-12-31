@@ -36,12 +36,25 @@ const Color COLORS[] = {
     {"Green", 57, 255, 20},  {"Light blue", 0, 230, 255}, {"Blue", 30, 110, 255},
     {"Red", 255, 30, 30},    {"Pink", 255, 40, 170},      {"Purple", 170, 60, 255},
     {"Orange", 255, 140, 0}, {"Yellow", 255, 240, 0},  {"White", 255, 255, 255},
+    {"Multicolor", 255, 140, 0},
 };
 constexpr int COLOR_COUNT = sizeof(COLORS) / sizeof(COLORS[0]);
 const char* const STYLES[] = {"Bars", "Wave", "Colors"};
 constexpr int STYLE_COUNT = sizeof(STYLES) / sizeof(STYLES[0]);
 int colorIndex = 6;  // orange
 int styleIndex = 0;
+int section = 0;
+
+// Une couleur de l'arc-en-ciel, de 0 (rouge) a 1 (violet)
+uint16_t rainbow(float position) {
+    const float hue = position * 280.0f / 60.0f;
+    const int sector = int(hue) % 6;
+    const float rise = hue - int(hue), fall = 1 - rise;
+    const float r[] = {1, fall, 0, 0, rise, 1};
+    const float g[] = {rise, 1, 1, fall, 0, 0};
+    const float b[] = {0, 0, rise, 1, 1, fall};
+    return M5Cardputer.Display.color565(255 * r[sector], 255 * g[sector], 255 * b[sector]);
+}
 
 // Ce qui est affiche, pour ne redessiner que les changements
 int shownHeight[BARS];
@@ -74,7 +87,7 @@ void drawBar(int i, int height) {
     lcd.fillRect(x, BASE_Y - MAX_H - 3, 8, MAX_H - height, BLACK);
     lcd.fillRect(x, BASE_Y - height - 3, 8, 2, WHITE);
     lcd.fillRect(x, BASE_Y - height - 1, 8, 1, BLACK);
-    lcd.fillRect(x, BASE_Y - height, 8, height, color());
+    lcd.fillRect(x, BASE_Y - height, 8, height, multicolor() ? rainbow(i / float(BARS - 1)) : color());
 }
 
 // Energie de 20 frequences entre 80 Hz et 12 kHz (algorithme de Goertzel)
@@ -125,7 +138,7 @@ void drawWave() {
         const uint16_t tint = color();
         for (int x = 1; x < 240; x++) {
             if (erase) lcd.drawLine(x - 1, shownWave[x - 1], x, shownWave[x], BLACK);
-            lcd.drawLine(x - 1, next[x - 1] + o, x, next[x] + o, tint);
+            lcd.drawLine(x - 1, next[x - 1] + o, x, next[x] + o, multicolor() ? rainbow(x / 239.0f) : tint);
         }
         lcd.endWrite();
     });
@@ -169,7 +182,22 @@ void feedScope(const int16_t* mono, int count, uint32_t rate) {
     fresh = true;
 }
 
+bool multicolor() { return colorIndex == COLOR_COUNT - 1; }
+
+uint16_t sectionColor(int which) {
+    static const uint8_t INKS[][3] = {{255, 60, 180}, {0, 230, 255}, {80, 255, 60},  {255, 230, 0},
+                                      {255, 110, 30}, {180, 90, 255}, {60, 140, 255}};
+    const uint8_t* c = INKS[which % 7];
+    return M5Cardputer.Display.color565(c[0], c[1], c[2]);
+}
+
+void setSection(int which) {
+    section = which;
+    CardputerWifi::setAccentColor(color());
+}
+
 uint16_t color() {
+    if (multicolor()) return sectionColor(section);
     const Color& c = COLORS[colorIndex];
     return M5Cardputer.Display.color565(c.r, c.g, c.b);
 }
@@ -291,7 +319,6 @@ void drawVolume() {
     lcd.fillRect(0, 116, 128, 19, BLACK);  // la suite est aux applis
     lcd.setTextColor(DARKGREY);
     lcd.drawString(tr("VOL"), 8, 119);
-    lcd.drawRightString(tr("H : Help"), 232, 119);
     lcd.fillRect(38, 124, 80, 5, DIM);
     lcd.fillRect(38, 124, volume * 80 / 100, 5, color());
 }

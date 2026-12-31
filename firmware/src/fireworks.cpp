@@ -207,8 +207,9 @@ struct Mixer {
     }
 };
 
-// SPHERE : une boule ; RING : un anneau ; WILLOW : un saule dore ; GLITTER : qui crepite
-enum Shape : uint8_t { SPHERE, RING, WILLOW, GLITTER };
+// SPHERE : une boule ; RING : un anneau ; WILLOW : un saule dore ; GLITTER : qui crepite ; HEART : un coeur ;
+// BERTHA : la grosse Bertha, enorme et multicolore
+enum Shape : uint8_t { SPHERE, RING, WILLOW, GLITTER, HEART, BERTHA };
 
 // L'image : 16 couleurs a soi, chaque teinte avec sa version sombre qui fait le halo. Double tampon
 // par bandes : l'ecran entier (16 Ko) s'il tient, sinon des tranches composees l'une apres l'autre
@@ -304,7 +305,7 @@ struct Picture : M5Canvas {
 
 struct Rocket {
     bool on = false;
-    float x, y, speed, top;
+    float x, y, speed, top, vx;
     uint8_t hue;
     Shape shape;
 };
@@ -359,8 +360,15 @@ struct Show {
             r.y = WATER - 14;
             r.top = between(24, 56);
             r.speed = between(2.3f, 3.1f);
-            r.shape = Shape(esp_random() % 4);
-            r.hue = r.shape == WILLOW ? uint8_t(GOLD) : anyHue();
+            // il part de biais, vers un point tire au sort qui reste sur l'ecran
+            r.vx = constrain(between(25, 215) - r.x, -75.0f, 75.0f) * r.speed / (r.y - r.top);
+            const int draw = esp_random() % 24;  // une Bertha sur douze, un coeur sur six
+            r.shape = draw < 2 ? BERTHA : draw < 6 ? HEART : Shape(esp_random() % 4);
+            r.hue = r.shape == WILLOW ? uint8_t(GOLD) : r.shape == HEART ? uint8_t(PINK_HUE) : anyHue();
+            if (r.shape == BERTHA) {  // elle monte plus lentement et eclate bien au milieu
+                r.speed = 2.0f;
+                r.top = between(44, 56);
+            }
             mixer.add(WHISTLE, (r.y - r.top) / r.speed * 0.033f, 1);
             return;
         }
@@ -377,9 +385,9 @@ struct Show {
     }
 
     void burst(const Rocket& r) {
-        const int count = (r.shape == RING ? 36 : r.shape == WILLOW ? 55 : 70) / thin;
+        const int count = (r.shape == BERTHA ? 200 : r.shape == RING ? 36 : r.shape == WILLOW ? 55 : r.shape == HEART ? 56 : 70) / thin;
         const uint8_t second = anyHue();
-        const float power = between(1.9f, 2.9f), turn = between(0, TWO_PI);
+        const float power = r.shape == BERTHA ? 4.4f : between(1.9f, 2.9f), turn = between(0, TWO_PI);
         for (int i = 0; i < count; i++) {
             Spark& s = sparks[next];
             next = (next + 1) % SPARKS;
@@ -389,9 +397,17 @@ struct Show {
             s.y = r.y;
             s.vx = cosf(angle) * force;
             s.vy = sinf(angle) * force * (r.shape == RING ? 0.6f : 1);
-            s.full = s.life = r.shape == WILLOW ? between(45, 70) : between(24, 42);
+            s.full = s.life = r.shape == WILLOW ? between(45, 70) : r.shape == BERTHA ? between(40, 62) : between(24, 42);
             s.hue = r.shape == SPHERE && force < power * 0.55f ? second : r.hue;  // coeur d'une autre couleur
             s.shape = r.shape;
+            if (r.shape == HEART) {  // toutes les etincelles sur le contour d'un coeur, pointe en bas
+                const float a = TWO_PI * i / count, side = sinf(a);
+                s.vx = side * side * side * power;
+                s.vy = -(13 * cosf(a) - 5 * cosf(2 * a) - 2 * cosf(3 * a) - cosf(4 * a)) / 16 * power;
+                s.full = s.life = between(36, 42);
+            } else if (r.shape == BERTHA) {
+                s.hue = anyHue();
+            }
         }
         Flash& flash = flashes[nextFlash];
         nextFlash = (nextFlash + 1) % FLASHES;
@@ -404,13 +420,17 @@ struct Show {
         const float near = between(0.7f, 1);
         mixer.add(BOOM, 1.7f, near);
         if (r.shape == GLITTER || r.shape == WILLOW) mixer.add(CRACKLE, 1.3f, 0.55f * near, 0.25f);
+        if (r.shape == BERTHA) {  // un second coup et des crepitements
+            mixer.add(BOOM, 2.2f, 1.0f, 0.12f);
+            mixer.add(CRACKLE, 1.8f, 0.7f, 0.3f);
+        }
     }
 
     void step() {
         for (Rocket& r : rockets) {
             if (!r.on) continue;
             r.y -= r.speed;
-            r.x += between(-0.3f, 0.3f);
+            r.x += r.vx + between(-0.3f, 0.3f);
             if (r.y <= r.top) {
                 r.on = false;
                 burst(r);
@@ -507,7 +527,10 @@ struct Show {
             if (!r.on) continue;
             g.disc(int(r.x), int(r.y) + 1, 3, HALO + ORANGE_HUE);
             g.box(int(r.x), int(r.y), 2, 3, WHITE_DOT);
-            for (int i = 1; i < 6; i++) g.dot(int(r.x) + int(flicker() * 3) - 1, int(r.y) + 3 + i * 2, BRIGHT + ORANGE_HUE);
+            for (int i = 1; i < 6; i++) {  // la trainee, dans l'axe du vol
+                const int back = int(r.vx / r.speed * (3 + i * 2));
+                g.dot(int(r.x) - back + int(flicker() * 3) - 1, int(r.y) + 3 + i * 2, BRIGHT + ORANGE_HUE);
+            }
         }
         for (const Spark& s : sparks) {
             if (!s.life) continue;
@@ -598,7 +621,6 @@ void bench(Show& show, Picture& g) {
     lcd.setTextColor(WHITE);
     for (int i = 0; i < COUNT + 2; i++) lcd.drawString(lines[i], 2, 8 + i * 14);
     lcd.setFont(&Fonts::small);  // Font0 n'a pas les accents
-    lcd.drawString(tr("Any key : back"), 2, 120);
     lcd.setFont(&Fonts::small);
     for (;;) {
         const CardputerWifi::Keys keys = CardputerWifi::readKeys();
@@ -631,7 +653,7 @@ void runFireworks() {
     if (!g.ok || !show || !show->mixer.begin()) return Game::noMemory("Fireworks");
     M5Cardputer.Speaker.setChannelVolume(CHANNEL, 255);
     bool automatic = true, helping = false;
-    String note = N_("Space : Launch    H : Help");
+    String note;
     uint32_t noteUntil = millis() + 3500, launchAt = millis() + 400, pourAt = millis() + 5000, drawnAt = 0, frame = 0;
     for (bool quit = false; !quit;) {
         const CardputerWifi::Keys keys = CardputerWifi::readKeys();

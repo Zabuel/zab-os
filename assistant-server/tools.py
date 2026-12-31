@@ -10,11 +10,17 @@ from pathlib import Path
 
 from ddgs import DDGS
 
+import lang
+
 WEB = True  # recherche et actualités ; réglé par le serveur
 AGENT = {'User-Agent': 'CardputerAssistant/1.0'}
 # Le magasin de Windows garde parfois un certificat périmé : liste à jour, vérification conservée
 BUNDLE = Path(sysconfig.get_paths()['purelib']) / 'pip' / '_vendor' / 'certifi' / 'cacert.pem'
 SECURE = ssl.create_default_context(cafile=str(BUNDLE) if BUNDLE.exists() else None)
+
+
+class Failure(str):
+    """Une consultation qui n'a rien donné : le texte reste lisible par le modèle."""
 
 
 def fetch(url, data=None, headers={}):
@@ -24,46 +30,42 @@ def fetch(url, data=None, headers={}):
 
 
 def meteo(ville):
+    say = lang.of(__name__)
     places = fetch('https://geocoding-api.open-meteo.com/v1/search?' +
-                   urllib.parse.urlencode({'name': ville, 'count': 1, 'language': 'fr'})).get('results')
+                   urllib.parse.urlencode({'name': ville, 'count': 1, 'language': say.GEOCODING})).get('results')
     if not places:
-        return f'Ville inconnue : {ville}'
+        return Failure(say.unknown_city(ville))
     place = places[0]
     data = fetch('https://api.open-meteo.com/v1/forecast?' + urllib.parse.urlencode({
         'latitude': place['latitude'], 'longitude': place['longitude'], 'timezone': 'auto', 'forecast_days': 4,
         'current': 'temperature_2m,weather_code,wind_speed_10m',
         'daily': 'weather_code,temperature_2m_min,temperature_2m_max,precipitation_probability_max'}))
     now, days = data['current'], data['daily']
-    lines = [f"{place['name']}, maintenant : {now['temperature_2m']} °C, {sky(now['weather_code'])}, "
-             f"vent {now['wind_speed_10m']} km/h"]
-    for i, name in enumerate(["aujourd'hui", 'demain', 'après-demain', 'dans trois jours']):
-        lines.append(f"{name} ({days['time'][i]}) : {sky(days['weather_code'][i])}, de "
-                     f"{days['temperature_2m_min'][i]} à {days['temperature_2m_max'][i]} °C, "
-                     f"risque de pluie {days['precipitation_probability_max'][i]} %")
+    lines = [say.current(place['name'], now['temperature_2m'], sky(now['weather_code']), now['wind_speed_10m'])]
+    for i, name in enumerate(say.DAYS):
+        lines.append(say.day(name, days['time'][i], sky(days['weather_code'][i]), days['temperature_2m_min'][i],
+                             days['temperature_2m_max'][i], days['precipitation_probability_max'][i]))
     return '\n'.join(lines)
 
 
 def sky(code):
-    for limit, name in ((0, 'ciel dégagé'), (2, 'peu nuageux'), (3, 'couvert'), (48, 'brouillard'),
-                        (57, 'bruine'), (67, 'pluie'), (77, 'neige'), (82, 'averses'), (86, 'averses de neige')):
-        if code <= limit:
-            return name
-    return 'orage'
+    say = lang.of(__name__)
+    return next((name for limit, name in say.SKIES if code <= limit), say.STORM)
 
 
 def wikipedia(sujet):
-    data = fetch('https://fr.wikipedia.org/w/api.php?' + urllib.parse.urlencode({
+    data = fetch(f'https://{lang.of(__name__).WIKIPEDIA}.wikipedia.org/w/api.php?' + urllib.parse.urlencode({
         'action': 'query', 'format': 'json', 'generator': 'search', 'gsrsearch': sujet, 'gsrlimit': 2,
         'prop': 'extracts', 'exintro': 1, 'explaintext': 1, 'exlimit': 2}))
     pages = sorted(data.get('query', {}).get('pages', {}).values(), key=lambda p: p['index'])
-    return '\n\n'.join(f"{p['title']} : {p.get('extract', '')[:900]}" for p in pages) or 'Rien trouvé.'
+    return '\n\n'.join(f"{p['title']} : {p.get('extract', '')[:900]}" for p in pages) or lang.of(__name__).NOTHING
 
 
 def search(method, query, **options):
     """DuckDuckGo et consorts répondent parfois « rien » à tort : trois essais."""
     for attempt in range(3):
         try:
-            return getattr(DDGS(timeout=6), method)(query, region='fr-fr', **options)
+            return getattr(DDGS(timeout=6), method)(query, region=lang.of(__name__).REGION, **options)
         except Exception:
             if attempt == 2:
                 raise
@@ -72,37 +74,37 @@ def search(method, query, **options):
 
 def recherche_web(question):
     found = search('text', question, max_results=4)
-    return '\n\n'.join(f"{r['title']} : {r['body'][:600]}" for r in found) or 'Rien trouvé.'
+    return '\n\n'.join(f"{r['title']} : {r['body'][:600]}" for r in found) or lang.of(__name__).NOTHING
 
 
 def actualites(sujet):
     found = search('news', sujet, timelimit='w', max_results=5)
-    return '\n\n'.join(f"{r.get('date', '')[:10]} {r['title']} : {r['body'][:400]}" for r in found) or 'Rien trouvé.'
+    return '\n\n'.join(f"{r.get('date', '')[:10]} {r['title']} : {r['body'][:400]}" for r in found) or lang.of(__name__).NOTHING
 
 
-def describe(function, text, argument):
+def describe(function, argument):
+    text = lang.of(__name__).DESCRIPTIONS[function.__name__]
     return {'type': 'function', 'function': {'name': function.__name__, 'description': text, 'parameters': {
         'type': 'object', 'required': [argument], 'properties': {argument: {'type': 'string'}}}}}
 
 
 def available():
-    found = {meteo: describe(meteo, "Météo actuelle et prévisions d'une ville.", 'ville'),
-             wikipedia: describe(wikipedia, 'Encyclopédie : personnes, lieux, notions, histoire.', 'sujet')}
+    found = {meteo: describe(meteo, 'ville'), wikipedia: describe(wikipedia, 'sujet')}
     if WEB:
-        found[recherche_web] = describe(recherche_web, 'Recherche sur internet : faits récents, prix, résultats, '
-                                        'tout ce qui peut avoir changé.', 'question')
-        found[actualites] = describe(actualites, "Nouvelles de la semaine sur un sujet.", 'sujet')
+        found[recherche_web] = describe(recherche_web, 'question')
+        found[actualites] = describe(actualites, 'sujet')
     return {f.__name__: (f, text) for f, text in found.items()}
 
 
 def call(name, arguments):
     """Le résultat, ou l'erreur en clair pour que le modèle le dise."""
+    say = lang.of(__name__)
     entry = available().get(name)
     if not entry:
-        return 'Outil inconnu.'
+        return Failure(say.UNKNOWN_TOOL)
     try:
         return entry[0](**arguments)
     except urllib.error.HTTPError as error:
-        return f'La consultation a échoué (erreur {error.code}).'
+        return Failure(say.failed_http(error.code))
     except Exception as error:
-        return f'La consultation a échoué ({type(error).__name__}).'
+        return Failure(say.failed(type(error).__name__))
