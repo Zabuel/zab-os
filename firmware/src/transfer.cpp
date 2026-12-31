@@ -506,7 +506,7 @@ void runTransfer() {
         for (char c : keys.word) {
             if (isEscape(c)) quit = true;
             if (help) scrollHelp(c);
-            if (c == 'h' || c == 'H') {
+            if (c == CardputerWifi::HELP_KEY) {
                 help = !help;
                 if (help) drawHelpScreen();
                 redraw = !help;

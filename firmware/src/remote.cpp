@@ -297,7 +297,7 @@ void runRemote() {
         for (char c : keys.word) {
             if (isEscape(c)) {
                 leave = true;
-            } else if (c == 'h' || c == 'H') {
+            } else if (c == CardputerWifi::HELP_KEY) {
                 if (help) {
                     closeHelp = true;
                 } else {

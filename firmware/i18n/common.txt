@@ -1,6 +1,6 @@
 # Menu, reglages et ecrans communs. anglais|français|español|deutsch
 # Les noms des touches restent ceux du clavier : Enter, Del, Esc, Opt, Fn, Ctrl, Tab.
-H : Help|H : Aide|H : Ayuda|H : Hilfe|H : ヘルプ
+Fn + Aa : Help|Fn + Aa : Aide|Fn + Aa : Ayuda|Fn + Aa : Hilfe|Fn + Aa : ヘルプ
 HELP|AIDE|AYUDA|HILFE|ヘルプ
 Opt : Screen off|Opt : Écran éteint|Opt : Apagar pantalla|Opt : Bildschirm aus|Opt : 画面オフ
 Language|Langue|Idioma|Sprache|言語
@@ -15,6 +15,8 @@ Up : Go back|Haut : Revenir|Arriba : Volver|Oben : Zurück|Up : 上へ戻る
 Del : Go back|Del : Revenir|Del : Volver|Del : Zurück|Del : 戻る
 - / = : Brightness|- / = : Luminosité|- / = : Brillo|- / = : Helligkeit|- / = : 明るさ
 C : Change the color|C : Changer la couleur|C : Cambiar el color|C : Farbe wechseln|C : 色を変える
+Transparency|Transparence|Transparencia|Transparenz|透明度
+[ / ] : Icon transparency|[ / ] : Transparence icônes|[ / ] : Transparencia iconos|[ / ] : Symbol-Transparenz|[ / ] : アイコンの透明度
 G0 : Screenshot|G0 : Capture d'écran|G0 : Captura de pantalla|G0 : Bildschirmfoto|G0 : スクリーンショット
 Esc : First level|Esc : Premier niveau|Esc : Primer nivel|Esc : Oberste Ebene|Esc : 最初の階層
 # Menu
@@ -103,7 +105,7 @@ Error|Erreur|Error|Fehler|エラー
 Cannot read SD card|Lecture SD impossible|No se puede leer la SD|SD-Karte nicht lesbar|SDカードを読めません
 Create a PIN|Créez un code PIN|Crea un PIN|PIN festlegen|PINを作成
 PIN too short|Code PIN trop court|PIN demasiado corto|PIN zu kurz|PINが短すぎます
-Confirm PIN|Confirmez le code PIN|Confirma el PIN|PIN bestätigen|PINを確認
+Confirm PIN|Confirmation|Confirma el PIN|PIN bestätigen|PINを確認
 PINs do not match|Les codes diffèrent|Los PIN no coinciden|PINs verschieden|PINが一致しません
 Try again|Réessayez|Inténtalo de nuevo|Erneut versuchen|もう一度
 Creating...|Création...|Creando...|Erstellen...|作成中...
@@ -127,3 +129,8 @@ Forest|Forêt|Bosque|Wald|もり
 Manga|Manga|Manga|Manga|まんが
 Race|Course|Carrera|Rennen|レース
 Heavy metal|Heavy metal|Heavy metal|Heavy Metal|ヘビメタ
+Help|Aide|Ayuda|Hilfe|ヘルプ
+0-9 : Type the code|0-9 : Saisir le code|0-9 : Escribir el PIN|0-9 : PIN eingeben|0-9 : PINを入力
+Del, nothing typed : Back|Del, rien saisi : Retour|Del, sin texto : Volver|Del, leer : Zurück|Del (未入力) : 戻る
+Esc : Skip|Esc : Passer|Esc : Omitir|Esc : Überspringen|Esc : スキップ
+(erases the saved networks)|(efface les réseaux)|(borra las redes)|(löscht die Netze)|(保存したWi-Fiは消えます)

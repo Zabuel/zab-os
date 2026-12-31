@@ -17,6 +17,9 @@ struct Keys {
     std::vector<char> word;  // caracteres tapes, espace compris
 };
 
+// Fn + Aa (aide) et Fn + Opt (options) arrivent dans "word" sous ces codes, qu'aucune touche ne produit
+constexpr char HELP_KEY = 1, OPTIONS_KEY = 2;
+
 // Touches nouvellement enfoncees depuis le dernier appel (appelle update()).
 // La touche Opt eteint le retroeclairage sur tous les ecrans. Ecran eteint, la
 // touche suivante le rallume et n'est pas transmise ; le reste continue.

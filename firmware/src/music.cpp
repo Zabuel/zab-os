@@ -402,7 +402,7 @@ Leave loopUi() {
             if (isEscape(c)) return Leave::Menu;
             if (c == 'l' || c == 'L') return Leave::Folder;
             if (c == 's' || c == 'S') return Leave::Soundfont;
-            if (c == 'h' || c == 'H') {
+            if (c == CardputerWifi::HELP_KEY) {
                 if (help) {
                     closeHelp = true;
                 } else {
@@ -471,7 +471,7 @@ Leave loopUi() {
                 redraw = true;
             }
             const State actual = state;
-            if (!overlayUntil && now - lastFrame >= 40) {
+            if (!overlayUntil && now - lastFrame >= 20) {
                 lastFrame = now;
                 if (redraw || actual != shown || paused != wasPaused) {
                     redraw = false;

@@ -25,7 +25,7 @@ def answer(question, state):
         return None
     say = lang.of(__name__)
     said = say.CITY_LEAD.sub('', question.replace('’', "'")).strip(' .!?,')
-    if not said or len(said.split()) > 4 or isinstance(tools.call('meteo', {'ville': said}), tools.Failure):
+    if not said or lang.word_count(said) > 4 or isinstance(tools.call('meteo', {'ville': said}), tools.Failure):
         return None
     asked = 0.0
     memory.save('city', said)

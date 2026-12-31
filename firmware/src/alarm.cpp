@@ -260,7 +260,7 @@ void loopUi(int wanted) {
         if (help) {
             for (char c : keys.word) scrollHelp(c);
             bool close = keys.del;
-            for (char c : keys.word) close = close || c == 'h' || c == 'H';
+            for (char c : keys.word) close = close || c == CardputerWifi::HELP_KEY;
             if (close) {
                 help = false;
                 redraw = true;
@@ -268,7 +268,7 @@ void loopUi(int wanted) {
             }
         } else if (state != State::Ringing) {
             for (char c : keys.word) {
-                if (c == 'h' || c == 'H') {
+                if (c == CardputerWifi::HELP_KEY) {
                     help = true;
                     drawHelpScreen();
                     break;

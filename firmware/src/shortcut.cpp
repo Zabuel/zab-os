@@ -126,7 +126,7 @@ void loopUi(bool ble) {
         for (char c : keys.word) {
             if (isEscape(c)) return;
             const char low = c >= 'A' && c <= 'Z' ? c + 32 : c;
-            if (low == 'h') {
+            if (low == CardputerWifi::HELP_KEY) {
                 if (help) {
                     closeHelp = true;
                 } else {

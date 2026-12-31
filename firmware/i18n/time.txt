@@ -21,7 +21,7 @@ No time server|Serveur de temps absent|Sin servidor de hora|Kein Zeitserver|時�
 TIMES|TEMPS|TIEMPOS|ZEITEN|記録
 No time yet|Aucun temps|Aún no hay tiempos|Noch keine Zeit|記録がありません
 Del : Back|Del : Retour|Del : Volver|Del : Zurück|Del : 戻る
-H : Help|H : Aide|H : Ayuda|H : Hilfe|H : ヘルプ
+Fn + Aa : Help|Fn + Aa : Aide|Fn + Aa : Ayuda|Fn + Aa : Hilfe|Fn + Aa : ヘルプ
 POMODORO|POMODORO|POMODORO|POMODORO|ポモドーロ
 COUNTDOWN|MINUTEUR|CUENTA ATRÁS|TIMER|カウントダウン
 Time is up|Terminé|Se acabó|Zeit um|時間です
@@ -71,7 +71,7 @@ N : New event|N : Nouvel évènement|N : Nuevo evento|N : Neuer Termin|N : 新�
 List : D delete|Liste : D effacer|Lista : D borrar|Liste : D löschen|一覧 : D で削除
 List : Up / Down select|Liste : Haut / Bas choisir|Lista : Arriba / Abajo elegir|Liste : Hoch / Runter wählen|一覧 : Up / Down で選ぶ
 Time : empty = all day|Heure : vide = journée|Hora : vacía = todo el día|Uhrzeit : leer = ganztägig|時刻 : 空欄 = 終日
-Name : Fn + H help|Nom : Fn + H pour l'aide|Nombre : Fn + H ayuda|Name : Fn + H Hilfe|名前 : Fn + H ヘルプ
+Name : Fn + Aa help|Nom : Fn + Aa pour l'aide|Nombre : Fn + Aa ayuda|Name : Fn + Aa Hilfe|名前 : Fn + Aa ヘルプ
 # Jours restants
 DAYS LEFT|JOURS RESTANTS|CUENTA DE DÍAS|COUNTDOWN|残り日数
 No event yet|Aucun évènement|Aún no hay eventos|Noch kein Termin|予定がありません

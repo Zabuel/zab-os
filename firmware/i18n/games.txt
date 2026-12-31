@@ -38,11 +38,11 @@ Pass it on !|Fais passer !|¡Pásala!|Weitergeben !|次の人へ！
 Duration|Durée|Tiempo|Zeit|時間
 Falls|Chutes|Caídas|Stürze|落下
 You held|Tenu|Aguantaste|Gehalten|耐えた時間
-O : Fuse length (start screen)|O : Mèche (écran de départ)|O : Mecha (pantalla inicial)|O : Lunte (Startbild)|O : 導火線の長さ (開始画面)
+Fn + Opt : Fuse (at start)|Fn + Opt : Mèche (départ)|Fn + Opt : Mecha (inicio)|Fn + Opt : Lunte (Start)|Fn + Opt : 導火線 (開始画面)
 A secret fuse is burning.|Une mèche secrète brûle.|Una mecha secreta arde.|Eine geheime Lunte brennt.|秘密の導火線が燃えています。
 Pass the Cardputer around.|Faites tourner le Cardputer.|Pasad el Cardputer.|Gebt den Cardputer weiter.|Cardputerを順に回してね。
 Holding it at the bang : lost !|En main à l'explosion : perdu !|Si explota en tu mano : pierdes|Wer ihn beim Knall hält : raus !|爆発の時に持っていたら負け！
-O : Fuse length    H : Help|O : Mèche    H : Aide|O : Mecha    H : Ayuda|O : Lunte    H : Hilfe|O : 導火線    H : ヘルプ
+Fn + Opt : Fuse length|Fn + Opt : Mèche|Fn + Opt : Mecha|Fn + Opt : Lunte|Fn + Opt : 導火線
 Tilt to roll the marble|Penchez pour mener la bille|Inclina para llevar la bola|Kippe, um die Kugel zu rollen|傾けてビー玉を転がし
 to the checkered square.|jusqu'à la case à damier.|hasta la casilla a cuadros.|bis zum karierten Feld.|市松模様のマスを目指す。
 Holes send you back.|Les trous font recommencer.|Los agujeros te devuelven.|Löcher werfen dich zurück.|穴に落ちると戻されます。
@@ -101,7 +101,7 @@ Fn + S : Sound|Fn + S : Son|Fn + S : Sonido|Fn + S : Ton|Fn + S : 音
 Fn + L : Loop|Fn + L : Boucle|Fn + L : Bucle|Fn + L : Schleife|Fn + L : 反復
 Fn + G : LED|Fn + G : LED|Fn + G : LED|Fn + G : LED|Fn + G : LED
 Fn + C : Clear|Fn + C : Effacer|Fn + C : Borrar|Fn + C : Leeren|Fn + C : 消去
-Fn + H : Close|Fn + H : Fermer|Fn + H : Cerrar|Fn + H : Schließen|Fn + H : 閉じる
+Fn + Aa : Close|Fn + Aa : Fermer|Fn + Aa : Cerrar|Fn + Aa : Schließen|Fn + Aa : 閉じる
 Esc : Menu|Esc : Menu|Esc : Menú|Esc : Menü|Esc : メニュー
 Cal|Cal|Cal|Kal|補正
  dB| dB| dB| dB| dB

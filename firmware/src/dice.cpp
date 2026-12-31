@@ -214,7 +214,7 @@ void drawBand(const Table& table) {
         g.drawFastHLine(CardputerWifi::dx(), 101 + y, 240, DIM);
         for (int i = 0; i < table.count; i++) drawSmall(i, i < table.thrown ? table.values[i] : 0);
         g.setTextColor(DARKGREY);
-        g.drawRightString(tr("H : Help"), 232 + CardputerWifi::dx(), 119 + y);
+        g.drawRightString(tr("Fn + Aa : Help"), 232 + CardputerWifi::dx(), 119 + y);
     });
 }
 
@@ -351,7 +351,7 @@ void runDice() {
         bool closeHelp = help && keys.del, launch = !help && keys.enter;
         for (char c : keys.word) {
             if (isEscape(c)) return;
-            if (c == 'h' || c == 'H') {
+            if (c == CardputerWifi::HELP_KEY) {
                 if (help) {
                     closeHelp = true;
                 } else {

@@ -667,7 +667,7 @@ void runFireworks() {
                 quit = true;
                 break;
             }
-            if (c == 'h' || c == 'H') {
+            if (c == CardputerWifi::HELP_KEY) {
                 helping = !helping;
                 if (helping) help();
                 continue;

@@ -523,10 +523,22 @@ def train_whistle():
     return s
 
 
+def gong():
+    """partiels non harmoniques a longue resonance, les aigus s'eteignent les premiers"""
+    s = Sound(2.2, 22050)
+    partials = [(1, 1, 1.1), (1.48, 0.7, 1.4), (2.09, 0.6, 1.7), (2.56, 0.45, 2.2), (3.9, 0.3, 3.0), (5.4, 0.2, 4.0)]
+    out = []
+    for i in range(int(2.2 * s.rate)):
+        t = i / s.rate
+        v = sum(a * math.sin(PI2 * 110 * r * t + n) * math.exp(-t * d) for n, (r, a, d) in enumerate(partials))
+        out.append(v * min(t / 0.008, 1) * (1 + 0.15 * math.sin(PI2 * 5 * t)))  # leger battement
+    return s.add(0, out, 1.0)
+
+
 SOUNDS = [
     ('a', 'Police siren', police), ('b', 'Ambulance', ambulance), ('c', 'Doorbell', doorbell),
     ('d', 'Phone ringing', phone), ('e', 'Notification', notification), ('f', 'Machine gun', machine_gun),
-    ('g', 'Bomb', bomb), ('i', 'Dog barking', dog), ('j', 'Cat meow', cat), ('k', 'Fart', fart),
+    ('g', 'Bomb', bomb), ('h', 'Gong', gong), ('i', 'Dog barking', dog), ('j', 'Cat meow', cat), ('k', 'Fart', fart),
     ('l', 'Laser', laser), ('m', 'Cow', cow), ('n', 'Knock knock', knock), ('o', 'Birds', birds),
     ('p', 'Sonar', sonar), ('q', 'Duck', duck), ('r', 'Alarm clock', alarm_clock),
     ('s', 'Sad trombone', sad_trombone), ('t', 'Applause', applause), ('u', 'Heartbeat', heartbeat),

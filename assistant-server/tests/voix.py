@@ -29,7 +29,7 @@ def main():
     for question in p.SAID:
         h.reset()
         lang.use(code)
-        heard = pixel.listen(pcm(pixel.speak(f'{p.HEY} Pixel, {question}')), 'Pixel')
+        heard = pixel.listen(pcm(pixel.speak(f'{p.HEY} {getattr(p, "NAME", "Pixel")}, {question}')), getattr(p, 'NAME', 'Pixel'))
         order = server.after_wake(heard)
         got = langue.seen(h.skills.handle(order, langue.state(p))) if order else None
         expected = wanted.get(question)
@@ -52,7 +52,7 @@ def main():
     lang.use(code)
     long = {}
     for word in lang.of('respiration').BEATS:
-        with wave.open(io.BytesIO(pixel.speak(word))) as wav:
+        with wave.open(io.BytesIO(pixel.paced_sound([(0, word)]))) as wav:
             seconds = wav.getnframes() / wav.getframerate()
         if seconds > 1:
             long[word] = round(seconds, 2)

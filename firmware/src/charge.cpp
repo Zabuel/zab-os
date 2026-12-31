@@ -86,7 +86,7 @@ void runCharge() {
             used = millis();
             if (isEscape(c)) {
                 leave = true;
-            } else if (c == 'h' || c == 'H') {
+            } else if (c == CardputerWifi::HELP_KEY) {
                 help = !help;
                 if (help) helpLine = drawHelpScreen(0);
                 else drawBattery(shown);

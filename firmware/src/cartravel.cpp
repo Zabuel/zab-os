@@ -321,7 +321,7 @@ void drawScreen() {
 
 void drawHelpScreen() {
     static const char* const LINES[] = {
-        "O : Options",
+        "Fn + Opt : Options",
         "L : Trip list",
         "In list : Up / Down select a line",
         "In list : D delete, I insert",
@@ -609,7 +609,7 @@ String askTripName(AmbientFeeder& ambient) {
         }
         for (char c : keys.word) {
             if (isEscape(c)) return "";
-            if (name.length() < MAX_TRIP_NAME) name += c;
+            if (c >= ' ' && name.length() < MAX_TRIP_NAME) name += c;
             warning = overwrite = "";
             redraw = true;
         }
@@ -770,10 +770,10 @@ void loopUi() {
             if (isEscape(c)) return;
             const char key = tolower(c);
             if (screen == HELP) {
-                if (key == 'h') back = true;
+                if (key == CardputerWifi::HELP_KEY) back = true;
                 else scrollHelp(c);
             } else if (screen == OPTIONS) {
-                if (key == 'o') {
+                if (key == CardputerWifi::OPTIONS_KEY) {
                     back = true;
                     break;
                 }
@@ -851,11 +851,11 @@ void loopUi() {
                 picked = constrain(picked, 0, lines - 1);
                 first = keepVisible(first, picked, lines);
                 drawList(first, picked, note);
-            } else if (key == 'h') {
+            } else if (key == CardputerWifi::HELP_KEY) {
                 screen = HELP;
                 drawHelpScreen();
                 break;
-            } else if (key == 'o') {
+            } else if (key == CardputerWifi::OPTIONS_KEY) {
                 screen = OPTIONS;
                 selected = 0;
                 message = "";

@@ -41,7 +41,7 @@ def stop():
 
 
 def stops(text):
-    return lang.of(__name__).STOP.search(text)
+    return lang.of(__name__).STOP.search(lang.normalize(text))
 
 
 def handle(question, state):
@@ -50,7 +50,8 @@ def handle(question, state):
     text = question.lower().replace('’', "'")
     if not say.ASKS.search(text):
         return None
-    name = next((n for n in say.LANGUAGES if re.search(rf'\b{n}\b', text)), None)
+    word = getattr(say, 'WORD', r'\b{n}\b')
+    name = next((n for n in say.LANGUAGES if re.search(word.format(n=n), text)), None)
     if not name:
         return Result(say.WHICH, 'pensif')
     code = say.LANGUAGES[name]

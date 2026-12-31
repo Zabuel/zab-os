@@ -84,6 +84,18 @@ void drawTime(int top, int area, const String& time, int cursor, bool lit) {
     });
 }
 
+void drawSmallDigits(lgfx::LovyanGFX& g, int x, int y, const String& digits, int cell, uint16_t ink) {
+    for (char c : digits) {
+        for (int row = 0; row < ROWS; row++) {
+            for (int col = 0; col < DIGIT_COLS; col++) {
+                const bool lit = isdigit((unsigned char)c) && DIGITS[c - '0'][row] & 1 << (DIGIT_COLS - 1 - col);
+                g.fillRect(x + col * cell, y + row * cell, cell - 1, cell - 1, lit ? ink : UNLIT);
+            }
+        }
+        x += (DIGIT_COLS + 1) * cell;
+    }
+}
+
 void drawHeader(const char* title, const String& right) {
     CardputerWifi::buffered(0, 0, 240, 21, [&]() {
         auto& lcd = CardputerWifi::gfx();

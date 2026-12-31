@@ -52,7 +52,7 @@ void drawRules(const char* title, const char* const* lines, int count) {
 
 bool help(const CardputerWifi::Keys& keys) {
     bool asked = false;
-    for (char c : keys.word) asked = asked || c == 'h' || c == 'H';
+    for (char c : keys.word) asked = asked || c == CardputerWifi::HELP_KEY;
     if (!asked || !rules.lines) return false;
     drawRules(rules.title, rules.lines, rules.count);
     for (;;) {

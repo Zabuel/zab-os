@@ -66,8 +66,8 @@ int keyOf(const String& file) {
         if (prefix == named.file) return named.key;
     }
     const uint8_t c = prefix.length() == 1 ? prefix[0] : 0;
-    // H garde l'aide, Entree le hasard, haut et bas le volume, ` le retour
-    if (c <= ' ' || c >= 0x7F || strchr("h;.`", c)) return -1;
+    // Entree garde le hasard, haut et bas le volume, ` le retour
+    if (c <= ' ' || c >= 0x7F || strchr(";.`", c)) return -1;
     return c;
 }
 
@@ -207,7 +207,9 @@ void loopUi(const std::vector<Clip>& clips, Voice& voice) {
         bool closeHelp = false;
         for (uint8_t code : newKeys(previous)) {
             if (code == '`') return;
-            if (code == 'h') {
+            const auto& state = M5Cardputer.Keyboard.keysState();
+            if ((code == KEY_LEFT_SHIFT && state.fn) || (code == KEY_FN && state.shift)) {
+                voice.stop();  // Fn et Aa ont aussi leur son : l'aide le coupe
                 if (help) {
                     closeHelp = true;
                 } else {
@@ -233,7 +235,7 @@ void loopUi(const std::vector<Clip>& clips, Voice& voice) {
             drawScreen(clips.size(), shownKey, shown);
         }
         voice.loop();
-        if (!help && millis() - lastFrame >= 40) {
+        if (!help && millis() - lastFrame >= 20) {
             lastFrame = millis();
             updateVisualizer();
         }

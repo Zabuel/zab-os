@@ -213,11 +213,16 @@ void loopUi(const Link& link) {
                 continue;
             }
             if (help) {
-                if (code == KEY_BACKSPACE || code == '`' || (code == 'h' && fn)) {
+                if (code == KEY_BACKSPACE || code == '`' || (code == KEY_LEFT_SHIFT && fn)) {
                     help = false;
                     drawScreen(link, french);
                 }
                 Player::scrollHelp(code);
+                continue;
+            }
+            if (fn && code == KEY_LEFT_SHIFT) {
+                help = true;
+                drawHelpScreen();
                 continue;
             }
             if (code == KEY_FN || code == KEY_LEFT_SHIFT || code == KEY_LEFT_CTRL ||
@@ -237,11 +242,6 @@ void loopUi(const Link& link) {
                 link.send(0, none);
                 delay(50);
                 return;
-            }
-            if (fn && code == 'h') {
-                help = true;
-                drawHelpScreen();
-                continue;
             }
             if (fn && code == 'p' && link.ble) {
                 BleLink::forget();

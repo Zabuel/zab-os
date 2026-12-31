@@ -47,7 +47,7 @@ Tilt it : Analog stick|Pencher : Stick analogique|Inclinar : Stick analógico|Ki
 Fn + T : Tilt on / off|Fn + T : Inclinaison oui / non|Fn + T : Inclinación sí / no|Fn + T : Neigung an / aus|Fn + T : 傾き 入 / 切
 Fn + C : Center the stick|Fn + C : Centrer le stick|Fn + C : Centrar el stick|Fn + C : Stick zentrieren|Fn + C : 中立を合わせる
 Fn + Opt : Screen on / off|Fn + Opt : Écran oui / non|Fn + Opt : Pantalla sí / no|Fn + Opt : Bild an / aus|Fn + Opt : 画面 入 / 切
-Fn + H : Close this help|Fn + H : Fermer l'aide|Fn + H : Cerrar la ayuda|Fn + H : Hilfe schließen|Fn + H : ヘルプを閉じる
+Fn + Aa : Close this help|Fn + Aa : Fermer l'aide|Fn + Aa : Cerrar la ayuda|Fn + Aa : Hilfe schließen|Fn + Aa : ヘルプを閉じる
 M : Change mode|M : Changer de mode|M : Cambiar de modo|M : Modus wechseln|M : モード切替
 P : Forget pairings|P : Oublier les appairages|P : Olvidar enlaces|P : Kopplungen löschen|P : ペアリング解除
 Jiggler mode|Mode anti-veille|Modo antisueño|Modus Wachhalter|自動移動モード
@@ -143,7 +143,7 @@ Del : Back|Del : Retour|Del : Volver|Del : Zurück|Del : 戻る
 Enter : Open / Show|Enter : Ouvrir / Afficher|Enter : Abrir / Mostrar|Enter : Öffnen / Zeigen|Enter : 開く / 表示
 D : Delete a saved text|D : Effacer un texte|D : Borrar un texto|D : Text löschen|D : 保存テキストを削除
 Typing : Enter shows the code|Saisie : Enter affiche le code|Al escribir : Enter muestra|Beim Tippen : Enter zeigt Code|入力中 : Enter でコード表示
-Typing : Fn + H help|Saisie : Fn + H pour l'aide|Al escribir : Fn + H ayuda|Beim Tippen : Fn + H Hilfe|入力中 : Fn + H ヘルプ
+Typing : Fn + Aa help|Saisie : Fn + Aa pour l'aide|Al escribir : Fn + Aa ayuda|Beim Tippen : Fn + Aa Hilfe|入力中 : Fn + Aa ヘルプ
 Scan it with a phone camera|Scannez avec un téléphone|Escanéalo con el móvil|Mit der Handykamera scannen|スマホのカメラで読み取る
 Wi-Fi codes ask for the PIN|Les codes Wi-Fi exigent le PIN|Los códigos Wi-Fi piden PIN|WLAN-Codes verlangen die PIN|Wi-FiのコードはPINが必要
 QR CODE|QR CODE|CÓDIGO QR|QR-CODE|QRコード

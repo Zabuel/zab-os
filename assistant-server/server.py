@@ -113,7 +113,8 @@ def voice_path(code):
 
 def pick_language(asked):
     """La langue demandée si elle est prête (textes et voix installés), le français sinon."""
-    return asked if asked in lang.available() and voice_path(asked).exists() else 'fr'
+    ready = asked in lang.available() and voice_path(asked).exists()
+    return asked if ready and (asked != 'ja' or skills.interprete.reads_japanese()) else 'fr'
 
 
 def spoken(text):
@@ -135,6 +136,9 @@ def like(word, wanted, least):
 
 def after_wake(heard):
     """Ce qui suit « Pixel », ou None si la phrase ne commence pas ainsi."""
+    own = getattr(words(), 'after_wake', None)
+    if own:
+        return own(heard)
     said = re.findall(r"[^\s,.!?;:«»\"]+", heard)
     keys = [plain(w) for w in said]
     used = 0
@@ -197,8 +201,8 @@ def pieces(text):
     if len(text) <= 160:
         return [text]
     parts = []
-    for part in re.split(r'(?<=[.!?…])\s+|(?<=\s;)\s+', text):
-        parts += re.split(r'(?<=,)\s+', part) if len(part) > 220 else [part]
+    for part in re.split(r'(?<=[.!?…])\s+|(?<=[。！？])|(?<=\s;)\s+', text):
+        parts += re.split(r'(?<=,)\s+|(?<=、)', part) if len(part) > 220 else [part]
     if len(parts[0]) > 100:  # une longue première phrase : on commence à parler dès sa première virgule
         early = re.match(r'(.{30,100}?[,;:])\s+(.+)', parts[0], re.S)
         if early:
@@ -370,6 +374,10 @@ class Assistant:
                 with wave.open(io.BytesIO(self.speak(text))) as wav:
                     rate = wav.getframerate()
                     said[text] = np.frombuffer(wav.readframes(wav.getnframes()), dtype=np.int16)
+                if getattr(words(), 'TRIM', False):  # des silences autour de chaque mot décaleraient le rythme
+                    loud = np.flatnonzero(np.abs(said[text]) > 600)
+                    if len(loud):
+                        said[text] = said[text][max(0, loud[0] - rate // 50):loud[-1] + rate // 10]
             placed.append((int(at * rate), said[text]))
         out = np.zeros(max(start + len(sound) for start, sound in placed), dtype=np.int32)
         for start, sound in placed:
@@ -463,7 +471,7 @@ class Assistant:
                 if result:
                     return result
             expected = skills.hint() or ''
-            heard = self.listen(pcm, f'Pixel {expected}'.strip() if wake else expected or None)
+            heard = self.listen(pcm, f"{getattr(words(), 'HOTWORD', 'Pixel')} {expected}".strip() if wake else expected or None)
             if wake:
                 said, heard = heard, after_wake(heard)
                 self.woke = heard is not None

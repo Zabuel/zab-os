@@ -36,7 +36,7 @@ VOICES = 'https://huggingface.co/rhasspy/piper-voices/resolve/main/'
 LANGUAGES = {'anglais': 'en_US-lessac-medium', 'espagnol': 'es_ES-davefx-medium', 'allemand': 'de_DE-thorsten-medium',
              'italien': 'it_IT-paola-medium', 'portugais': 'pt_BR-faber-medium', 'néerlandais': 'nl_NL-alex-medium',
              'japonais': 'ja_JP-kokoro-medium'}
-SPOKEN = {'espagnol', 'allemand'}  # en plus de l'anglais et du français, l'assistant les parle
+SPOKEN = {'espagnol', 'allemand', 'japonais'}  # en plus de l'anglais et du français, l'assistant les parle
 REPORT = []  # (état, élément, détail, indispensable)
 
 

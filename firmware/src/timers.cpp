@@ -157,7 +157,7 @@ void runDown(bool pomodoro) {
         if (help) {
             for (char c : keys.word) scrollHelp(c);
             bool close = keys.del;
-            for (char c : keys.word) close = close || c == 'h' || c == 'H';
+            for (char c : keys.word) close = close || c == CardputerWifi::HELP_KEY;
             if (close) {
                 help = false;
                 redraw = true;
@@ -175,7 +175,7 @@ void runDown(bool pomodoro) {
                 redraw = true;
             }
             for (char c : keys.word) {
-                if (c == 'h' || c == 'H') {
+                if (c == CardputerWifi::HELP_KEY) {
                     help = true;
                     countdownHelp(pomodoro);
                     break;
@@ -257,7 +257,7 @@ void runStopwatch() {
         if (help) {
             for (char c : keys.word) scrollHelp(c);
             bool close = keys.del;
-            for (char c : keys.word) close = close || c == 'h' || c == 'H';
+            for (char c : keys.word) close = close || c == CardputerWifi::HELP_KEY;
             if (close) {
                 help = false;
                 redraw = true;
@@ -279,7 +279,7 @@ void runStopwatch() {
                 redraw = true;
             }
             for (char c : keys.word) {
-                if (c == 'h' || c == 'H') {
+                if (c == CardputerWifi::HELP_KEY) {
                     help = true;
                     stopwatchHelp();
                     break;

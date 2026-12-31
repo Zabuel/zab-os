@@ -1,6 +1,8 @@
 # Le menu de zab-os
 
-44 applications, 12 dossiers. Relevé dans `firmware/src/main.cpp`.
+![Arbre du menu avec les écrans de chaque application](arborescence-menu.png)
+
+46 applications, 12 dossiers. Relevé dans `firmware/src/main.cpp`.
 
 ```text
 ZAB-OS
@@ -54,6 +56,8 @@ ZAB-OS
 │   ├── Reflex Duel     réflexes à deux joueurs
 │   └── Word Rain       taper les mots qui tombent
 ├── System/
+│   ├── Language        langue de zab-os
+│   ├── Wallpaper       fond d'écran du menu
 │   ├── Wi-Fi Setup     choisir le réseau
 │   ├── Wi-Fi Transfer  échanger des fichiers par le Wi-Fi (Wi-Fi)
 │   ├── USB Drive       la carte SD vue comme une clé USB
@@ -70,6 +74,7 @@ ZAB-OS
 | `Esc` | retour au premier niveau |
 | `- =` | luminosité |
 | `C` | couleur |
-| `H` | aide |
+| `[ ]` | transparence des icônes |
+| `Fn + Aa` | aide |
 
 La même page dépliable : [menu-zab-os.html](menu-zab-os.html) (à télécharger puis ouvrir dans un navigateur).

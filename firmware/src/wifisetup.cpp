@@ -232,7 +232,7 @@ bool enterPassword(const String& ssid, String& password) {
             redraw = true;
         }
         for (char c : keys.word) {
-            if (password.length() < MAX_PASSWORD) {
+            if (c >= ' ' && password.length() < MAX_PASSWORD) {
                 password += c;
                 redraw = true;
             }

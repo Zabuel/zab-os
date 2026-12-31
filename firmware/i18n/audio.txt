@@ -92,7 +92,7 @@ R : Record a memo|R : Enregistrer un mémo|R : Grabar una nota|R : Memo aufnehme
 R : Stop recording|R : Arrêter|R : Parar la grabación|R : Aufnahme beenden|R : 録音を止める
 Enter : Stop recording|Enter : Arrêter|Enter : Parar la grabación|Enter : Aufnahme beenden|Enter : 録音を止める
 L : List of memos|L : Liste des mémos|L : Lista de notas|L : Liste der Memos|L : 録音一覧
-P : Play / Stop (list)|P : Lire / Stop (liste)|P : Oír / Parar (lista)|P : Start / Stopp (Liste)|P : 再生 / 停止 (一覧)
+Enter / P : Play / Stop|Entrée / P : Lire / Stop|Enter / P : Oír / Parar|Enter / P : Abspielen / Stopp|Enter / P : 再生 / 停止
 D : Delete (list)|D : Effacer (liste)|D : Borrar (lista)|D : Löschen (Liste)|D : 削除 (一覧)
 Up / Down : Select (list)|Haut / Bas : Choisir (liste)|Arriba / Abajo : Elegir (lista)|Hoch / Runter : Wahl (Liste)|Up / Down : 選ぶ (一覧)
 Up / Down : Volume (play)|Haut / Bas : Volume (lecture)|Arriba / Abajo : Volumen (oír)|Hoch / Runter : Lautstärke|Up / Down : 音量 (再生)

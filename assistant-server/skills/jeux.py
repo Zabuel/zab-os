@@ -36,7 +36,7 @@ def playing():
 def expects(question):
     """Une réponse courte à la partie en cours est acceptée même sans « Pixel »."""
     words = lang.of(__name__)
-    if not playing() or len(question.split()) > 5:
+    if not playing() or lang.word_count(question) > 5:
         return False
     return (words.number(question) if game == 'nombre' else words.choice(question.lower())) is not None
 
@@ -97,7 +97,7 @@ def answer(question, state):
         return yours and throw(random.choice(list(BEATS)), yours)
     guess = words.number(text)
     if guess is None:
-        if len(text.split()) > 4:  # une vraie question : le modèle répond
+        if lang.word_count(text) > 4:  # une vraie question : le modèle répond
             return None
         keep('nombre')
         return Result(words.NOT_A_NUMBER, 'pensif', follow=True)

@@ -123,7 +123,7 @@ void runUsbDrive() {
         bool closeHelp = help && keys.del;
         for (char c : keys.word) {
             if (help) Player::scrollHelp(c);
-            if (c == 'h' || c == 'H') {
+            if (c == CardputerWifi::HELP_KEY) {
                 if (help) {
                     closeHelp = true;
                 } else {

@@ -1,13 +1,17 @@
 // Elements d'ecran communs : en-tete, bas d'ecran et grands chiffres en pixels.
 #pragma once
 
-#include <Arduino.h>
+#include <M5Cardputer.h>
 
 namespace Widgets {
 
 constexpr int DIGITS_H = 45;  // hauteur des grands chiffres
 
 String hms(uint32_t seconds);  // "HH:MM:SS"
+
+// Les memes chiffres en plus petit, dans une image en cours : "cell" est le pas de la grille et le
+// texte ne contient que des chiffres et des espaces (une case toute eteinte)
+void drawSmallDigits(lgfx::LovyanGFX& g, int x, int y, const String& digits, int cell, uint16_t ink);
 
 // Chiffres, ":" et ".", sur une zone de "area" lignes a partir de "top".
 // "cursor" souligne un chiffre (-1 : aucun) ; "lit" faux eteint tout

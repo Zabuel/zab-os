@@ -28,6 +28,16 @@ def of(name):
     return importlib.import_module(f'{__name__}.{current.get()}.{name.rsplit(".", 1)[-1]}')
 
 
+def normalize(question):
+    """La phrase telle que les skills la lisent : certaines langues la remettent en forme (lang/<code>/server.py)."""
+    return getattr(of('server'), 'normalize', str)(question)
+
+
+def word_count(text):
+    """Le nombre de mots, pour reconnaître une réponse courte ; le japonais n'a pas d'espaces."""
+    return getattr(of('server'), 'word_count', lambda said: len(said.split()))(text)
+
+
 @dataclass
 class Date:
     """Une date reconnue dans la phrase (start et end : sa place). Une seule des formes est remplie."""

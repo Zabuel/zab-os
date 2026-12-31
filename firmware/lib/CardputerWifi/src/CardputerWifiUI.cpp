@@ -1,3 +1,5 @@
+#include <math.h>
+#include <memory>
 #include "CardputerWifiUI.h"
 
 #include <algorithm>
@@ -57,12 +59,10 @@ void drawPinPad(const String& heading, const String& footer, int length, char li
     static const uint16_t INKS[10] = {0x780F, 0xF800, 0xFC00, 0xFFE0, 0x07E0, 0x07FF, 0x35FF, 0x001F, 0xA11F, 0xF81F};
     auto& lcd = gfx();
     lcd.fillScreen(BLACK);
-    lcd.setTextColor(accent);
-    lcd.drawString(T(heading.c_str()), 4, 0);
     for (int i = 0; i < 12; i++) {
         const char key = KEYS[i];
         if (key == ' ') continue;
-        const int x = 6 + i % 3 * 40, y = 22 + i / 3 * 28;
+        const int x = 6 + i % 3 * 40, y = 12 + i / 3 * 28;  // le pave au milieu de la hauteur
         const uint16_t ink = INKS[key - '0'];
         if (key == lit) {
             lcd.fillRoundRect(x, y, 37, 26, 6, ink);
@@ -74,10 +74,34 @@ void drawPinPad(const String& heading, const String& footer, int length, char li
         }
         lcd.drawCentreString(String(key), x + 18, y + 5);
     }
-    // Les etoiles du code, centrees dans leur cadre (3 points de marge) : six par ligne, quatre lignes au plus
-    constexpr int STAR_W = 14, PITCH = 16, PAD = 3, BOX_X = 131, BOX_W = 104, MIDDLE = 77;  // a mi-hauteur du pave
+    // Les etoiles du code, centrees dans leur cadre (5 points de marge) : six par ligne, quatre lignes au plus
+    // Le cadre en bas a droite, son bas au niveau de la touche 0 ; un long code l'allonge vers le haut
+    constexpr int STAR_W = 14, PITCH = 16, PAD = 5, BOX_X = 131, BOX_W = 104, BOTTOM = 122;
     const int shown = std::min(length, 24), rows = std::max(1, (shown + 5) / 6);
-    const int height = rows * PITCH - (PITCH - STAR_W) + 2 * PAD + 2, top = MIDDLE - height / 2;
+    const int height = rows * PITCH - (PITCH - STAR_W) + 2 * PAD + 2, top = BOTTOM - height;
+    // Au-dessus du cadre : le titre, puis s'il y a lieu une precision encore plus haut.
+    // Un texte trop long passe sur deux lignes ; renvoie le haut de ce qui est ecrit
+    constexpr int CENTRE = BOX_X + BOX_W / 2, ROOM = 2 * (238 - CENTRE);
+    auto above = [&](const String& text, int below, uint16_t ink) {
+        int cut = -1;
+        if (lcd.textWidth(text) > ROOM) {
+            const int middle = text.length() / 2;
+            for (int i = 0; i < int(text.length()); i++) {
+                if (text[i] == ' ' && (cut < 0 || abs(i - middle) < abs(cut - middle))) cut = i;
+            }
+        }
+        const int from = below - (cut < 0 ? 16 : 32);
+        if (from < 0) return below;  // plus de place
+        lcd.setTextColor(ink);
+        if (cut < 0) {
+            lcd.drawCentreString(text, CENTRE, from);
+        } else {
+            lcd.drawCentreString(text.substring(0, cut), CENTRE, from);
+            lcd.drawCentreString(text.substring(cut + 1), CENTRE, from + 16);
+        }
+        return from;
+    };
+    const int title = above(T(heading.c_str()), top - 3, accent);
     lcd.drawRoundRect(BOX_X, top, BOX_W, height, 4, accent);
     for (int i = 0; i < shown; i++) {
         static const uint8_t STAR[] = {0x08, 0x08, 0x7F, 0x3E, 0x1C, 0x36, 0x22};  // en gros pixels
@@ -90,13 +114,35 @@ void drawPinPad(const String& heading, const String& footer, int length, char li
             }
         }
     }
-    // Sous les etoiles : ce qu'il faut savoir, jamais le mode d'emploi habituel
+    // Ce qu'il faut savoir, jamais le mode d'emploi habituel
     String note = footer;
-    if (note.startsWith("Enter : OK")) note = note.indexOf("Tab") > 0 ? N_("Tab : forgot PIN") : "";
-    if (note.length()) {
-        lcd.setTextColor(DARKGREY);
-        lcd.drawRightString(T(note.c_str()), 238, 116);
+    if (note.startsWith("Enter : OK")) note = "";
+    if (note.length()) above(T(note.c_str()), title - 6, DARKGREY);
+}
+
+// Les touches de la saisie du code, ouvertes par H
+void drawPinHelp(const String& footer, bool delCancels) {
+    auto& lcd = gfx();
+    lcd.fillScreen(BLACK);
+    lcd.setTextColor(accent);
+    lcd.drawString(T("Help"), 4, 0);
+    int y = 22;
+    auto line = [&](const char* text, uint16_t ink = WHITE) {
+        lcd.setTextColor(ink);
+        lcd.drawString(T(text), 4, y);
+        y += 16;
+    };
+    line(N_("0-9 : Type the code"));
+    line(N_("Enter : OK"));
+    line(N_("Del : Erase"));
+    if (delCancels) line(N_("Del, nothing typed : Back"));
+    if (footer.indexOf("Esc : Skip") >= 0) line(N_("Esc : Skip"));
+    if (footer.indexOf("Tab") >= 0) {
+        line(N_("Tab : forgot PIN"));
+        line(N_("(erases the saved networks)"), DARKGREY);
     }
+    lcd.setTextColor(DARKGREY);
+    lcd.drawString(T("Del : Close this help"), 4, 118);
 }
 
 // Saisie masquee. Renvoie false si Tab est presse, ou Del sur une saisie vide
@@ -104,7 +150,7 @@ void drawPinPad(const String& heading, const String& footer, int length, char li
 bool enterPin(const String& heading, const String& footer, String& pin, bool delCancels = false) {
     static const int NOTES[10] = {1319, 523, 587, 659, 698, 784, 880, 988, 1047, 1175};  // 0 a 9
     pin = "";
-    bool redraw = true;
+    bool redraw = true, help = false;
     char lit = 0;
     uint32_t litUntil = 0;
     while (true) {
@@ -113,10 +159,32 @@ bool enterPin(const String& heading, const String& footer, String& pin, bool del
             redraw = true;
         }
         if (redraw) {
-            buffered(0, 0, 240, 135, [&]() { drawPinPad(heading, footer, pin.length(), lit); });
+            buffered(0, 0, 240, 135, [&]() {
+                if (help) {
+                    drawPinHelp(footer, delCancels);
+                } else {
+                    drawPinPad(heading, footer, pin.length(), lit);
+                }
+            });
             redraw = false;
         }
         Keys keys = readKeys();
+        if (help) {
+            // Del, H ou Esc ferment l'aide, sans rien effacer ni quitter la saisie
+            bool close = keys.del || keys.esc;
+            for (char c : keys.word) close = close || c == HELP_KEY;
+            if (close) {
+                help = false;
+                redraw = true;
+            }
+            delay(10);
+            continue;
+        }
+        if (std::find(keys.word.begin(), keys.word.end(), HELP_KEY) != keys.word.end()) {
+            help = true;
+            redraw = true;
+            continue;
+        }
         if (keys.esc) return false;
         if (keys.tab || (delCancels && keys.del && pin.isEmpty())) return false;
         if (keys.enter && !pin.isEmpty()) return true;
@@ -125,7 +193,7 @@ bool enterPin(const String& heading, const String& footer, String& pin, bool del
             redraw = true;
         }
         for (char c : keys.word) {
-            if (pin.length() < MAX_PIN) {
+            if (c >= ' ' && pin.length() < MAX_PIN) {
                 pin += c;
                 redraw = true;
                 const bool digit = c >= '0' && c <= '9';
@@ -237,10 +305,35 @@ bool checkPin(const String& pin) {
     return job.ok;
 }
 
+// Deux notes de clochette (mi puis la), calculees au moment de la jouer
+constexpr uint32_t BELL_RATE = 16000;
+constexpr int BELL_SAMPLES = BELL_RATE * 84 / 100;
+
+std::unique_ptr<int16_t[]> ringBell() {
+    std::unique_ptr<int16_t[]> sound(new (std::nothrow) int16_t[BELL_SAMPLES]);
+    if (!sound) return sound;
+    static const float PARTIALS[][3] = {{1, 1.0f, 1}, {2.76f, 0.45f, 1.8f}, {5.4f, 0.2f, 3}};  // rang, force, amortissement
+    for (int i = 0; i < BELL_SAMPLES; i++) {
+        float value = 0;
+        for (int note = 0; note < 2; note++) {
+            const float t = float(i) / BELL_RATE - note * 0.14f;
+            if (t < 0 || t > 0.7f) continue;
+            const float frequency = note ? 1760.0f : 1319.0f, attack = min(t / 0.003f, 1.0f);
+            for (const auto& partial : PARTIALS) {
+                value += attack * partial[1] * sinf(6.2831853f * frequency * partial[0] * t) * expf(-7 * partial[2] * t);
+            }
+        }
+        sound[i] = int16_t(constrain(value * 7700, -32000.0f, 32000.0f));
+    }
+    M5Cardputer.Speaker.playRaw(sound.get(), BELL_SAMPLES, BELL_RATE, false);
+    return sound;
+}
+
 bool testSaved() {
     auto& lcd = M5Cardputer.Display;
     String trying;  // au milieu : le reseau en cours d'essai, remplace par le suivant
-    String joined;  // en bas : celui qui a repondu
+    bool joined = false;  // un reseau a repondu
+    std::unique_ptr<int16_t[]> bell;  // gardee tant qu'elle sonne
     const char* title = N_("Searching...");
     int y = 55;  // au milieu tant qu'il n'y a pas de liste
     uint32_t drawn = 0;
@@ -253,7 +346,7 @@ bool testSaved() {
         lcd.fillScreen(BLACK);
         waveTitle(title, y);
         if (trying.length()) pixelText(lcd, trying, 62, 2, WHITE, false);
-        if (joined.length()) pixelText(lcd, joined + " OK", 108, 2, GREEN, false);
+        if (joined) pixelText(lcd, "OK", 62, 3, GREEN, false);  // a la place du nom
     };
     draw();
 
@@ -263,17 +356,19 @@ bool testSaved() {
             y = 8;
             if (attempt == Attempt::Testing) trying = ssid.substring(0, 19);
             if (attempt == Attempt::Ok) {
-                joined = ssid.substring(0, 16);
+                joined = true;
                 trying = "";
             }
             draw();
+            if (attempt == Attempt::Ok) bell = ringBell();  // au moment ou "OK" apparait
         },
         [&]() {  // appele sans cesse pendant l'attente : c'est lui qui fait onduler
             animate();
             const Keys keys = readKeys();
             return keys.del || keys.esc;
         });
-    if (trying.length() || joined.length()) delay(1000);
+    if (trying.length() || joined) delay(1000);
+    while (bell && M5Cardputer.Speaker.isPlaying()) delay(10);
     return connected;
 }
 
@@ -365,7 +460,14 @@ Keys readKeys() {
         }
         const KeyValue_t value = keyboard.getKeyValue(position);
         const uint8_t code = value.value_first;
-        if (code == KEY_OPT) {
+        const bool fn = keyboard.keysState().fn;
+        if ((code == KEY_LEFT_SHIFT && fn) || (code == KEY_FN && keyboard.keysState().shift)) {
+            if (std::find(pressed.word.begin(), pressed.word.end(), HELP_KEY) == pressed.word.end()) {
+                pressed.word.push_back(HELP_KEY);
+            }
+        } else if (code == KEY_OPT && fn) {
+            pressed.word.push_back(OPTIONS_KEY);
+        } else if (code == KEY_OPT) {
             off = true;
         } else if (code == KEY_ENTER) {
             pressed.enter = true;

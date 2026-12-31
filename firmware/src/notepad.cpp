@@ -90,7 +90,7 @@ String askName(const String& title, String name) {
             redraw = true;
         }
         for (char c : keys.word) {
-            if (name.length() < MAX_NAME) name += c;
+            if (c >= ' ' && name.length() < MAX_NAME) name += c;
             warning = "";
             redraw = true;
         }
@@ -331,7 +331,7 @@ void drawEditorHelp() {
         "Fn + ; . , / : Move cursor",
         "Fn + e r a c u : French accents",
         "Fn + Del : Erase forward",
-        "Fn + H : Close this help",
+        "Fn + Aa : Close this help",
         "Esc : Save, back to the list",
     };
     drawHelp(LINES, sizeof(LINES) / sizeof(LINES[0]), 0);
@@ -411,7 +411,7 @@ void edit(Note& note) {
         } else if (help) {
             for (char c : keys.word) scrollHelp(c);
             bool close = keys.del;
-            for (char c : keys.word) close = close || c == 'h' || c == 'H';
+            for (char c : keys.word) close = close || c == CardputerWifi::HELP_KEY;
             if (close) {
                 help = false;
                 redraw = true;
@@ -426,7 +426,7 @@ void edit(Note& note) {
             for (char c : keys.word) {
                 if (!fn) {
                     insert(c);
-                } else if (c == 'h' || c == 'H') {
+                } else if (c == CardputerWifi::HELP_KEY) {
                     help = true;
                     drawEditorHelp();
                 } else if (c == ';' || c == '.' || c == ',' || c == '/') {
@@ -495,7 +495,7 @@ Next help() {
         if (keys.esc) return Next::Menu;
         if (keys.del) return Next::Back;
         for (char c : keys.word) {
-            if (c == 'h' || c == 'H') return Next::Back;
+            if (c == CardputerWifi::HELP_KEY) return Next::Back;
             if (c == ';') line = drawListHelp(line - 1);
             if (c == '.') line = drawListHelp(line + 1);
         }
@@ -548,7 +548,7 @@ void loopUi() {
             if (count) note.name = files[selected].substring(0, files[selected].length() - 4);
             bool open = keys.enter && count;
             for (char c : keys.word) {
-                if (c == 'h' || c == 'H') {
+                if (c == CardputerWifi::HELP_KEY) {
                     if (help() == Next::Menu) return;
                     redraw = true;
                 } else if (c == 'n' || c == 'N') {

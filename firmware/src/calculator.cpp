@@ -112,7 +112,7 @@ int browseHistory(const std::vector<Past>& past) {
         if (keys.del || keys.esc) return -1;
         if (keys.enter && count) return selected;
         for (char c : keys.word) {
-            if (c == 'h' || c == 'H') return -1;
+            if (c == CardputerWifi::HELP_KEY) return -1;
             if ((c != ';' && c != '.') || !count) continue;
             selected = (selected + (c == ';' ? count - 1 : 1)) % count;
             first = max(0, max(min(first, selected), selected - VISIBLE + 1));
@@ -159,7 +159,7 @@ void loopUi() {
         if (help) {
             for (char c : keys.word) scrollHelp(c);
             bool close = keys.del;
-            for (char c : keys.word) close = close || c == 'h' || c == 'H';
+            for (char c : keys.word) close = close || c == CardputerWifi::HELP_KEY;
             if (close) {
                 help = false;
                 drawScreen(input, result);
@@ -175,7 +175,7 @@ void loopUi() {
             redraw = true;
         }
         for (char c : keys.word) {
-            if (c == 'h' || c == 'H') {
+            if (c == CardputerWifi::HELP_KEY) {
                 if (fn) {
                     help = true;
                     drawHelpScreen();

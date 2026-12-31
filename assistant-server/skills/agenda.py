@@ -12,6 +12,9 @@ PRIORITY = 2  # avant la mémoire et les notes
 
 
 def words(text):
+    own = getattr(lang.of(__name__), 'tokens', None)
+    if own:
+        return own(text)
     plain = ''.join(c for c in unicodedata.normalize('NFD', text.lower()) if not unicodedata.combining(c))
     small = lang.of(__name__).SMALL
     return {w for w in re.findall(r'[a-z0-9]+', plain) if w not in small}

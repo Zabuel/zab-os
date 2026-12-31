@@ -136,7 +136,7 @@ void drawHelpScreen() {
         "Fn + C : Center the stick",
         "Fn + Opt : Screen on / off",
         "Fn + P : Forget pairings",
-        "Fn + H : Close this help",
+        "Fn + Aa : Close this help",
         tr("Fn + Esc : Restart"),
     };
     drawHelp(LINES, sizeof(LINES) / sizeof(LINES[0]), 0, false);
@@ -177,7 +177,7 @@ void loopUi(bool ble) {
 
             if (help) {
                 if (!fresh) continue;
-                if (code == KEY_BACKSPACE || code == '`' || (code == 'h' && fn)) {
+                if (code == KEY_BACKSPACE || code == '`' || (code == KEY_LEFT_SHIFT && fn)) {
                     help = false;
                     armed = false;
                     drawScreen(ble);
@@ -188,7 +188,7 @@ void loopUi(bool ble) {
                 continue;
             }
             // Commandes de l'appli : avec Fn, jamais envoyees au jeu
-            if (fn && (code == '`' || code == 'h' || code == 't' || code == 'c' || code == 'p' || code == KEY_OPT)) {
+            if (fn && (code == '`' || code == KEY_LEFT_SHIFT || code == 't' || code == 'c' || code == 'p' || code == KEY_OPT)) {
                 if (!fresh) continue;
                 if (code == '`') {
                     const State rest;
@@ -196,7 +196,7 @@ void loopUi(bool ble) {
                     delay(50);
                     return;
                 }
-                if (code == 'h') {
+                if (code == KEY_LEFT_SHIFT) {
                     dark = false;  // l'aide se lit ecran allume
                     light(dark);
                     help = true;

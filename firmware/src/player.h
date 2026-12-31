@@ -33,6 +33,8 @@ void stepMicGain(bool more);   // de 6 en 6 dB, de 0 a 30
 
 // Zone du milieu : visualiseur (barres, onde ou couleurs) et messages. La
 // couleur (touche C) et le style (touche V) sont gardes d'un demarrage a l'autre.
+// Sa zone va de la ligne 62 a celle-ci (110 par defaut)
+void setVisualizerBottom(int y);
 void clearMiddle();
 void updateVisualizer();
 void drawMessage(const String& text, uint16_t color);

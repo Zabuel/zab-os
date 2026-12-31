@@ -14,6 +14,8 @@ import importlib
 import pkgutil
 from dataclasses import dataclass
 
+import lang
+
 
 @dataclass
 class Result:
@@ -37,6 +39,7 @@ ALL.sort(key=lambda skill: -getattr(skill, 'PRIORITY', 0))  # les phrases libres
 
 
 def handle(question, state):
+    question = lang.normalize(question)
     for step in ('handle', 'answer'):  # un ordre clair passe avant la suite d'un jeu
         for skill in ALL:
             result = getattr(skill, step)(question, state) if hasattr(skill, step) else None
@@ -69,6 +72,7 @@ def speed():
 
 def expects(question):
     """Une skill attend-elle cette réponse, même sans « Pixel » ?"""
+    question = lang.normalize(question)
     return any(skill.expects(question) for skill in ALL if hasattr(skill, 'expects'))
 
 

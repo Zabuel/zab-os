@@ -12,8 +12,9 @@ asked = 0.0  # quand le signe a été demandé
 
 
 def sign_in(text):
+    word = getattr(lang.of(__name__), 'WORD', r'\b{pattern}\b')
     for name, pattern in lang.of(__name__).SIGNS.items():
-        if re.search(rf'\b{pattern}\b', text, re.I):
+        if re.search(word.format(pattern=pattern), text, re.I):
             return name
 
 

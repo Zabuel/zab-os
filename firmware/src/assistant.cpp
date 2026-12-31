@@ -557,6 +557,7 @@ int drawHelpScreen(int first) {
         "Timer speaks in this app only",
         "Say : Go to sleep",
         "Say : Open the metronome",
+        "Say : How does Morse work",
         "App opened by voice : Esc = back",
         "Say : Wake me up at 7",
         "Alarm armed : it cannot hear",
@@ -565,7 +566,7 @@ int drawHelpScreen(int first) {
         "Shake it : see what happens",
         "Lay it flat : it sleeps",
         "S : Skills list",
-        "O : Voice and speed",
+        "Fn + Opt : Voice and speed",
         "R : Stop the answer",
         "C : Change the color",
         "Up / Down : Volume",
@@ -600,6 +601,7 @@ int drawSkillsScreen(int first) {
         "Briefing : My briefing",
         "Settings : Speak more quietly",
         "Apps : Open the metronome",
+        "Manual : How does Morse work",
         "Math : 15 percent of 80",
         "Story : Tell me a story",
         "Alarm : Wake me up at 7",
@@ -1741,7 +1743,7 @@ const char* runAssistant() {
         for (char c : keys.word) {
             if (isEscape(c)) {
                 running = false;
-            } else if (c == 'h' || c == 'H') {
+            } else if (c == CardputerWifi::HELP_KEY) {
                 help = !help;
                 skills = false;
                 if (help) helpLine = drawHelpScreen(0);
@@ -1778,7 +1780,7 @@ const char* runAssistant() {
                     footer(problem ? problem : hint(), problem ? RED : DARKGREY);
                 }
                 break;
-            } else if (c == 'o' || c == 'O') {
+            } else if (c == CardputerWifi::OPTIONS_KEY) {
                 screen.active = millis();
                 asleep = false;
                 const Next next = optionsScreen(screen);

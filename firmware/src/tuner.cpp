@@ -152,7 +152,7 @@ void loopUi(int16_t* samples) {
                 stepMicGain(c == ';');
                 drawNote(reading);
             }
-            if (c == 'h' || c == 'H') {
+            if (c == CardputerWifi::HELP_KEY) {
                 if (help) {
                     closeHelp = true;
                 } else {

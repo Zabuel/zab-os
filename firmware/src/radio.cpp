@@ -322,7 +322,7 @@ Next loopUi() {
                 if (isEscape(c)) return Next::Menu;
                 if (c == 'l' || c == 'L') return Next::List;
                 if (c == 'w' || c == 'W') return Next::Wifi;
-                if (c == 'h' || c == 'H') close = true;
+                if (c == CardputerWifi::HELP_KEY) close = true;
                 if (c == ';') helpLine = drawHelpScreen(helpLine - 1);
                 if (c == '.') helpLine = drawHelpScreen(helpLine + 1);
             }
@@ -339,7 +339,7 @@ Next loopUi() {
         }
         for (char c : keys.word) {
             if (isEscape(c)) return Next::Menu;
-            if (c == 'h' || c == 'H') {
+            if (c == CardputerWifi::HELP_KEY) {
                 help = true;
                 helpLine = drawHelpScreen(0);
                 break;
@@ -369,7 +369,7 @@ Next loopUi() {
             redraw = true;
         }
         const State actual = state;
-        if (!overlayUntil && now - lastFrame >= 40) {
+        if (!overlayUntil && now - lastFrame >= 20) {
             lastFrame = now;
             if (redraw || actual != shown || seen != generation) {
                 redraw = false;

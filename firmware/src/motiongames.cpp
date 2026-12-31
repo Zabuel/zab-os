@@ -149,7 +149,7 @@ void bombHelp() {
         "Up / Down : Volume",
         "Left / Right : Brightness",
         "Opt : Screen off / on",
-        "O : Fuse length (start screen)",
+        "Fn + Opt : Fuse (at start)",
         tr("Del : Back"),
         "Esc : Back to Game menu",
     };
@@ -402,11 +402,12 @@ void runPassBomb() {
     Canvas g;
     if (!g.ok) return noMemory("PassBomb");
     static const char* const RULES[] = {"A secret fuse is burning.", "Pass the Cardputer around.",
-                                        "Holding it at the bang : lost !", "O : Fuse length    H : Help"};
+                                        "Holding it at the bang : lost !", "Fn + Opt : Fuse length",
+                                        "Fn + Aa : Help"};
     for (;;) {
         char key = 0;
-        if (!intro("PASSBOMB", RULES, 4, "oOhH", &key)) return;
-        if (key == 'h' || key == 'H') {
+        if (!intro("PASSBOMB", RULES, 5, "\x02\x01", &key)) return;
+        if (key == CardputerWifi::HELP_KEY) {
             bombHelp();
             for (;;) {  // Del referme l'aide
                 const CardputerWifi::Keys keys = CardputerWifi::readKeys();
@@ -442,7 +443,7 @@ void runPassBomb() {
                 for (char c : keys.word) {
                     if (Player::isEscape(c)) {
                         quit = true;
-                    } else if (c == 'h' || c == 'H') {
+                    } else if (c == CardputerWifi::HELP_KEY) {
                         help = !help;
                         if (help) bombHelp();  // la meche continue de bruler
                     } else if (help) {

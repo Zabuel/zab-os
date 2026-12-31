@@ -31,7 +31,7 @@ def expects(question):
 
 
 def stops(text):
-    return lang.of(__name__).STOP.search(text)
+    return lang.of(__name__).STOP.search(lang.normalize(text))
 
 
 def stop():
@@ -43,7 +43,7 @@ def start(question):
     """Ouvre une partie si on en demande une. Renvoie False sinon."""
     global game
     say = lang.of(__name__)
-    found = say.ASKS.search(question.replace('’', "'"))
+    found = say.ASKS.search(lang.normalize(question).replace('’', "'"))
     if not found:
         return False
     theme = say.theme(found['theme']) if found['theme'] else random.choice(say.THEMES)

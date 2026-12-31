@@ -17,11 +17,16 @@
 Un seul firmware avec tout : au démarrage, un menu en tuiles, rangé en dossiers.
 `←→` choisit, Entrée ouvre un dossier ou lance une appli, `↓` ouvre aussi un dossier (marqué d'une
 petite flèche), `↑` ou Del remonte d'un niveau, Esc revient au premier niveau. `-` / `=` règlent la
-luminosité, `C` change la couleur, `H` affiche l'aide. Les écrans ne rappellent plus les touches en bas : `H` les
+luminosité, `C` change la couleur, `[` / `]` rendent les tuiles du menu plus ou moins transparentes
+(de 0 à 100 %, par pas de 10, pour voir le fond d'écran), `Fn + Aa` affiche l'aide. Les écrans ne rappellent plus les touches en bas : `Fn + Aa` les
 donne dans les applications, et revoit les règles pendant Brick Breaker, Marble Maze, Tightrope et au choix de
 Vocalize. Dans Echo et Word Rain, `H` sert au jeu : les règles sont à l'écran de départ.
 
 Le **code PIN** se tape sur un pavé numérique dessiné : chaque chiffre allume sa touche et joue sa note.
+
+<p align="center">
+  <img src="documentation/screens/code-pin.png" width="240" alt="Saisie du code PIN">
+</p>
 
 **En fond** : le chronomètre, le compte à rebours, le Pomodoro et le réveil continuent quand on quitte leur
 application. Un point après le titre du menu le signale (orange : décompte, vert : chronomètre, rouge : réveil).
@@ -85,7 +90,7 @@ Sans aucune liste sur la carte, `zab-radio-france.json` et `zab-radio-nova.json`
 NRJ, Nostalgie et Chérie FM utilisent le flux de Lyon (le flux national est à 128 kb/s).
 
 Dans `zab-os`, la web radio se pilote avec `;` `.` (volume), `,` `/` (station), `=` `-`
-(luminosité), `I` (état), `L` (listes), `P` ou espace (pause, puis retour au direct), `H` (aide), Del (retour au lecteur depuis l'aide ou les listes)
+(luminosité), `I` (état), `L` (listes), `P` ou espace (pause, puis retour au direct), `Fn + Aa` (aide), Del (retour au lecteur depuis l'aide ou les listes)
 et Esc (menu).
 
 ### Lecteur de musique
@@ -97,7 +102,7 @@ et Esc (menu).
 **Music Player** lit les fichiers `.mp3`, `.flac` et `.mid` d'un dossier de la carte SD (sans les sous-dossiers),
 dans l'ordre alphabétique (FLAC en 44,1 ou 48 kHz de préférence). `,` `/` morceau précédent / suivant, `;` `.` volume, `P` ou espace pause, `[` `]` recul et avance de
 10 s, `R` répétition
-(tout le dossier, le morceau seul, ou aucune ; une icône en bas de l'écran l'indique), `L` choix du dossier, `H` aide, Esc menu. Le
+(tout le dossier, le morceau seul, ou aucune ; une icône en bas de l'écran l'indique), `L` choix du dossier, `Fn + Aa` aide, Esc menu. Le
 dossier et le mode de répétition sont retenus.
 
 Les fichiers MIDI (`.mid`, `.midi`) sont joués avec la soundfont General MIDI choisie avec `S`
@@ -105,12 +110,12 @@ Les fichiers MIDI (`.mid`, `.midi`) sont joués avec la soundfont General MIDI c
 moins la carte). Le synthétiseur joue 24 notes à la fois au plus, en mono à 22 kHz ; les
 réverbérations et chorus ne sont pas rendus. Code : `firmware/src/midi.h`, `synth.*` et `tsf.h`.
 
-### Visualiseur (radio et musique)
+### Visualiseur
 
 `C` (dans la radio ou le lecteur) change la couleur des barres et du volume, reprise par
 l'accordeur et le métronome (vert, bleu clair, bleu, rouge, rose, violet, orange, jaune, blanc) et `V` le
-style : barres, onde, ou colonnes de couleurs selon la fréquence et la force (`C` n'agit pas sur
-ce dernier). Les deux choix sont retenus au démarrage suivant.
+style : barres, onde, colonnes de couleurs selon la fréquence et la force (`C` n'agit pas sur
+ce style), ou spectre (60 bandes fines avec leurs crêtes). Les deux choix sont retenus au démarrage suivant.
 
 ### Réglages
 
@@ -138,8 +143,11 @@ et un curseur : à gauche la corde est trop basse, à droite trop haute, au cent
 accordage, avec La = 440 Hz. Joue une corde à la fois.
 
 `;` `.` règlent le gain du micro, de 0 à +30 dB par pas de 6 (+18 dB par défaut). Le réglage est
-retenu et commun à l'accordeur et aux mémos (mêmes touches sur l'écran d'accueil de Voice Memo).
-Monte-le si le son est faible, baisse-le s'il sature.
+retenu et commun à l'accordeur et aux mémos (mêmes touches sur l'écran d'accueil de Voice Memo, où il
+s'affiche en haut à droite). Monte-le si le son est faible, baisse-le s'il sature.
+
+Le dictaphone est une cassette dont les bobines tournent pendant l'enregistrement et la lecture, avec
+le temps et le niveau en dessous. `R` enregistre, `L` ouvre la liste, `Fn + Aa` donne toutes les touches.
 
 ### Métronome
 
@@ -174,7 +182,7 @@ effet. L'alarme d'un décompte le rallume aussi.
   <img src="documentation/screens/pomodoro.png" width="240" alt="Pomodoro">
 </p>
 
-Affichage en pixels (`MM:SS.CC` pour le chrono, `HH:MM:SS` après une heure et pour le compte à rebours, `MM:SS` pour le Pomodoro) dans la couleur de `zab-os`. `H` affiche l'aide, Esc revient au menu
+Affichage en pixels (`MM:SS.CC` pour le chrono, `HH:MM:SS` après une heure et pour le compte à rebours, `MM:SS` pour le Pomodoro) dans la couleur de `zab-os`. `Fn + Aa` affiche l'aide, Esc revient au menu
 sans arrêter le chronomètre ni le décompte.
 
 | Appli | Touches |
@@ -192,6 +200,11 @@ l'arrête. La durée du compte à rebours et le choix du Pomodoro sont retenus.
   <img src="documentation/screens/worldclock.png" width="240" alt="World Clock">&nbsp;&nbsp;&nbsp;&nbsp;
   <img src="documentation/screens/spirit-level.png" width="240" alt="Spirit Level">&nbsp;&nbsp;&nbsp;&nbsp;
   <img src="documentation/screens/sound-meter.png" width="240" alt="Sound Meter">
+</p>
+
+<p align="center">
+  <img src="documentation/screens/weather.png" width="240" alt="Weather : aujourd'hui">&nbsp;&nbsp;&nbsp;&nbsp;
+  <img src="documentation/screens/weather-2.png" width="240" alt="Weather : les jours suivants">
 </p>
 
 | Appli | Touches |
@@ -236,8 +249,12 @@ l'ordre d'envoi). Les noms des touches sont ceux de `TCL.json`. Codes tirés de
 
 ## Days Left (Clock)
 
+<p align="center">
+  <img src="documentation/screens/days-left.png" width="240" alt="Days Left">
+</p>
+
 Le nombre de jours avant chaque événement (gauche / droite pour changer). `L` ouvre la liste : `N` ajoute
-(nom, puis date JJ/MM/AAAA aux flèches ou aux chiffres), `D` supprime. `H` l'aide, `C` la couleur. Les
+(nom, puis date JJ/MM/AAAA aux flèches ou aux chiffres), `D` supprime. `Fn + Aa` l'aide, `C` la couleur. Les
 événements sont dans `/zab/config/zab-days.json` ; la date est prise sur Internet si l'horloge n'est pas
 à l'heure.
 
@@ -249,7 +266,7 @@ Le nombre de jours avant chaque événement (gauche / droite pour changer). `L` 
 
 Des sons calmes calculés en direct : bruits blanc, rose et brun, pluie, orage, vagues, vent, feu de camp,
 chauffage de voiture (Fan). Gauche / droite pour changer, `P` ou Espace pour la pause, haut / bas pour le
-volume, `T` pour l'arrêt automatique (15, 30, 60 ou 90 min), `C` / `V` pour le visualiseur, `H` l'aide.
+volume, `T` pour l'arrêt automatique (15, 30, 60 ou 90 min), `C` / `V` pour le visualiseur, `Fn + Aa` l'aide.
 
 ## Fireworks (Audio > Relaxation)
 
@@ -261,7 +278,7 @@ Un feu d’artifice au-dessus de la ville, avec son reflet dans l’eau : siffle
 calculés par le Cardputer. De temps en temps, trois jets d’étincelles jaillissent du sol, et éclats comme
 étincelles sont entourés d’un halo. Les fusées partent seules ; `Espace` en lance une, `J` les jets, `A` coupe l’automatique, les
 flèches règlent le volume et la luminosité, `B` mesure les performances (résultat dans
-`/zab/fireworks-bench.txt`), `H` affiche l’aide.
+`/zab/fireworks-bench.txt`), `Fn + Aa` affiche l’aide.
 
 ## Car Travel (Audio > Relaxation)
 
@@ -274,11 +291,11 @@ Un trajet en voiture à écouter, tiré au hasard : ville, campagne, route, auto
 retour en ville, environ trois quarts d'heure, et un nouveau départ à l'arrivée. Boîte 6 rapports,
 clignotant, voitures croisées, pluie, orage, vent, essuie-glaces. L'écran, façon GPS, montre la route et son décor
 (maisons en ville, arbres et carrefours à la campagne, panneaux sur l'autoroute, tunnels, rond-point vu
-de dessus), la prochaine manœuvre, la limite, la vitesse, le rapport et la distance restante. `O` les options (véhicule : berline, break, moto ou camion ; trafic de 0 à 15 voitures par km,
+de dessus), la prochaine manœuvre, la limite, la vitesse, le rapport et la distance restante. `Fn + Opt` les options (véhicule : berline, break, moto ou camion ; trafic de 0 à 15 voitures par km,
 météo, autoroute, route, campagne, ville), `L` le trajet prévu en frise, `S` les sons d'ambiance à cocher, `V` les volumes
 (0 à 20 par groupe de sons, chauffage compris ; `D` y remet les valeurs par défaut, ainsi que dans les options), `N` nouveau trajet, droite pour
 sauter au prochain événement, `P` pause, `M` arrêt automatique, `W` vent, `R` pluie, `T` orage
-et `X` ciel clair sur la prochaine étape, `fn` allume ou coupe le chauffage, `H` l'aide.
+et `X` ciel clair sur la prochaine étape, `fn` allume ou coupe le chauffage, `Fn + Aa` l'aide.
 
 De temps en temps un son d'ambiance passe, choisi selon le lieu (pompiers, travaux, passants, tramway,
 cloches, oiseaux, tracteur…) : jamais en tunnel, ni d'oiseaux sous la pluie. Ces sons sont lus dans
@@ -311,8 +328,7 @@ sans elle, on roule en début d’après-midi. Le réglage `Weather : Sunny` veu
 ## Assistant
 
 <p>
-  <img src="documentation/screens/pixel-aiassistant.png" width="240" alt="Pixel attend le mot d'appel">&nbsp;&nbsp;&nbsp;&nbsp;
-  <img src="documentation/screens/pixel-aiassistant2.png" width="240" alt="Pixel écoute">
+  <img src="documentation/screens/pixel-aiassistant.png" width="240" alt="Le visage de Pixel">
 </p>
 
 Un assistant vocal à visage expressif. Tout ce qui est écoute, réflexion et voix tourne sur le PC
@@ -343,6 +359,8 @@ Assistant (le décompte continue si on la quitte, et elle annonce la fin au reto
 Le visage joue aussi des animations à la demande (« fais un clin d'œil », « danse », « sois triste »,
 « montre-moi tes animations ») : une touche les arrête.
 
+Il explique aussi chaque application (« comment fonctionne la Sound Box ? », « comment ajouter des histoires ? ») : ce qu'elle fait, les fichiers qu'elle lit sur la carte SD et comment les personnaliser.
+
 `S` affiche la liste de ce qu'on peut lui demander. Il sait même roter et péter quand on le lui demande.
 
 Il joue aussi : pierre feuille ciseaux, devine le nombre, boule magique (« est-ce que je devrais… »),
@@ -371,7 +389,7 @@ sont annoncées au retour.
 
 Une longue réponse est dite dès les premières phrases : la suite arrive pendant qu'il parle. `R` l'arrête.
 
-`O` ouvre les options : la voix (Pixel, robot, géant, ogre, souris, lutin, hélium, fantôme), la vitesse de parole et le
+`Fn + Opt` ouvre les options : la voix (Pixel, robot, géant, ogre, souris, lutin, hélium, fantôme), la vitesse de parole et le
 caractère (normal, grognon, coach, pirate, majordome, dragueur, grossier, technique). « Pixel, sois grognon » ou
 « redeviens normal » font de même. Le caractère règle le ton des réponses rédigées par le modèle, et la voix si aucune
 n'est choisie ; les réponses toutes faites (minuteur, jeux, blagues) ne changent pas.
@@ -402,8 +420,7 @@ garde dans `/zab/config/zab-calendar.json` sur la carte.
 Au repos il vit sa vie : petites surprises, ennui si on l'oublie, joie au retour, un mot sur l'heure
 après 23 h, et le tournis si on le secoue.
 
-L'assistant écoute et répond en français, anglais, espagnol ou allemand selon la langue de zab-os ; en japonais, il
-parle encore français ([détails](assistant-server/README.md#langues)).
+L'assistant écoute et répond en français, anglais, espagnol, allemand ou japonais selon la langue de zab-os ([détails](assistant-server/README.md#langues)).
 
 L'assistant connaît la date et peut consulter la météo, Wikipédia et le web (DuckDuckGo) : ces
 questions-là sortent du réseau local.
@@ -433,8 +450,8 @@ t'y fier.
 
 **Calculator** : tape le calcul, Entrée le résout, avec priorités et parenthèses. `=` ou `+`
 additionne, `x` ou `*` multiplie, `[ ]` ou `( )` parenthèses, `^` puissance, `r` racine, `%` divise
-par 100 (`200*10%` = 20), `a` dernier résultat, `c` efface. `H` ouvre
-l'historique (haut / bas, Entrée reprend le calcul), `Fn + H` l'aide.
+par 100 (`200*10%` = 20), `a` dernier résultat, `c` efface. `Fn + Aa` ouvre
+l'historique (haut / bas, Entrée reprend le calcul), `Fn + Aa` l'aide.
 
 **Converter** : longueurs, masses, températures, volumes, vitesses, surfaces, données, durées et monnaies. La
 valeur tapée est montrée dans toutes les unités ; haut / bas choisit son unité, Entrée l'y fixe pour parcourir les résultats, gauche / droite change
@@ -451,10 +468,12 @@ les rafraîchit ; ils sont gardés dans
   <img src="documentation/screens/morse.png" width="240" alt="Morse">
 </p>
 
-Tape un message (lettres, chiffres, ponctuation), Entrée le joue : son, lampe à l'écran, LED RGB du
-Cardputer, caractère en cours avec ses points et traits. Del arrête. Flèches haut / bas : volume ;
-gauche / droite : vitesse (8 mots par minute au départ). `Fn` + ces touches tape `;` `.` `,` `/`.
-`Fn + S` son, `Fn + L` répétition, `Fn + G` LED, `Fn + C` efface, `Fn + H` aide. Son, répétition et
+Tape un message (lettres, chiffres, ponctuation) : il s'écrit sur la dernière ligne et ses points et
+traits se posent sur le ruban au centre. Entrée le joue : le ruban défile de droite à gauche, chaque
+symbole sonne en passant au repère, les couleurs de l'écran s'inversent pendant le bip et la LED RGB
+s'allume. Del arrête. Flèches haut / bas : volume ; gauche / droite : vitesse (8 mots par minute au
+départ). `Fn` + ces touches tape `;` `.` `,` `/`.
+`Fn + S` son, `Fn + L` répétition, `Fn + G` LED, `Fn + C` efface, `Fn + Aa` aide. Son, répétition et
 LED sont actifs à chaque lancement. La LED partageant l'alimentation du rétroéclairage, l'écran passe
 à pleine luminosité pendant la lecture, et elle ne s'allume pas écran éteint.
 
@@ -477,9 +496,9 @@ est estimé d'après la tension : il reste approximatif, surtout câble branché
 </p>
 
 Des notes en texte UTF-8 dans `/zab/notepad/`, à lire aussi sur le PC. Dans la liste : `N` nouvelle,
-Entrée ouvrir, `R` renommer, `D` supprimer, `H` aide. Dans une note, on tape directement ;
+Entrée ouvrir, `R` renommer, `D` supprimer, `Fn + Aa` aide. Dans une note, on tape directement ;
 `Fn` + `;` `.` `,` `/` déplace le curseur, `Fn` + `e r a c u` donne é è à ç ù, Esc revient à la
-liste (puis au menu), `Fn + H` affiche l'aide. La note s'enregistre en quittant et après quelques secondes sans
+liste (puis au menu), `Fn + Aa` affiche l'aide. La note s'enregistre en quittant et après quelques secondes sans
 frappe (`*` : pas encore enregistrée). Au-delà de 6000 caractères environ, édite-la sur le PC.
 
 ## QR Code
@@ -491,13 +510,12 @@ frappe (`*` : pas encore enregistrée). Au-delà de 6000 caractères environ, é
 Affiche un code à scanner avec un téléphone : un texte ou un lien tapé au clavier (150 caractères,
 les 20 derniers sont gardés dans `/zab/config/zab-qr.json`), ou l'accès à un Wi-Fi enregistré. Pour un
 Wi-Fi le code PIN est redemandé, car qui scanne obtient le mot de passe. `D` supprime un texte
-enregistré, `H` l'aide (`Fn + H` pendant la saisie).
+enregistré, `Fn + Aa` l'aide (`Fn + Aa` pendant la saisie).
 
 ## Dice (Game)
 
 <p>
-  <img src="documentation/screens/dice.png" width="240" alt="Dice">&nbsp;&nbsp;&nbsp;&nbsp;
-  <img src="documentation/screens/dice-2.png" width="240" alt="Dice, quatrième dé">
+  <img src="documentation/screens/dice.png" width="240" alt="Dice">
 </p>
 
 De 1 à 6 dés (haut / bas), Entrée ou Espace pour lancer. Chaque dé tourne en 3D, ralentit, affiche sa
@@ -525,7 +543,7 @@ Chaque jeu affiche ses règles puis démarre avec Entrée ; `Del` ou `Esc` revie
 
 | Jeu | Principe |
 |---|---|
-| PassBomb | Une mèche de durée secrète brûle, on se passe le Cardputer. `O` règle la durée minimale et maximale (20 s à 2 min 30). Pendant la partie : haut / bas le volume, gauche / droite la luminosité, `Opt` l'écran, `H` l'aide. |
+| PassBomb | Une mèche de durée secrète brûle, on se passe le Cardputer. `Fn + Opt` règle la durée minimale et maximale (20 s à 2 min 30). Pendant la partie : haut / bas le volume, gauche / droite la luminosité, `Opt` l'écran, `Fn + Aa` l'aide. |
 | Marble Maze | On incline pour mener la bille à la case en damier, sans tomber dans les trous. Labyrinthe tiré au hasard, toujours faisable. |
 | Tightrope | On incline à gauche ou à droite pour garder le funambule debout malgré le vent. Meilleur temps gardé. |
 | Brick Breaker | Casse-briques en 10 niveaux : `Ctrl` ou flèche gauche, `Espace` ou flèche droite, ou en inclinant. 3 balles. Des bonus tombent : **G** glue (la balle colle à la raquette, seule `Entrée` la relance), **M** mitraillette (10 tirs avec `Entrée`), **I** gauche et droite inversées, **B** trois balles. |
@@ -551,7 +569,7 @@ canard ou cochon, au choix avec les flèches). La boîte à meuh lit `/zab/moobo
 Le Cardputer comme manette de jeu, en USB ou en Bluetooth (`ZAB Input`) : 52 touches font 52 boutons,
 `;` `.` `,` `/` font la croix, et pencher l'appareil bouge le stick (`Fn + T` pour l'arrêter, `Fn + C`
 pour recentrer). L'écran montre le numéro des boutons enfoncés, à reporter dans le jeu. `Fn + Opt`
-éteint ou rallume l'écran (on peut jouer écran éteint), `Fn + H` l'aide, `Fn + Esc` redémarre. Les jeux qui n'acceptent qu'une manette Xbox
+éteint ou rallume l'écran (on peut jouer écran éteint), `Fn + Aa` l'aide, `Fn + Esc` redémarre. Les jeux qui n'acceptent qu'une manette Xbox
 demandent une correspondance (Steam par exemple).
 
 ## ShortCut (Tools > PC)
@@ -563,7 +581,7 @@ demandent une correspondance (Steam par exemple).
 Des raccourcis pour le PC, en USB ou en Bluetooth (`ZAB Input`) : lecture / pause (`Espace`), piste
 précédente et suivante (`,` `/`), volume (`;` `.`), son coupé (`M`), micro (`K`, Win+Alt+K, selon les
 applications), micro Teams (`T`), verrouillage (`L`), bureau (`D`), capture (`S`), diapos (`[` `]` ou
-Entrée). `H` l'aide, `C` la couleur, `P` oublie les appairages, `Opt` éteint l'écran, `Esc` redémarre.
+Entrée). `Fn + Aa` l'aide, `C` la couleur, `P` oublie les appairages, `Opt` éteint l'écran, `Esc` redémarre.
 
 ## Air Mouse
 
@@ -604,7 +622,7 @@ sur la touche soit celui qui sort ; le choix est retenu.
 | Fn + Del | Suppr |
 | Fn + e r a c u | é è à ç ù (disposition FR) |
 | Fn + Opt | éteint l'écran |
-| Fn + H | aide |
+| Fn + Aa | aide |
 
 `Fn + Esc` quitte : le Cardputer redémarre. L'écran n'affiche pas ce qui est tapé. Tant que
 l'application attend en Bluetooth, n'importe quel appareil proche peut s'appairer et recevoir ce que
@@ -618,14 +636,14 @@ tu tapes : vérifie que c'est bien le tien qui affiche la connexion.
 
 Une touche, un son : lettres, chiffres, flèches gauche et droite, Espace, Del, Tab, ponctuation, Ctrl, Alt, Opt, Fn et
 Aa. Une touche coupe le son en cours et lance le sien (la même le reprend au début). `Entrée` arrête le son, ou en joue un au hasard s'il n'y en a pas, les flèches haut et
-bas règlent le volume, `H` liste les sons et Esc revient au menu. Ici, Opt joue un son au lieu d'éteindre l'écran.
+bas règlent le volume, `Fn + Aa` liste les sons et Esc revient au menu. Ici, Opt joue un son au lieu d'éteindre l'écran.
 
 Les sons sont les WAV (PCM 16 bits) de `/zab/soundbox/`. Le début du nom donne la touche : le
 caractère (`a - Police siren.wav`) ou un nom suivi de ` - ` : `space`, `left`, `right`,
 `del`, `tab`, `minus`, `plus`, `lbracket`, `rbracket`, `backslash`, `quote`, `ctrl`, `alt`, `opt`,
-`fn`, `aa`. `H`, `;`, `.`, Entrée et `` ` `` gardent leur rôle.
+`fn`, `aa`. `;`, `.`, Entrée et `` ` `` gardent leur rôle. `Fn + Aa` ouvre l'aide et coupe le son (`Fn` et `Aa` ont aussi le leur).
 
-Les 51 sons fournis, dans `sdcard/zab/soundbox/`, sont fabriqués par synthèse par `tools/make_sounds.py`.
+Les 52 sons fournis, dans `sdcard/zab/soundbox/`, sont fabriqués par synthèse par `tools/make_sounds.py`.
 Copie les fichiers `.wav` dans `/zab/soundbox/` (mode USB ou Wi-Fi Transfer) ; remplace ou ajoute
 les tiens à ta guise.
 
@@ -661,6 +679,11 @@ et des visualiseurs audio arc-en-ciel.
 
 ## Wallpaper
 
+<p align="center">
+  <img src="documentation/screens/wallpaper.png" width="240" alt="Wallpaper">&nbsp;&nbsp;&nbsp;&nbsp;
+  <img src="documentation/screens/language.png" width="240" alt="Choix de la langue">
+</p>
+
 `System > Wallpaper` choisit le fond affiché derrière les tuiles du menu : aucun, nuit, coucher de soleil,
 montagnes, grille néon, océan, forêt, ville, manga, course ou heavy metal. `Gauche` / `Droite` pour prévisualiser, `Entrée` pour
 garder, `Del` pour annuler.
@@ -672,6 +695,10 @@ avant de quitter. Esc redémarre le Cardputer, et il est refusé tant que le PC 
 modeste (USB 1.1, carte lue en SPI).
 
 ## Wi-Fi Setup
+
+<p align="center">
+  <img src="documentation/screens/wifi-setup.png" width="240" alt="Wi-Fi Setup">
+</p>
 
 Les titres prennent la couleur de `zab-os`. Del revient d'un écran, Esc revient au menu principal
 (Fn+Esc tape le caractère `` ` `` dans un mot de passe).

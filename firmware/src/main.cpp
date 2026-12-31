@@ -163,13 +163,13 @@ void chooseWallpaper() {
         for (char c : keys.word) {
             if (c == ',' || c == ';') selected = (selected + Wallpaper::COUNT - 1) % Wallpaper::COUNT;
             else if (c == '/' || c == '.') selected = (selected + 1) % Wallpaper::COUNT;
-            else if (c == 'h' || c == 'H') {
+            else if (c == CardputerWifi::HELP_KEY) {
                 static const char* const LINES[] = {"Left / Right : Choose", "Enter : OK", "Del : Go back"};
                 Player::drawHelp(LINES, sizeof(LINES) / sizeof(LINES[0]), 0);
                 for (bool open = true; open; delay(10)) {
                     const CardputerWifi::Keys more = CardputerWifi::readKeys();
                     if (more.del || more.esc) open = false;
-                    for (char k : more.word) open = open && k != 'h' && k != 'H';
+                    for (char k : more.word) open = open && k != CardputerWifi::HELP_KEY;
                 }
             } else {
                 continue;
@@ -426,6 +426,31 @@ void drawBrightnessLine() {
     });
 }
 
+// Transparence des tuiles, de 0 (pleines) a 100 % (le fond seul), reglee avec [ et ]
+int fade() {
+    static int value = -1;
+    if (value < 0) value = constrain(Config::getInt("iconfade", 0), 0, 100);
+    return value;
+}
+
+int fadeWanted = -1;
+
+int transparency() { return fadeWanted >= 0 ? fadeWanted : fade(); }
+
+// Prend aussi la place du nom, un instant
+void drawTransparencyLine() {
+    CardputerWifi::buffered(0, NAME_Y, 240, 135 - NAME_Y, [&]() {
+        auto& lcd = CardputerWifi::gfx();
+        const int top = NAME_Y + CardputerWifi::dy();
+        Wallpaper::paint(lcd, NAME_Y, 135 - NAME_Y, top);
+        lcd.setTextColor(WHITE);
+        lcd.drawString(tr("Transparency"), 24, top + 2);
+        lcd.drawRightString(String(transparency()) + " %", 216, top + 2);
+        lcd.fillRect(120, top + 6, 56, 7, 0x3186);
+        lcd.fillRect(120, top + 6, transparency() * 56 / 100, 7, Player::color());
+    });
+}
+
 // Aide du menu, jusqu'a H, Del ou Esc
 void showHelp() {
     static const char* const LINES[] = {
@@ -435,6 +460,7 @@ void showHelp() {
         "Up : Go back",
         "Del : Go back",
         "- / = : Brightness",
+        "[ / ] : Icon transparency",
         "C : Change the color",
         "G0 : Screenshot",
         "Esc : First level",
@@ -444,11 +470,39 @@ void showHelp() {
         const CardputerWifi::Keys keys = CardputerWifi::readKeys();
         if (keys.del) return;
         for (char c : keys.word) {
-            if (c == 'h' || c == 'H' || Player::isEscape(c)) return;
+            if (c == CardputerWifi::HELP_KEY || Player::isEscape(c)) return;
             Player::scrollHelp(c);
         }
         delay(10);
     }
+}
+
+// Melange l'image des tuiles avec le fond seul, par tranches pour menager la memoire
+void blendTiles(M5Canvas& tiles) {
+    const int clear = (transparency() * 32 + 50) / 100;  // de 0 (tuile) a 32 (fond)
+    if (!clear) return;
+    constexpr int SLICE = 17;
+    M5Canvas back(&M5Cardputer.Display);
+    back.setColorDepth(16);
+    if (!back.createSprite(240, SLICE)) return;
+    uint16_t* front = static_cast<uint16_t*>(tiles.getBuffer());
+    const uint16_t* behind = static_cast<const uint16_t*>(back.getBuffer());
+    for (int top = 0; top < BAND_H; top += SLICE) {
+        const int rows = min(SLICE, BAND_H - top);
+        Wallpaper::paint(back, BAND_Y + top, rows, 0);
+        for (int i = 0; i < 240 * rows; i++) {
+            uint16_t& pixel = front[top * 240 + i];
+            if (pixel == behind[i]) continue;
+            // Octets inverses dans l'image. Les trois couleurs sont ecartees dans 32 bits (V en haut,
+            // R et B en bas) : chacune a la place de grandir sans deborder sur sa voisine
+            uint32_t a = __builtin_bswap16(pixel), b = __builtin_bswap16(behind[i]);
+            a = (a | a << 16) & 0x07E0F81F;
+            b = (b | b << 16) & 0x07E0F81F;
+            const uint32_t mixed = ((a * (32 - clear) + b * clear) >> 5) & 0x07E0F81F;
+            pixel = __builtin_bswap16(uint16_t(mixed | mixed >> 16));
+        }
+    }
+    back.deleteSprite();
 }
 
 // Dessine dans une image puis l'affiche d'un coup, pour ne pas scintiller. Elle
@@ -466,6 +520,7 @@ void showTiles(int step) {
     for (int frame = step ? 1 : FRAMES; frame <= FRAMES; frame++) {
         const int left = FRAMES - frame;
         drawTiles(canvas, 0, step * PITCH * left * left / (FRAMES * FRAMES));
+        blendTiles(canvas);
         canvas.pushSprite(0, BAND_Y);
         if (step) delay(12);
     }
@@ -719,12 +774,19 @@ void loop() {
             drawBrightnessLine();
             shownUntil = millis() + 1200;
         }
+        if (c == '[' || c == ']') {
+            fadeWanted = constrain(transparency() + (c == ']' ? 10 : -10), 0, 100);
+            Config::set("iconfade", fadeWanted);
+            showTiles(0);
+            drawTransparencyLine();
+            shownUntil = millis() + 1200;
+        }
         if (c == 'c' || c == 'C') {
             Player::stepColor();
             drawMenu();
             shownUntil = 0;
         }
-        if (c == 'h' || c == 'H') {
+        if (c == CardputerWifi::HELP_KEY) {
             showHelp();
             redraw = true;
             return;

@@ -76,7 +76,7 @@ Volumes back to default|Volumes d'origine|Volúmenes iniciales|Lautstärken zur�
 Keep at least one road type|Gardez au moins un type de route|Deja al menos un tipo de vía|Mindestens ein Straßentyp|道路を1種類は残してください
 Coming up|À venir|Sigue|Gleich|次の予定
 Car Travel|Voyage voiture|Viaje en coche|Autofahrt|ドライブ
-O : Options|O : Options|O : Opciones|O : Optionen|O : 設定
+Fn + Opt : Options|Fn + Opt : Options|Fn + Opt : Opciones|Fn + Opt : Optionen|Fn + Opt : 設定
 L : Trip list|L : Liste du trajet|L : Lista del trayecto|L : Fahrtenliste|L : 旅程リスト
 In list : Up / Down select a line|Liste : Haut / Bas, choisir|Lista : Arriba / Abajo, elegir|Liste : Hoch / Runter wählen|一覧 : Up / Down で行を選ぶ
 In list : D delete, I insert|Liste : D effacer, I insérer|Lista : D borrar, I insertar|Liste : D löschen, I einfügen|一覧 : D 削除、I 挿入

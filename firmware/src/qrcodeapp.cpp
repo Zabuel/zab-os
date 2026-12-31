@@ -67,7 +67,7 @@ void drawHelpScreen() {
         "Enter : Open / Show",
         "D : Delete a saved text",
         "Typing : Enter shows the code",
-        "Typing : Fn + H help",
+        "Typing : Fn + Aa help",
         "Scan it with a phone camera",
         "Wi-Fi codes ask for the PIN",
         tr("Del : Back"),
@@ -84,7 +84,7 @@ Next help() {
         if (keys.del) return Next::Back;
         for (char c : keys.word) {
             if (isEscape(c)) return Next::Menu;
-            if (c == 'h' || c == 'H') return Next::Back;
+            if (c == CardputerWifi::HELP_KEY) return Next::Back;
             scrollHelp(c);
         }
         delay(10);
@@ -112,7 +112,7 @@ Next showCode(const String& content, const String& label) {
         if (keys.del || keys.enter) return Next::Back;
         for (char c : keys.word) {
             if (isEscape(c)) return Next::Menu;
-            if (c == 'h' || c == 'H') {
+            if (c == CardputerWifi::HELP_KEY) {
                 if (help() == Next::Menu) return Next::Menu;
                 redraw = true;
             }
@@ -153,9 +153,9 @@ Next typeText(String& text) {
             redraw = true;
         }
         for (char c : keys.word) {
-            if (fn && (c == 'h' || c == 'H')) {
+            if (fn && (c == CardputerWifi::HELP_KEY)) {
                 if (help() == Next::Menu) return Next::Menu;
-            } else if (text.length() < MAX_TEXT) {
+            } else if (c >= ' ' && text.length() < MAX_TEXT) {
                 text += c;
             }
             redraw = true;
@@ -260,7 +260,7 @@ void runQrCode() {
             if (c == ';' || c == '.') {
                 selected = (selected + (c == ';' ? count - 1 : 1)) % count;
                 redraw = true;
-            } else if (c == 'h' || c == 'H') {
+            } else if (c == CardputerWifi::HELP_KEY) {
                 next = help();
                 redraw = true;
             } else if ((c == 'd' || c == 'D') && selected >= 2) {

@@ -41,13 +41,13 @@ L'assistant suit la langue choisie sur le Cardputer (Settings > Language), envoy
 | Français | français |
 | Español | espagnol (`Pixel, pon un temporizador de 5 minutos`), avec la voix `es_ES-davefx-medium` |
 | Deutsch | allemand (`Pixel, stell einen Timer auf 5 Minuten`), avec la voix `de_DE-thorsten-medium` |
-| 日本語 | français, pour l'instant |
+| 日本語 | japonais (`ピクセル、5分のタイマーをセットして`), avec la voix `ja_JP-kokoro-medium` ; pas de programme télé |
 
 Sans la voix d'une langue, l'assistant répond en français. Pour installer celles de l'espagnol et de
-l'allemand : relancer `install.bat` et répondre `o`.
+l'allemand (ou du japonais) : relancer `install.bat` et répondre `o`.
 
-En anglais, espagnol et allemand, le programme télé n'est pas proposé (le guide est celui de la TNT française) et
-les histoires du dossier sont celles de `stories/en/`, `es/` ou `de/` ; sans elles, le modèle en invente.
+En anglais, espagnol, allemand et japonais, le programme télé n'est pas proposé (le guide est celui de la TNT française) et
+les histoires du dossier sont celles de `stories/en/`, `es/`, `de/` ou `ja/` ; sans elles, le modèle en invente.
 
 Les mots reconnus et les phrases sont dans `lang/<langue>/`, un module par skill. Pour vérifier :
 

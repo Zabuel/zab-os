@@ -98,7 +98,7 @@ void drawHelpScreen() {
         "List : Enter shows it",
         "Date : Left / Right field",
         "Date : Up / Down or digits",
-        "Name : Fn + H help",
+        "Name : Fn + Aa help",
         "C : Change the color",
         "Del : Back",
         "Esc : Return to menu",
@@ -114,7 +114,7 @@ Next help() {
         if (keys.del) return Next::Back;
         for (char c : keys.word) {
             if (isEscape(c)) return Next::Menu;
-            if (c == 'h' || c == 'H') return Next::Back;
+            if (c == CardputerWifi::HELP_KEY) return Next::Back;
             scrollHelp(c);
         }
         delay(10);
@@ -199,9 +199,9 @@ Next typeName(String& name) {
             redraw = true;
         }
         for (char c : keys.word) {
-            if (fn && (c == 'h' || c == 'H')) {
+            if (fn && (c == CardputerWifi::HELP_KEY)) {
                 if (help() == Next::Menu) return Next::Menu;
-            } else if (name.length() < MAX_NAME) {
+            } else if (c >= ' ' && name.length() < MAX_NAME) {
                 name += c;
             }
             redraw = true;
@@ -275,7 +275,7 @@ Next typeDate(Event& e) {
                     typed = 0;
                     if (field < 2) field++;
                 }
-            } else if (c == 'h' || c == 'H') {
+            } else if (c == CardputerWifi::HELP_KEY) {
                 if (help() == Next::Menu) return Next::Menu;
             }
             redraw = true;
@@ -367,7 +367,7 @@ Next list(std::vector<Event>& events, int& shown) {
                 saveEvents(events);
                 redraw = true;
                 break;
-            } else if (c == 'h' || c == 'H') {
+            } else if (c == CardputerWifi::HELP_KEY) {
                 if (help() == Next::Menu) return Next::Menu;
                 redraw = true;
             }
@@ -406,7 +406,7 @@ void runDaysLeft() {
             } else if (c == 'l' || c == 'L') {
                 next = list(events, shown);
                 redraw = true;
-            } else if (c == 'h' || c == 'H') {
+            } else if (c == CardputerWifi::HELP_KEY) {
                 next = help();
                 redraw = true;
             } else if (c == 'c' || c == 'C') {

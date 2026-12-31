@@ -211,7 +211,7 @@ void loopUi() {
         bool closeHelp = help && keys.del;
         for (char c : keys.word) {
             if (isEscape(c)) return;
-            if (c == 'h' || c == 'H') {
+            if (c == CardputerWifi::HELP_KEY) {
                 if (help) {
                     closeHelp = true;
                 } else {
@@ -275,7 +275,7 @@ void loopUi() {
                 overlayUntil = 0;
                 redraw = true;
             }
-            if (!overlayUntil && now - lastFrame >= 40) {
+            if (!overlayUntil && now - lastFrame >= 20) {
                 lastFrame = now;
                 if (redraw) {
                     redraw = false;

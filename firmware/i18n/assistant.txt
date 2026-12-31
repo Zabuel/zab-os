@@ -1,52 +1,52 @@
 # Assistant : en anglais, espagnol et allemand il parle la langue choisie ; en japonais, encore francais
-Say : Set a 5 minute timer|Dites : Minuteur 5 minutes|Di : Temporizador de 5 minutos|Sag : Timer auf 5 Minuten|言う : Minuteur 5 minutes
-Say : Go to sleep|Dites : Dors|Di : Duérmete|Sag : Schlaf ein|言う : Dors
-Say : Open the metronome|Dites : Ouvre le metronome|Di : Abre el metrónomo|Sag : Öffne das Metronom|言う : Ouvre le metronome
-Say : Wake me up at 7|Dites : Reveille-moi a 7 h|Di : Despiértame a las 7|Sag : Weck mich um 7 Uhr|言う : Reveille-moi a 7 h
-Say : Show your animations|Dites : Fais tes animations|Di : Muestra tus animaciones|Sag : Zeig deine Animationen|言う : Fais tes animations
-Say : What can you do|Dites : Que sais-tu faire|Di : Qué sabes hacer|Sag : Was kannst du|言う : Que sais-tu faire
-Timer : Set a 5 minute timer|Minuterie : Minuteur 5 minutes|Timer : Temporizador de 5 minutos|Timer : Timer auf 5 Minuten|タイマー : Minuteur 5 minutes
-Game : Rock paper scissors|Jeu : Chifoumi|Juego : Piedra papel o tijera|Spiel : Schere Stein Papier|ゲーム : Chifoumi
-Game : Guess the number|Jeu : Devine le nombre|Juego : Adivina el número|Spiel : Zahlenraten|ゲーム : Devine le nombre
-8 ball : Should I...|Boule 8 : Est-ce que je devrais|Bola 8 : Debería...|8er-Ball : Soll ich...|8ボール : Est-ce que je devrais
-Dice : Roll a die|Dés : Lance un de|Dado : Tira un dado|Würfel : Würfle|サイコロ : Lance un de
-Coin : Heads or tails|Pièce : Pile ou face|Moneda : Cara o cruz|Münze : Kopf oder Zahl|コイン : Pile ou face
-Joke : Tell me a joke|Blague : La blague du jour|Chiste : Cuéntame un chiste|Witz : Erzähl einen Witz|冗談 : La blague du jour
-Horoscope : My horoscope|Horoscope : Mon horoscope|Horóscopo : Mi horóscopo|Horoskop : Mein Horoskop|占い : Mon horoscope
-Faces : Show your animations|Mines : Fais tes animations|Caras : Muestra tus animaciones|Mimik : Zeig deine Animationen|表情 : Fais tes animations
-Noises : Burp, fart|Bruits : Fais un rot, un pet|Ruidos : Eructa|Laute : Rülps|音まね : Fais un rot, un pet
-Reminder : Remind me at 7 pm|Rappel : Rappelle-moi a 19 h|Aviso : Recuérdame a las 7|Wecken : Erinnere mich um 19 Uhr|通知 : Rappelle-moi a 19 h
-Shopping : Add milk to the list|Liste : Ajoute du lait a la liste|Lista : Añade leche a la lista|Liste : Setz Milch auf die Liste|買物 : Ajoute du lait a la liste
-Translate : Translate hello to Greek|Traduire : Traduis merci en grec|Traducir : Traduce hola al griego|Dolmet. : Wie heißt hallo auf Latein|翻訳 : Traduis merci en grec
-Pomodoro : Start a pomodoro|Pomodoro : Lance un pomodoro|Pomodoro : Inicia un pomodoro|Pomodoro : Starte einen Pomodoro|ポモドーロ : Lance un pomodoro
-Sleep : Go to sleep|Dodo : Dors|Dormir : Duérmete|Schlaf : Schlaf ein|おやすみ : Dors
-Note : Note that...|Note : Note que...|Nota : Anota que...|Notiz : Notiere, dass...|メモ : Note que...
-Memory : Remember that...|Mémoire : Retiens que...|Memoria : Recuerda que...|Merken : Merk dir, dass...|記憶 : Retiens que...
-Find : Where is the car|Chercher : Ou est la voiture|Buscar : Dónde está el coche|Finden : Wo ist das Auto|探す : Ou est la voiture
-Briefing : My briefing|Briefing : Fais le briefing|Resumen : Dame el resumen|Briefing : Mein Briefing|まとめ : Fais le briefing
-Settings : Speak more quietly|Réglage : Parle moins fort|Ajustes : Habla más bajo|Setup : Sprich leiser|設定 : Parle moins fort
-Apps : Open the metronome|Applis : Ouvre le metronome|Apps : Abre el metrónomo|Apps : Öffne das Metronom|アプリ : Ouvre le metronome
-Math : 15 percent of 80|Calcul : 15 pour cent de 80|Cálculo : 15 por ciento de 80|Rechnen : 15 Prozent von 80|計算 : 15 pour cent de 80
-Story : Tell me a story|Histoire : Raconte une histoire|Cuento : Cuéntame un cuento|Story : Erzähl eine Geschichte|お話 : Raconte une histoire
-Alarm : Wake me up at 7|Réveil : Reveille-moi a 7 h|Alarma : Despiértame a las 7|Wecker : Weck mich um 7 Uhr|目覚まし : Reveille-moi a 7 h
-Sounds : Play rain 20 minutes|Sons : Mets la pluie 20 minutes|Sonidos : Pon la lluvia 20 minutos|Klang : Spiel 20 Minuten Regen|音 : Mets la pluie 20 minutes
-Sounds : What sounds ?|Sons : Quoi pour dormir ?|Sonidos : Qué sonidos tienes ?|Klang : Welche Klänge gibt es ?|音 : Quoi pour dormir ?
-Breathe : Breathing exercise|Souffle : Exercice de respiration|Respirar : Ejercicio de respiración|Atmen : Atemübung|呼吸 : Exercice de respiration
-Calendar : What's on tomorrow ?|Agenda : Qu'ai-je demain ?|Agenda : Qué tengo mañana ?|Termine : Was habe ich morgen ?|予定 : Qu'ai-je demain ?
-Birthday : Remember a birthday...|Anniv : Retiens l'anniversaire...|Cumple : Recuerda el cumpleaños...|Datum : Merk dir den Geburtstag...|誕生日 : Retiens l'anniversaire...
-Notes : Read my notes|Notes : Lis mes notes|Notas : Lee mis notas|Notizen : Lies meine Notizen|メモ : Lis mes notes
-Interpreter : French interpreter|Interprète : Interprete anglais|Intérprete : Intérprete francés|Dolmetsch : Sei Dolmetscher|通訳 : Interprete anglais
-Voice : Talk like a robot|Voix : Parle comme un robot|Voz : Habla como un robot|Stimme : Sprich wie ein Roboter|声 : Parle comme un robot
-Voice : Normal voice|Voix : Voix normale|Voz : Voz normal|Stimme : Normale Stimme|声 : Voix normale
-Fun : Compliment me, roast me|Fun : Compliment ou clash|Humor : Dime un cumplido|Spaß : Mach mir ein Kompliment|遊び : Compliment ou clash
-Weather : How's the weather|Météo : Quelle meteo|Tiempo : Qué tiempo hace|Wetter : Wie ist das Wetter|天気 : Quelle meteo
-Wikipedia : Who is...|Wikipédia : Qui est...|Wikipedia : Quién es...|Wikipedia : Wer ist...|Wikipedia : Qui est...
-Web : Search the internet|Web : Cherche sur internet|Web : Busca en internet|Web : Such im Internet|Web : Cherche sur internet
-News : The news|Actus : Les actualites|Noticias : Las noticias|News : Die Nachrichten|ニュース : Les actualites
-All : What can you do|Tout : Que sais-tu faire|Todo : Qué sabes hacer|Alles : Was kannst du|全部 : Que sais-tu faire
+Say : Set a 5 minute timer|Dites : Minuteur 5 minutes|Di : Temporizador de 5 minutos|Sag : Timer auf 5 Minuten|言う : 5分タイマー
+Say : Go to sleep|Dites : Dors|Di : Duérmete|Sag : Schlaf ein|言う : おやすみ
+Say : Open the metronome|Dites : Ouvre le metronome|Di : Abre el metrónomo|Sag : Öffne das Metronom|言う : メトロノームを開いて
+Say : Wake me up at 7|Dites : Reveille-moi a 7 h|Di : Despiértame a las 7|Sag : Weck mich um 7 Uhr|言う : 7時に起こして
+Say : Show your animations|Dites : Fais tes animations|Di : Muestra tus animaciones|Sag : Zeig deine Animationen|言う : アニメーションを見せて
+Say : What can you do|Dites : Que sais-tu faire|Di : Qué sabes hacer|Sag : Was kannst du|言う : 何ができる
+Timer : Set a 5 minute timer|Minuterie : Minuteur 5 minutes|Timer : Temporizador de 5 minutos|Timer : Timer auf 5 Minuten|タイマー : 5分タイマー
+Game : Rock paper scissors|Jeu : Chifoumi|Juego : Piedra papel o tijera|Spiel : Schere Stein Papier|ゲーム : じゃんけん
+Game : Guess the number|Jeu : Devine le nombre|Juego : Adivina el número|Spiel : Zahlenraten|ゲーム : 数当て
+8 ball : Should I...|Boule 8 : Est-ce que je devrais|Bola 8 : Debería...|8er-Ball : Soll ich...|8ボール : 食べるべき？
+Dice : Roll a die|Dés : Lance un de|Dado : Tira un dado|Würfel : Würfle|サイコロ : サイコロを振って
+Coin : Heads or tails|Pièce : Pile ou face|Moneda : Cara o cruz|Münze : Kopf oder Zahl|コイン : 表か裏
+Joke : Tell me a joke|Blague : La blague du jour|Chiste : Cuéntame un chiste|Witz : Erzähl einen Witz|冗談 : 冗談を言って
+Horoscope : My horoscope|Horoscope : Mon horoscope|Horóscopo : Mi horóscopo|Horoskop : Mein Horoskop|占い : 星占い
+Faces : Show your animations|Mines : Fais tes animations|Caras : Muestra tus animaciones|Mimik : Zeig deine Animationen|表情 : 変顔して
+Noises : Burp, fart|Bruits : Fais un rot, un pet|Ruidos : Eructa|Laute : Rülps|音まね : げっぷして
+Reminder : Remind me at 7 pm|Rappel : Rappelle-moi a 19 h|Aviso : Recuérdame a las 7|Wecken : Erinnere mich um 19 Uhr|通知 : 7時に思い出させて
+Shopping : Add milk to the list|Liste : Ajoute du lait a la liste|Lista : Añade leche a la lista|Liste : Setz Milch auf die Liste|買物 : 牛乳をリストに追加
+Translate : Translate hello to Greek|Traduire : Traduis merci en grec|Traducir : Traduce hola al griego|Dolmet. : Wie heißt hallo auf Latein|翻訳 : 水は英語で何
+Pomodoro : Start a pomodoro|Pomodoro : Lance un pomodoro|Pomodoro : Inicia un pomodoro|Pomodoro : Starte einen Pomodoro|ポモドーロ : ポモドーロ開始
+Sleep : Go to sleep|Dodo : Dors|Dormir : Duérmete|Schlaf : Schlaf ein|おやすみ : おやすみ
+Note : Note that...|Note : Note que...|Nota : Anota que...|Notiz : Notiere, dass...|メモ : ...とメモして
+Memory : Remember that...|Mémoire : Retiens que...|Memoria : Recuerda que...|Merken : Merk dir, dass...|記憶 : ...と覚えて
+Find : Where is the car|Chercher : Ou est la voiture|Buscar : Dónde está el coche|Finden : Wo ist das Auto|探す : 車はどこ
+Briefing : My briefing|Briefing : Fais le briefing|Resumen : Dame el resumen|Briefing : Mein Briefing|まとめ : 今日のまとめ
+Settings : Speak more quietly|Réglage : Parle moins fort|Ajustes : Habla más bajo|Setup : Sprich leiser|設定 : 小さい声で話して
+Apps : Open the metronome|Applis : Ouvre le metronome|Apps : Abre el metrónomo|Apps : Öffne das Metronom|アプリ : メトロノームを開いて
+Math : 15 percent of 80|Calcul : 15 pour cent de 80|Cálculo : 15 por ciento de 80|Rechnen : 15 Prozent von 80|計算 : 80の15パーセント
+Story : Tell me a story|Histoire : Raconte une histoire|Cuento : Cuéntame un cuento|Story : Erzähl eine Geschichte|お話 : お話を聞かせて
+Alarm : Wake me up at 7|Réveil : Reveille-moi a 7 h|Alarma : Despiértame a las 7|Wecker : Weck mich um 7 Uhr|目覚まし : 7時に起こして
+Sounds : Play rain 20 minutes|Sons : Mets la pluie 20 minutes|Sonidos : Pon la lluvia 20 minutos|Klang : Spiel 20 Minuten Regen|音 : 雨の音を20分流して
+Sounds : What sounds ?|Sons : Quoi pour dormir ?|Sonidos : Qué sonidos tienes ?|Klang : Welche Klänge gibt es ?|音 : どんな音がある
+Breathe : Breathing exercise|Souffle : Exercice de respiration|Respirar : Ejercicio de respiración|Atmen : Atemübung|呼吸 : 深呼吸したい
+Calendar : What's on tomorrow ?|Agenda : Qu'ai-je demain ?|Agenda : Qué tengo mañana ?|Termine : Was habe ich morgen ?|予定 : 明日の予定は
+Birthday : Remember a birthday...|Anniv : Retiens l'anniversaire...|Cumple : Recuerda el cumpleaños...|Datum : Merk dir den Geburtstag...|誕生日 : 誕生日を覚えて...
+Notes : Read my notes|Notes : Lis mes notes|Notas : Lee mis notas|Notizen : Lies meine Notizen|メモ : メモを読んで
+Interpreter : French interpreter|Interprète : Interprete anglais|Intérprete : Intérprete francés|Dolmetsch : Sei Dolmetscher|通訳 : 英語の通訳して
+Voice : Talk like a robot|Voix : Parle comme un robot|Voz : Habla como un robot|Stimme : Sprich wie ein Roboter|声 : ロボットの声で話して
+Voice : Normal voice|Voix : Voix normale|Voz : Voz normal|Stimme : Normale Stimme|声 : 普通の声にして
+Fun : Compliment me, roast me|Fun : Compliment ou clash|Humor : Dime un cumplido|Spaß : Mach mir ein Kompliment|遊び : ほめて
+Weather : How's the weather|Météo : Quelle meteo|Tiempo : Qué tiempo hace|Wetter : Wie ist das Wetter|天気 : 天気はどう
+Wikipedia : Who is...|Wikipédia : Qui est...|Wikipedia : Quién es...|Wikipedia : Wer ist...|Wikipedia : ...って誰
+Web : Search the internet|Web : Cherche sur internet|Web : Busca en internet|Web : Such im Internet|Web : ネットで調べて
+News : The news|Actus : Les actualites|Noticias : Las noticias|News : Die Nachrichten|ニュース : 今日のニュース
+All : What can you do|Tout : Que sais-tu faire|Todo : Qué sabes hacer|Alles : Was kannst du|全部 : 何ができる
 R (hold) : Talk|R (maintenu) : Parler|R (mantener) : Hablar|R (halten) : Sprechen|R (長押し) : 話す
 P : Pixel listening|P : Écoute de Pixel|P : Escuchar a Pixel|P : Pixel hört zu|P : ピクセルの待受
-Say : Pixel, then ask|Dites : Pixel, puis demandez|Di : Pixel y pregunta|Sag : Pixel, dann frag|「Pixel」と呼んで質問
+Say : Pixel, then ask|Dites : Pixel, puis demandez|Di : Pixel y pregunta|Sag : Pixel, dann frag|「ピクセル」と呼んで質問
 Left / Right : Sensitivity|Gauche / Droite : Sensibilité|Izq / Der : Sensibilidad|Links / Rechts : Empfindlich|左 / 右 : 感度
 Timer speaks in this app only|La minuterie ne sonne qu'ici|El timer solo suena aquí|Timer spricht nur hier|タイマーはこのアプリ内のみ
 App opened by voice : Esc = back|Appli ouverte : Esc = retour|App por voz : Esc = volver|Per Stimme : Esc = zurück|声で開いたアプリ : Esc で戻る
@@ -54,7 +54,7 @@ Alarm armed : it cannot hear|Réveil armé : il n'entend pas|Alarma activa : no 
 Shake it : see what happens|Secouez-le : pour voir|Agítalo : a ver qué pasa|Schütteln : mal sehen|振ってみてね
 Lay it flat : it sleeps|Posé à plat : il dort|Ponlo plano : se duerme|Flach hinlegen : er schläft|平らに置くと寝る
 S : Skills list|S : Liste des talents|S : Lista de funciones|S : Liste der Talente|S : できること一覧
-O : Voice and speed|O : Voix et débit|O : Voz y velocidad|O : Stimme und Tempo|O : 声と速さ
+Fn + Opt : Voice and speed|Fn + Opt : Voix et débit|Fn + Opt : Voz y velocidad|Fn + Opt : Stimme und Tempo|Fn + Opt : 声と速さ
 R : Stop the answer|R : Couper la réponse|R : Cortar la respuesta|R : Antwort abbrechen|R : 返事を止める
 SKILLS|TALENTS|FUNCIONES|TALENTE|できること
 Listening...|J'écoute...|Escuchando...|Ich höre...|聞いています...
@@ -110,3 +110,5 @@ Butler|Majordome|Mayordomo|Butler|執事
 Flirt|Dragueur|Ligón|Charmeur|ナンパ
 Rude|Grossier|Grosero|Derb|下品
 Technical|Technique|Técnico|Technisch|技術派
+Say : How does Morse work|Dis : Comment marche le morse|Di : Cómo funciona el morse|Sag : Wie funktioniert Morse|言う : モールスの使い方
+Manual : How does Morse work|Guide : Comment marche le morse|Manual : Cómo funciona el morse|Hilfe : Wie funktioniert Morse|説明 : モールスの使い方

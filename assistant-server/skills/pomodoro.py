@@ -26,7 +26,7 @@ def playing():
 
 def expects(question):
     words = lang.of(__name__)
-    return playing() and len(question.split()) <= 5 and bool(words.YES.search(question) or words.NO.search(question))
+    return playing() and lang.word_count(question) <= 5 and bool(words.YES.search(question) or words.NO.search(question))
 
 
 def handle(question, state):

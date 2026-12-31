@@ -29,8 +29,9 @@ def handle(question, state):
         return sleep()
     if not (re.search(words.ORDER, text) or re.search(words.ALONE, text)):
         return None
+    word = getattr(words, 'WORD', r'\b({said})\b')
     for name, said in words.WORDS.items():
-        if re.search(rf'\b({said})\b', text):
+        if re.search(word.format(said=said), text):
             return show(name)
 
 

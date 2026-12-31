@@ -68,7 +68,7 @@ def others(code, p):
         if len(talk) == 1 and len(talk[0]) == 2 and talk[0][0][-1] not in '.?!':
             check(talk[0][0] + '.', talk[0][1])
     for name, _, answer in lang.of('applis').APPS:
-        check(f'{p.OPEN} {answer}.', f'order=app={name}')
+        check(p.opening(answer) if hasattr(p, 'opening') else f'{p.OPEN} {answer}.', f'order=app={name}')
     for question in getattr(p, 'SCREEN', []):
         if question in p.SCREEN_MODEL:
             check(question, None)
@@ -123,7 +123,7 @@ def replies(code, p):
 
 def main():
     failures = 0
-    for code in sys.argv[1:] or ['en', 'es', 'de']:
+    for code in sys.argv[1:] or ['en', 'es', 'de', 'ja']:
         p = load(code)
         failures += phrases(code, p) + others(code, p) + replies(code, p)
     sys.exit(1 if failures else 0)

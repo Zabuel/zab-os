@@ -27,7 +27,8 @@ server.chat = fake_chat
 TALKS = {'fr': ('Pourquoi le ciel est bleu ?', 'Raconte-moi une aventure de pirates', 'stop'),
          'en': ('Why is the sky blue?', 'Tell me an adventure with pirates', 'stop'),
          'es': ('¿Por qué el cielo es azul?', 'Cuéntame una aventura de piratas', 'stop'),
-         'de': ('Warum ist der Himmel blau?', 'Erzähl mir ein Abenteuer mit Piraten', 'stopp')}
+         'de': ('Warum ist der Himmel blau?', 'Erzähl mir ein Abenteuer mit Piraten', 'stopp'),
+         'ja': ('空はどうして青いの？', '海賊の冒険を始めて', 'やめて')}
 
 
 def assistant():
@@ -51,7 +52,7 @@ def web(check):
     server.voice_path = lambda code: Path(__file__)  # comme si toutes les voix étaient là
     fake = assistant()
     said = {'fr': 'Minuteur 5 minutes', 'en': 'Set a timer for 5 minutes', 'es': 'Temporizador de 5 minutos',
-            'de': 'Timer auf 5 Minuten'}
+            'de': 'Timer auf 5 Minuten', 'ja': '5分のタイマー'}
     fake.listen = lambda pcm, hint=None: said[lang.code()]
     fake.speak = lambda text: f'{lang.code()}:{text}'.encode()
     fake.last = None
@@ -65,7 +66,7 @@ def web(check):
         with urllib.request.urlopen(urllib.request.Request(address, body, headers), timeout=10) as answer:
             return answer.status, answer.headers, answer.read()
 
-    for asked, code in (('en', 'en'), (None, 'fr'), ('ja', 'fr'), ('es', 'es'), ('de', 'de'), ('en', 'en')):
+    for asked, code in (('en', 'en'), (None, 'fr'), ('ja', 'ja'), ('it', 'fr'), ('es', 'es'), ('de', 'de'), ('en', 'en')):
         _, headers, sound = post('/ask', bytes(3200), asked)
         check(f'/ask X-Lang={asked} : {sound.decode()!r}',
               sound.decode().startswith(f'{code}:') and headers['X-Set-Timer'].startswith('300;'))

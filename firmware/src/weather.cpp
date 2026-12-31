@@ -158,7 +158,7 @@ String askCity() {
         }
         for (char c : keys.word) {
             if (isEscape(c)) return "";
-            if (name.length() < 26) name += c;
+            if (c >= ' ' && name.length() < 26) name += c;
             redraw = true;
         }
         delay(10);
@@ -427,7 +427,7 @@ void runWeather() {
         bool closeHelp = help && keys.del;
         for (char c : keys.word) {
             if (isEscape(c)) return;
-            if (c == 'h' || c == 'H') {
+            if (c == CardputerWifi::HELP_KEY) {
                 if (help) {
                     closeHelp = true;
                 } else {

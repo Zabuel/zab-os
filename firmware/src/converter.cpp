@@ -225,7 +225,7 @@ void loopUi() {
         if (help) {
             for (char c : keys.word) scrollHelp(c);
             bool close = keys.del;
-            for (char c : keys.word) close = close || c == 'h';
+            for (char c : keys.word) close = close || c == CardputerWifi::HELP_KEY;
             if (close) {
                 help = false;
                 redraw = true;
@@ -259,7 +259,7 @@ void loopUi() {
             }
             for (char c : keys.word) {
                 const int count = FAMILIES[which].count;
-                if (c == 'h') {
+                if (c == CardputerWifi::HELP_KEY) {
                     help = true;
                     drawHelpScreen();
                     break;

@@ -64,7 +64,7 @@ bool help() {  // vrai : retour au menu demande
         "List : Up / Down select",
         "Time : empty = all day",
         tr("Y : Every year"),
-        "Name : Fn + H help",
+        "Name : Fn + Aa help",
         "Del : Back",
         "Esc : Return to menu",
     };
@@ -74,7 +74,7 @@ bool help() {  // vrai : retour au menu demande
         if (keys.del) return false;
         for (char c : keys.word) {
             if (isEscape(c)) return true;
-            if (c == 'h' || c == 'H') return false;
+            if (c == CardputerWifi::HELP_KEY) return false;
             scrollHelp(c);
         }
         delay(10);
@@ -155,12 +155,12 @@ bool typeName(String& name, bool& leave) {
             redraw = true;
         }
         for (char c : keys.word) {
-            if (fn && (c == 'h' || c == 'H')) {
+            if (fn && (c == CardputerWifi::HELP_KEY)) {
                 if (help()) {
                     leave = true;
                     return false;
                 }
-            } else if (name.length() < Agenda::MAX_NAME && c != ';') {
+            } else if (name.length() < Agenda::MAX_NAME && c != ';' && c >= ' ') {
                 name += c;
             }
             redraw = true;
@@ -297,7 +297,7 @@ bool list(const Date* day) {
                 if (create(day ? *day : now())) return true;
             } else if ((c == 'd' || c == 'D') && shown.size()) {
                 Agenda::remove(shown[selected].id);
-            } else if (c == 'h' || c == 'H') {
+            } else if (c == CardputerWifi::HELP_KEY) {
                 if (help()) return true;
             }
             redraw = true;
@@ -343,7 +343,7 @@ void runCalendar() {
             } else if (c == 'l' || c == 'L') {
                 leave = list(nullptr);
                 reload = true;
-            } else if (c == 'h' || c == 'H') {
+            } else if (c == CardputerWifi::HELP_KEY) {
                 leave = help();
             }
         }
