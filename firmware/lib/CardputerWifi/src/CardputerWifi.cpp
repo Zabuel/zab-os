@@ -400,6 +400,16 @@ bool connectSaved(ProgressCallback progress, CancelCallback cancelled) {
     const std::vector<Network> networks = load();
     if (networks.empty()) return false;
 
+    // save() remet toujours le reseau qui vient de reussir en tete de liste : on le retente donc
+    // directement en premier (sans l'etape de recherche complete, juste en dessous), et on ne relance
+    // tout le reste que si cette tentative rapide echoue
+    const Network& last = networks[0];
+    if (progress) progress(last.ssid, Attempt::Testing);
+    const bool quick = connectStored(last, cancelled);
+    if (progress) progress(last.ssid, quick ? Attempt::Ok : Attempt::Fail);
+    if (quick) return true;
+    if (cancelled && cancelled()) return false;
+
     WiFi.persistent(false);
     WiFi.mode(WIFI_STA);
     WiFi.disconnect();

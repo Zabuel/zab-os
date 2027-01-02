@@ -4,16 +4,22 @@
 #include <CardputerWifiUI.h>
 #include <vector>
 
+#include "appflags.h"
+#include "reminders.h"
+#include <esp32-hal-bt.h>
 #include "apps.h"
 #include "background.h"
 #include "seriallink.h"
 #include "usbport.h"
 #include "config.h"
+#include "crashlog.h"
+#include "pilot.h"
 #include "hidlink.h"
 #include "icons.h"
 #include "fonts_latin.h"
 #include "i18n.h"
 #include "player.h"
+#include "splash.h"
 #include "widgets.h"
 #include "screenshot.h"
 #include "wallpaper.h"
@@ -182,26 +188,25 @@ void chooseWallpaper() {
 }
 
 Node PLAYER[] = {
-    online("Web Radio", radioIcon, [] { if (ensureWifi()) runWebRadio(); }),
-    app("Music Player", musicIcon, runMusicPlayer),
+    online("Web Radio", radioIcon, ONLY(WebRadio, [] { Player::setFnVolume(true); if (ensureWifi()) runWebRadio(); })),
+    app("Music Player", musicIcon, ONLY(MusicPlayer, runMusicPlayer)),
 };
 Node AUDIO_TOOLS[] = {
-    app("Voice Memo", memoIcon, runVoiceMemo),
-    app("Sound Meter", meterIcon, runSoundMeter),
-    app("Morse", morseIcon, runMorse),
+    app("Voice Memo", memoIcon, ONLY(VoiceMemo, runVoiceMemo)),
+    app("Sound Meter", meterIcon, ONLY(SoundMeter, runSoundMeter)),
 };
 Node FUN[] = {
-    app("Sound Box", soundboxIcon, runSoundBox),
-    app("Moo Box", mooIcon, runMooBox),
+    app("Sound Box", soundboxIcon, ONLY(SoundBox, runSoundBox)),
+    app("Moo Box", mooIcon, ONLY(MooBox, runMooBox)),
 };
 Node GUITAR[] = {
-    app("Guitar Tuner", tunerIcon, runTuner),
-    app("Metronome", metronomeIcon, runMetronome),
+    app("Guitar Tuner", tunerIcon, ONLY(Tuner, runTuner)),
+    app("Metronome", metronomeIcon, ONLY(Metronome, runMetronome)),
 };
 Node RELAXATION[] = {
-    app("Relax", relaxIcon, runRelax),
-    app("Car Travel", carIcon, runCarTravel),
-    app("Fireworks", fireworksIcon, runFireworks),
+    app("Relax", relaxIcon, ONLY(Relax, runRelax)),
+    app("Car Travel", carIcon, ONLY(CarTravel, runCarTravel)),
+    app("Fireworks", fireworksIcon, ONLY(Fireworks, runFireworks)),
 };
 Node AUDIO[] = {
     folder("Player", playerFolderIcon, PLAYER),
@@ -211,59 +216,100 @@ Node AUDIO[] = {
     folder("Relaxation", relaxFolderIcon, RELAXATION),
 };
 Node PC[] = {
-    app("Keyboard", keyboardIcon, runKeyboard),
-    app("Air Mouse", mouseIcon, runAirMouse),
-    app("ShortCut", shortcutIcon, runShortCut),
-    app("Gamepad", gamepadIcon, runGamepad),
+    app("Keyboard", keyboardIcon, ONLY(Keyboard, runKeyboard)),
+    app("Air Mouse", mouseIcon, ONLY(AirMouse, runAirMouse)),
+    app("ShortCut", shortcutIcon, ONLY(ShortCut, runShortCut)),
+    app("Vault", vaultIcon, ONLY(Vault, runVault)),
+    app("Gamepad", gamepadIcon, ONLY(Gamepad, runGamepad)),
 };
 Node TOOLS[] = {
-    app("Spirit Level", levelIcon, runSpiritLevel),
-    app("TV Remote", remoteIcon, runRemote),
+    app("Torch", torchIcon, ONLY(Torch, runTorch)),
+    app("Spirit Level", levelIcon, ONLY(SpiritLevel, runSpiritLevel)),
+    app("Calculator", calculatorIcon, ONLY(Calculator, runCalculator)),
+    app("Converter", converterIcon, ONLY(Converter, runConverter)),
+    app("QR Code", qrIcon, ONLY(QrCode, runQrCode)),
+    app("TV Remote", remoteIcon, ONLY(Remote, runRemote)),
+    app("Morse", morseIcon, ONLY(Morse, runMorse)),
     folder("PC", pcFolderIcon, PC),
-    app("QR Code", qrIcon, runQrCode),
-    app("Notepad", notepadIcon, runNotepad),
-    app("Calculator", calculatorIcon, runCalculator),
-    app("Converter", converterIcon, runConverter),
+};
+Node ORGANIZER[] = {
+    app("TaskList", taskListIcon, ONLY(TaskList, runTaskList)),
+    app("Calendar", calendarIcon, ONLY(Calendar, runCalendar)),
+    app("Days Left", daysIcon, ONLY(DaysLeft, runDaysLeft)),
+    app("Notepad", notepadIcon, ONLY(Notepad, runNotepad)),
+};
+Node THINKING[] = {
+    app("Mystery Word", mysteryIcon, ONLY(MysteryWord, runMysteryWord)),
+    app("Hangman", hangmanIcon, ONLY(Hangman, runHangman)),
+    app("Numbers & Letters", lettersIcon, ONLY(NumbersLetters, runNumbersLetters)),
+    app("Minesweeper", mineIcon, ONLY(Minesweeper, runMinesweeper)),
+    app("Echo", echoIcon, ONLY(Echo, runEcho)),
+};
+Node SKILL[] = {
+    app("Marble Maze", mazeIcon, ONLY(MarbleMaze, runMarbleMaze)),
+    app("Tightrope", ropeIcon, ONLY(Tightrope, runTightrope)),
+    app("Brick Breaker", bricksIcon, ONLY(Bricks, runBricks)),
+    app("Reflex Duel", duelIcon, ONLY(ReflexDuel, runReflexDuel)),
+    app("Word Rain", rainIcon, ONLY(WordRain, runWordRain)),
+    app("Vocalize", vocalizeIcon, ONLY(Vocalize, runVocalize)),
+};
+Node FRIENDS[] = {
+    app("Dice", diceIcon, ONLY(Dice, runDice)),
+    app("PassBomb", bombIcon, ONLY(PassBomb, runPassBomb)),
 };
 Node GAME[] = {
-    app("Dice", diceIcon, runDice),
-    app("PassBomb", bombIcon, runPassBomb),
-    app("Marble Maze", mazeIcon, runMarbleMaze),
-    app("Tightrope", ropeIcon, runTightrope),
-    app("Brick Breaker", bricksIcon, runBricks),
-    app("Echo", echoIcon, runEcho),
-    app("Vocalize", vocalizeIcon, runVocalize),
-    app("Reflex Duel", duelIcon, runReflexDuel),
-    app("Word Rain", rainIcon, runWordRain),
+    folder("Brain", brainFolderIcon, THINKING),
+    folder("Action", actionFolderIcon, SKILL),
+    folder("Party", partyFolderIcon, FRIENDS),
 };
 Node CLOCK[] = {
-    app("Alarm", alarmIcon, runAlarm),
-    app("Countdown", countdownIcon, runCountdown),
-    app("Stopwatch", stopwatchIcon, runStopwatch),
-    app("Pomodoro", pomodoroIcon, runPomodoro),
-    online("World Clock", globeIcon, [] { if (ensureWifi()) runWorldClock(); }),
-    app("Days Left", daysIcon, runDaysLeft),
-    app("Calendar", calendarIcon, runCalendar),
+    app("Alarm", alarmIcon, ONLY(Alarm, runAlarm)),
+    app("Countdown", countdownIcon, ONLY(Countdown, runCountdown)),
+    app("Stopwatch", stopwatchIcon, ONLY(Stopwatch, runStopwatch)),
+    app("Pomodoro", pomodoroIcon, ONLY(Pomodoro, runPomodoro)),
+    online("World Clock", globeIcon, ONLY(WorldClock, [] { if (ensureWifi()) runWorldClock(); })),
 };
 Node SETTINGS[] = {
     app("Language", languageIcon, chooseLanguage),
-    app("Wallpaper", wallpaperIcon, chooseWallpaper),
+    app("Wallpaper", wallpaperIcon, ONLY(Wallpaper, chooseWallpaper)),
     app("Wi-Fi Setup", wifiIcon, runWifiSetup),
-    online("Wi-Fi Transfer", transferIcon, [] { if (ensureWifi()) runTransfer(); }),
-    app("USB Drive", usbIcon, runUsbDrive),
-    app("Charge", chargeIcon, runCharge),
+    online("Wi-Fi Transfer", transferIcon, ONLY(Transfer, [] { if (ensureWifi()) runTransfer(); })),
+    app("USB Drive", usbIcon, ONLY(UsbDrive, runUsbDrive)),
+    app("Charge", chargeIcon, ONLY(Charge, runCharge)),
 };
 Node SERVICE[] = {
-    online("Weather", weatherIcon, [] { if (ensureWifi()) runWeather(); }),
+    online("Weather", weatherIcon, ONLY(Weather, [] { if (ensureWifi()) runWeather(); })),
+    app("News", newsIcon, ONLY(News, runNews)),
+};
+Node CAP_LORA[] = {
+    app("GPS", gpsIcon, ONLY(Gps, runGps)),
+    app("Speedometer", speedometerIcon, ONLY(Speedometer, runSpeedometer)),
+    app("GPS Track", trackIcon, ONLY(GpsTrack, runGpsTrack)),
+    app("Find Back", findIcon, ONLY(FindBack, runFindBack)),
+    app("Geocaching", treasureIcon, ONLY(Geocaching, runGeocaching)),
+    app("Zone Alert", zoneIcon, ONLY(ZoneAlert, runZoneAlert)),
+    app("Sun Clock", sunIcon, ONLY(SunClock, runSunClock)),
+    app("Radio Analyzer", analyzerIcon, ONLY(RadioAnalyzer, runRadioAnalyzer)),
+};
+Node BLE[] = {
+    app("BLE Scanner", bleScanIcon, ONLY(BleScan, runBleScan)),
+    app("BLE Radar", bleRadarIcon, ONLY(BleRadar, runBleRadar)),
+};
+Node MODULES[] = {
+    folder("BLE", bleFolderIcon, BLE),
+    folder("Cap LoRa", loraFolderIcon, CAP_LORA),
+    app("MeshChat", meshChatIcon, ONLY(MeshChat, runMeshChat)),
 };
 Node TOP[] = {
     folder("Audio", audioFolderIcon, AUDIO),
-    online("Assistant", assistantIcon, assistantHub),
+    online("Assistant", assistantIcon, ONLY(Assistant, assistantHub)),
     folder("Tools", toolsFolderIcon, TOOLS),
+    folder("Organizer", organizerFolderIcon, ORGANIZER),
     folder("Clock", clockFolderIcon, CLOCK),
     folder("Game", gameFolderIcon, GAME),
+    folder("Modules", modulesFolderIcon, MODULES),
+    folder("Internet", serviceFolderIcon, SERVICE),
     folder("System", settingsFolderIcon, SETTINGS),
-    folder("Service", serviceFolderIcon, SERVICE),
 };
 Node ROOT = folder("ZAB-OS", nullptr, TOP);
 
@@ -276,10 +322,39 @@ Node* findApp(Node& node, const char* name) {
     return nullptr;
 }
 
+// Le nom de l'appli qui porte cette fonction, pour le journal des plantages
+const char* appName(const Node& node, void (*run)()) {
+    if (node.run == run) return node.name;
+    for (int i = 0; i < node.count; i++) {
+        if (const char* found = appName(node.items[i], run)) return found;
+    }
+    return nullptr;
+}
+
 // Le bluetooth n'est garde que pour les applis qui s'en servent
 void launch(void (*run)()) {
-    if (run != runKeyboard && run != runAirMouse && run != runGamepad && run != runShortCut) BleLink::release();
+    CrashLog::entering(appName(ROOT, run));
+    if (run != ONLY(Keyboard, runKeyboard) && run != ONLY(AirMouse, runAirMouse) && run != ONLY(Gamepad, runGamepad) && run != ONLY(ShortCut, runShortCut) && run != ONLY(Vault, runVault) && run != ONLY(BleScan, runBleScan) &&
+        run != ONLY(BleRadar, runBleRadar))
+        BleLink::release();
+    // Les applis a son : Fn + fleches ou Fn + - / + y reglent le volume
+    static void (*const SOUND_APPS[])() = {
+        ONLY(News, runNews), ONLY(VoiceMemo, runVoiceMemo), ONLY(Dice, runDice), ONLY(PassBomb, runPassBomb), ONLY(MarbleMaze, runMarbleMaze), ONLY(Tightrope, runTightrope), ONLY(Bricks, runBricks), ONLY(Echo, runEcho),
+        ONLY(Vocalize, runVocalize), ONLY(ReflexDuel, runReflexDuel), ONLY(WordRain, runWordRain), ONLY(Minesweeper, runMinesweeper), ONLY(Hangman, runHangman), ONLY(MysteryWord, runMysteryWord),
+        ONLY(NumbersLetters, runNumbersLetters), ONLY(CarTravel, runCarTravel), ONLY(MusicPlayer, runMusicPlayer), ONLY(Relax, runRelax), ONLY(Metronome, runMetronome), ONLY(Fireworks, runFireworks),
+        ONLY(SoundBox, runSoundBox), ONLY(MooBox, runMooBox), ONLY(BleScan, runBleScan), ONLY(BleRadar, runBleRadar), ONLY(ZoneAlert, runZoneAlert)};
+    bool sound = run == ONLY(Assistant, assistantHub);
+    for (auto app : SOUND_APPS) sound = sound || run == app;
+    const bool before = Player::setFnVolume(sound);
     run();
+    Player::setFnVolume(before);
+    // Les applis clavier, souris et manette revenaient par un redemarrage : ecran a rallumer, et la touche de
+    // sortie encore enfoncee ne doit pas agir dans le menu
+    M5Cardputer.Display.setBrightness(Player::brightness * 255 / 100);
+    while (M5Cardputer.Keyboard.isPressed()) {
+        M5Cardputer.update();
+        delay(10);
+    }
 }
 
 // Certaines applis redemarrent le Cardputer en sortant (USB) : la memoire RTC
@@ -299,7 +374,7 @@ void assistantHub() {
         const String args = split > 0 ? name.substring(split + 1) : String();
         if (split > 0) name.remove(split);
         Node* found = findApp(ROOT, name.c_str());
-        if (!found || found->run == assistantHub) continue;
+        if (!found || found->run == ONLY(Assistant, assistantHub)) continue;
         comeBack = BACK_TO_ASSISTANT;
         appArgs = args;
         launch(found->run);
@@ -317,6 +392,20 @@ int depth = 0;
 Node& current() { return *path[depth]; }
 Node& chosen() { return current().items[current().selected]; }
 
+#if ZAB_CAPTURE
+// Dossiers ouverts puis entree choisie, ex. "Tools / PC / Keyboard" (pilotage des captures, voir pilot.cpp)
+String wherePath() {
+    String text;
+    for (int i = 1; i <= depth; i++) {
+        if (i > 1) text += " / ";
+        text += path[i]->name;
+    }
+    if (depth) text += " / ";
+    text += chosen().name;
+    return text;
+}
+#endif
+
 bool localMode = false;  // lance sans WiFi : les applis "online" sont cachees
 
 // Une connexion obtenue depuis (Wi-Fi Setup) met fin au mode local
@@ -326,11 +415,15 @@ bool offline() {
 }
 
 bool shown(const Node& node) {
-    if (!offline()) return true;
-    for (int i = 0; i < node.count; i++) {
-        if (shown(node.items[i])) return true;  // un dossier : s'il lui reste quelque chose
+    if (node.items) {  // un dossier : s'il lui reste quelque chose
+        for (int i = 0; i < node.count; i++) {
+            if (shown(node.items[i])) return true;
+        }
+        return false;
     }
-    return !node.items && !node.wifi;
+    if (!node.run) return false;  // appli non retenue a la compilation (appflags.h)
+    if (node.run == ONLY(MeshChat, runMeshChat) && !meshChatInstalled()) return false;  // rien a lancer
+    return !offline() || !node.wifi;
 }
 
 // Les entrees montrees du dossier courant ; le choix passe sur l'une d'elles
@@ -585,7 +678,9 @@ bool ensureWifi() {
     CardputerWifi::clearEscape();
     const bool card = CardputerWifi::beginSD();
     if (WiFi.status() == WL_CONNECTED) {
-        WiFi.setSleep(false);  // la veille du wifi hache les flux
+        // La veille du wifi hache les flux ; elle reste pourtant obligatoire si le Bluetooth est allume,
+        // sinon l'ESP32 s'arrete net
+        WiFi.setSleep(btStarted());
         return true;
     }
     if (!card) {
@@ -604,7 +699,7 @@ bool ensureWifi() {
         if (!CardputerWifi::escaped()) CardputerWifi::showAndWait("Wi-Fi", "Not connected");
         return false;
     }
-    WiFi.setSleep(false);
+    WiFi.setSleep(btStarted());
     return true;
 }
 
@@ -693,7 +788,7 @@ void chooseWifi() {
             if (net.ssid == before) connectTo(net);
         }
     }
-    WiFi.setSleep(false);
+    WiFi.setSleep(btStarted());
 }
 
 // Pile a gauche des barres du wifi, rouge quand elle est presque vide
@@ -725,6 +820,11 @@ void drawWifiIcon(int32_t tint) {
 
 void setup() {
     M5Cardputer.begin(M5.config(), true);
+    // Cap LoRa : sa radio partage les fils de la carte SD ; non selectionnee, elle ne la gene pas
+    if (M5.getBoard() == m5::board_t::board_M5CardputerADV) {
+        pinMode(5, OUTPUT);
+        digitalWrite(5, HIGH);
+    }
     esp_register_shutdown_handler(keepSession);
     SerialLink::begin();
     Screenshot::begin();
@@ -734,12 +834,14 @@ void setup() {
     CardputerWifi::setUiFont(&Fonts::small);
     M5Cardputer.Display.setFont(&Fonts::small);
     if (CardputerWifi::beginSD()) {
+        CrashLog::save();
         I18n::load();
         Player::loadColor();
         Player::loadBrightness();
         CardputerWifi::setPreferred(Config::getString("wifi", ""));
     }
     M5Cardputer.Display.setBrightness(Player::brightness * 255 / 100);
+    Splash::show();
 }
 
 void loop() {
@@ -750,10 +852,21 @@ void loop() {
         const bool back = esp_reset_reason() == ESP_RST_SW && comeBack == BACK_TO_ASSISTANT && restartedOnExit();
         comeBack = 0;
         const bool again = resumeSession();
-        if (back) launch(assistantHub);
+        if (back && HAS_Assistant) launch(ONLY(Assistant, assistantHub));
         else if (!again) startWifi();
     }
     SerialLink::poll();  // le PC lit ou ecrit la carte SD
+#if ZAB_CAPTURE
+    const String asked = Pilot::wanted();
+    if (asked.length()) {
+        if (Node* found = findApp(ROOT, asked.c_str())) {
+            launch(found->run);
+            redraw = true;
+        }
+    }
+    if (Pilot::whereRequested()) Pilot::answerWhere(wherePath());
+#endif
+    Reminders::tick();   // les alarmes du calendrier
     static uint32_t shownUntil = 0;  // fin d'affichage de la luminosite
     static uint8_t shownDots = 0;
     if (Background::dots() != shownDots) redraw = true;
@@ -819,6 +932,7 @@ void loop() {
         redraw = true;
     } else if (open && chosen().run) {
         launch(chosen().run);
+        CrashLog::entering("");
         redraw = true;
     }
     delay(10);

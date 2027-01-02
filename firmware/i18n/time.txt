@@ -48,11 +48,8 @@ Up / Down : Scroll the list|Haut / Bas : Défiler|Arriba / Abajo : Desplazar|Hoc
 Del : Reset all / Back|Del : Tout effacer / Retour|Del : Borrar todo / Volver|Del : Alles löschen / Zurück|Del : 全消去 / 戻る
 # Calendrier
 CALENDAR|CALENDRIER|CALENDARIO|KALENDER|カレンダー
-NEW EVENT|NOUVEAU|NUEVO|NEU|新しい予定
 Name of the event|Nom de l'évènement|Nombre del evento|Name des Termins|予定の名前
-Time|Heure|Hora|Uhrzeit|時刻
-All day|Toute la journée|Todo el día|Ganztägig|終日
-Y : Every year|Y : Chaque année|Y : Cada año|Y : Jedes Jahr|Y : 毎年
+NEW EVENT|NOUVEL ÉVÉNEMENT|NUEVO|NEU|新しい予定
 Yes|Oui|Sí|Ja|はい
 No|Non|No|Nein|いいえ
 Not saved : list full ?|Non gardé : liste pleine ?|No guardado : ¿lista llena?|Nicht gemerkt : Liste voll ?|保存できません : 一杯？
@@ -70,7 +67,6 @@ L : Coming events|L : Évènements à venir|L : Próximos eventos|L : Kommende T
 N : New event|N : Nouvel évènement|N : Nuevo evento|N : Neuer Termin|N : 新しい予定
 List : D delete|Liste : D effacer|Lista : D borrar|Liste : D löschen|一覧 : D で削除
 List : Up / Down select|Liste : Haut / Bas choisir|Lista : Arriba / Abajo elegir|Liste : Hoch / Runter wählen|一覧 : Up / Down で選ぶ
-Time : empty = all day|Heure : vide = journée|Hora : vacía = todo el día|Uhrzeit : leer = ganztägig|時刻 : 空欄 = 終日
 Name : Fn + Aa help|Nom : Fn + Aa pour l'aide|Nombre : Fn + Aa ayuda|Name : Fn + Aa Hilfe|名前 : Fn + Aa ヘルプ
 # Jours restants
 DAYS LEFT|JOURS RESTANTS|CUENTA DE DÍAS|COUNTDOWN|残り日数
@@ -107,3 +103,20 @@ Esc : Leave, it goes on|Esc : Quitter, ça continue|Esc : Salir, sigue contando|
 Pomodoro done|Pomodoro terminé|Pomodoro terminado|Pomodoro fertig|ポモドーロ終了
 Tab : forgot PIN|Tab : code oublié|Tab : olvidé el PIN|Tab : PIN vergessen|Tab : PIN忘れ
 Timer : %u:%02u|Minuteur : %u:%02u|Temporizador : %u:%02u|Timer : %u:%02u|タイマー : %u:%02u
+Title :|Titre :|Título :|Titel :|件名 :
+Start date :|Date de début :|Fecha de inicio :|Beginn :|開始日 :
+End date :|Date de fin :|Fecha de fin :|Ende :|終了日 :
+All day :|Toute la journée :|Todo el día :|Ganztägig :|終日 :
+Every year :|Chaque année :|Cada año :|Jedes Jahr :|毎年 :
+Alarm :|Alarme :|Alarma :|Wecker :|アラーム :
+1 hour before|1 heure avant|1 hora antes|1 Stunde vorher|1時間前
+30 minutes before|30 minutes avant|30 minutos antes|30 Minuten vorher|30分前
+15 minutes before|15 minutes avant|15 minutos antes|15 Minuten vorher|15分前
+5 minutes before|5 minutes avant|5 minutos antes|5 Minuten vorher|5分前
+New : Up / Down : field|Nouveau : haut / bas : champ|Nuevo : arriba / abajo : campo|Neu : hoch / runter : Feld|新規 : 上下 : 項目
+New : Space : switch|Nouveau : espace : cocher|Nuevo : espacio : activar|Neu : Leertaste : schalten|新規 : スペース : 切替
+New : Enter : save|Nouveau : entrée : garder|Nuevo : intro : guardar|Neu : Enter : speichern|新規 : Enter : 保存
+New : Fn + . : dot in title|Nouveau : Fn + . : point|Nuevo : Fn + . : punto|Neu : Fn + . : Punkt|新規 : Fn + . : ピリオド
+EDIT EVENT|MODIFIER|EDITAR|ÄNDERN|予定を編集
+Delete this event ?|Supprimer cet évènement ?|¿Borrar este evento?|Termin löschen ?|この予定を削除 ?
+List : Enter : edit|Liste : entrée : modifier|Lista : intro : editar|Liste : Enter : ändern|一覧 : Enter : 編集

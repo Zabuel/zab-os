@@ -17,7 +17,7 @@ namespace {
 using namespace Player;
 using namespace Widgets;
 
-constexpr int MAX_DICE = 6;
+constexpr int MAX_DICE = 8;
 constexpr int AREA_X = 60, AREA_Y = 21, AREA_W = 120, AREA_H = 79;  // le de qui tourne
 constexpr float HALF = 20.0f, EYE = 300.0f;                         // demi-arete, recul de l'oeil
 constexpr uint32_t ROLL_MS = 1000;
@@ -127,7 +127,7 @@ void drawCube(const Matrix& turn) {
             int x[4], y[4];
             const float corners[4][2] = {{-1, -1}, {1, -1}, {1, 1}, {-1, 1}};
             for (int i = 0; i < 4; i++) project(at(corners[i][0], corners[i][1]), x[i], y[i]);
-            const uint16_t ink = shade(color(), 0.35f + 0.65f * max(0.0f, n.z));
+            const uint16_t ink = shade(WHITE, 0.35f + 0.65f * max(0.0f, n.z));  // blanc quel que soit le theme
             g.fillTriangle(x[0], y[0], x[1], y[1], x[2], y[2], ink);
             g.fillTriangle(x[0], y[0], x[2], y[2], x[3], y[3], ink);
             for (int i = 0; i < 4; i++) g.drawLine(x[i], y[i], x[(i + 1) % 4], y[(i + 1) % 4], BLACK);
@@ -159,7 +159,7 @@ void drawSmall(int index, int value) {
         g.drawRoundRect(x, y, 26, 26, 4, DIM);
         return;
     }
-    g.fillRoundRect(x, y, 26, 26, 4, color());
+    g.fillRoundRect(x, y, 26, 26, 4, WHITE);
     int8_t dots[6][2];
     const int count = pips(value, dots);
     for (int d = 0; d < count; d++) g.fillCircle(x + 13 + dots[d][0] * 7, y + 13 - dots[d][1] * 7, 2, BLACK);
@@ -213,8 +213,6 @@ void drawBand(const Table& table) {
         g.fillRect(CardputerWifi::dx(), 101 + y, 240, 34, BLACK);
         g.drawFastHLine(CardputerWifi::dx(), 101 + y, 240, DIM);
         for (int i = 0; i < table.count; i++) drawSmall(i, i < table.thrown ? table.values[i] : 0);
-        g.setTextColor(DARKGREY);
-        g.drawRightString(tr("Fn + Aa : Help"), 232 + CardputerWifi::dx(), 119 + y);
     });
 }
 
@@ -328,6 +326,7 @@ bool roll(Table& table) {
 void drawHelpScreen() {
     static const char* const LINES[] = {
         "Up / Down : Number of dice",
+        "Fn + Up / Down, - / + : Volume",
         "Enter : Roll the dice",
         "Space : Roll the dice",
         "C : Change the color",

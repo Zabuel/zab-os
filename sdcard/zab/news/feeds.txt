@@ -1,0 +1,13 @@
+fi-titres	franceinfo Titres	https://www.franceinfo.fr/titres.rss
+fi-politique	franceinfo Politique	https://www.franceinfo.fr/politique.rss
+fi-faits	franceinfo Faits divers	https://www.franceinfo.fr/faits-divers.rss
+fi-europe	franceinfo Europe	https://www.franceinfo.fr/monde/europe.rss
+fi-sciences	franceinfo Sciences	https://www.franceinfo.fr/sciences.rss
+fi-cinema	franceinfo Cinéma	https://www.franceinfo.fr/culture/cinema.rss
+fi-musique	franceinfo Musique	https://www.franceinfo.fr/culture/musique.rss
+fi-internet	franceinfo Internet	https://www.franceinfo.fr/internet.rss
+jeuxactu	JeuxActu	https://www.jeuxactu.com/rss/ja.rss
+gameblog	Gameblog	https://www.gameblog.fr/rssmap/rss_all.xml
+ign	IGN France	https://fr.ign.com/feed.xml
+jv	jeuxvideo.com	https://www.jeuxvideo.com/rss/rss.xml
+jv-pc	jeuxvideo.com PC	https://www.jeuxvideo.com/rss/rss-pc.xml

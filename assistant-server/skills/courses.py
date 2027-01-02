@@ -1,8 +1,11 @@
-"""Liste de courses. Elle vit sur la carte du Cardputer (Notepad, « courses ») : il envoie son
+"""Liste de courses. Elle vit sur la carte du Cardputer (TaskList, « Courses ») : il envoie son
 contenu avec chaque question et reçoit la nouvelle version quand elle change."""
 import lang
 
 from . import Result
+
+
+DONE = '\u2713 '  # devant un élément coché dans TaskList
 
 
 def items(text):
@@ -27,6 +30,8 @@ def handle(question, state):
     lines = [line.strip() for line in current.splitlines() if line.strip()]
     if add:
         new = items(add[1])
+        wanted = [item.lower() for item in new]
+        lines = [line for line in lines if line.removeprefix(DONE).lower() not in wanted or not line.startswith(DONE)]
         lines += [item for item in new if item.lower() not in (line.lower() for line in lines)]
         return Result(words.added(new), 'joie', courses='\n'.join(lines) + '\n')
     if remove:
@@ -37,6 +42,7 @@ def handle(question, state):
         return Result(words.REMOVED, 'joie', courses='\n'.join(kept) + '\n')
     if words.CLEAR.search(text):
         return Result(words.CLEARED, 'neutre', courses='\n')
-    if not lines:
+    wanted = [line for line in lines if not line.startswith(DONE)]  # ce qui reste à acheter
+    if not wanted:
         return Result(words.EMPTY, 'neutre')
-    return Result(words.listed(lines), 'joie')
+    return Result(words.listed(wanted), 'joie')

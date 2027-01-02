@@ -104,3 +104,6 @@ CASES += [[case] for case in [('Sprich leise', 'volume=-15'), ('Macht das Radio 
 
 # Caractères
 CASES += [[case] for case in [('Sei grummelig', 'mürrisch'), ('Pixel, sei ein Pirat', 'Pirat'), ('Sprich wie ein Butler', 'Diensten'), ('Sei derb', 'endlich'), ('Sei technisch', 'Register'), ('Sei wieder normal', 'der Alte'), ('Was ist ein Butler?', None), ('Erkläre mir diese Technik', None), ('Coach-Modus', 'Champion')]]
+
+# les flux de l'appli News
+CASES += [[('Lies meine Nachrichten vor', 'order=app=News;read')]]

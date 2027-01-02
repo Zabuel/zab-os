@@ -2,6 +2,9 @@
 // et ecrite depuis la boucle principale : l'ecran ne supporte pas deux taches a la fois.
 #include "screenshot.h"
 
+#include "pilot.h"
+#include "seriallink.h"
+
 #include <CardputerWifi.h>
 #include <M5Cardputer.h>
 #include <SD.h>
@@ -88,12 +91,17 @@ void begin() {
 }
 
 void poll() {
+#if ZAB_CAPTURE
+    SerialLink::poll();  // le PC pilote aussi depuis les applis
+#endif
     const uint32_t at = asked.exchange(0);
     if (!at || !allowed || millis() - at > STALE_MS) return;
     blink(save() ? 1 : 3);
 }
 
 void enable(bool allow) { allowed = allow; }
+
+bool enabled() { return allowed; }
 
 void forget() {
     low = 3;

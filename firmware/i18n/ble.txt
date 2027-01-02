@@ -1,0 +1,31 @@
+# Modules > BLE : Scanner et Radar
+BLE|BLE|BLE|BLE|BLE
+BLE Scanner|Scanner BLE|Escáner BLE|BLE-Scanner|BLEスキャナー
+BLE Radar|Radar BLE|Radar BLE|BLE-Radar|BLEレーダー
+(No name)|(Sans nom)|(Sin nombre)|(Ohne Namen)|(名前なし)
+Passive scan, nothing is sent|Ecoute seule, rien n'est envoye|Solo escucha, no se envia nada|Nur Empfang, nichts wird gesendet|受信のみ、何も送信しません
+Sorted by signal strength|Trie par force du signal|Ordenado por fuerza de señal|Nach Signalstärke sortiert|信号の強さで並べ替え
+Enter : Find it or read it|Entree : Trouver ou lire|Intro : Buscar o leer|Enter : Finden oder lesen|Enter : 探す か 読む
+The angle means nothing|L'angle ne veut rien dire|El ángulo no significa nada|Der Winkel bedeutet nichts|角度に意味はありません
+Only the distance does, and roughly|Seule la distance compte, en gros|Solo la distancia importa, aprox|Nur die Entfernung zählt, grob|距離だけが目安です、大まかに
+The gauge and the beep|La jauge et le bip|El medidor y el pitido|Die Anzeige und der Piepton|ゲージとビープ音は
+speed up as you get closer|s'accelerent en approchant|se aceleran al acercarte|werden schneller, je näher|近づくほど速くなります
+Up / Down : Other device|Haut / Bas : Autre appareil|Arriba / Abajo : Otro aparato|Hoch / Runter : Anderes Gerät|Up / Down : 別の機器
+Only what the device allows|Seulement ce que l'appareil accepte|Solo lo que el aparato permite|Nur was das Gerät erlaubt|機器が許可する分だけ
+without pairing : often little|sans appairage : souvent peu|sin emparejar : a menudo poco|ohne Kopplung : oft wenig|ペアリングなしでは わずか
+Find it|Trouver|Buscar|Finden|探す
+Read it|Lire|Leer|Lesen|読む
+Not found|Introuvable|No encontrado|Nicht gefunden|見つかりません
+Very close|Tout proche|Muy cerca|Ganz nah|とても近い
+Close|Proche|Cerca|Nah|近い
+Far|Loin|Lejos|Fern|遠い
+Connection|Connexion|Conexión|Verbindung|接続
+OK|OK|OK|OK|OK
+Failed|Echec|Fallo|Fehlgeschlagen|失敗
+Manufacturer|Fabricant|Fabricante|Hersteller|メーカー
+Model|Modele|Modelo|Modell|モデル
+Serial number|Numero de serie|Número de serie|Seriennummer|シリアル番号
+Battery level|Niveau de batterie|Nivel de batería|Akkustand|電池残量
+Nothing readable without pairing|Rien de lisible sans appairage|Nada legible sin emparejar|Ohne Kopplung nichts lesbar|ペアリングなしでは読めません
+Del : Cancel, then back|Del : Annuler, puis retour|Del : Cancelar, luego volver|Del : Abbrechen, dann zurück|Del : キャンセルしてから戻る
+Then open BLE first|Puis ouvrir BLE d'abord|Luego abrir BLE primero|Dann BLE zuerst öffnen|次はBLEを最初に開いてね

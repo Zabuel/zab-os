@@ -8,7 +8,6 @@
 #include "browser.h"
 #include "config.h"
 #include "game.h"
-#include "marble.h"
 #include "rope.h"
 #include "storage.h"
 #include "wav.h"
@@ -113,7 +112,7 @@ struct Fuse {
     }
 };
 
-// Un son de la boite a sons ("Magic", "Sad trombone"), lu sur la carte ; Del ou Esc le coupe. Faux s'il n'y est pas
+// Un son de la boite a sons ("Magic", "Bomb"), lu sur la carte ; Del ou Esc le coupe. Faux s'il n'y est pas
 bool boxSound(const char* wanted) {
     String path;
     for (const String& file : listFiles(ZAB_SOUNDBOX, ".wav")) {
@@ -170,34 +169,6 @@ String bombSetting(char c) {
     return String();
 }
 
-void bang(Canvas& g) {
-    constexpr int COUNT = 8800, RATE = 11025;
-    std::unique_ptr<int16_t[]> noise(new (std::nothrow) int16_t[COUNT]);
-    if (noise) {
-        float low = 0;
-        for (int i = 0; i < COUNT; i++) {
-            low += 0.25f * (int(esp_random() % 60000) - 30000 - low);
-            const float fade = 1.0f - float(i) / COUNT;
-            noise[i] = int16_t(constrain(low * 2.2f * fade * fade, -32000.0f, 32000.0f));
-        }
-        M5Cardputer.Speaker.playRaw(noise.get(), COUNT, RATE, false, 1, 1, true);
-    } else {
-        beep(110, 800);  // memoire trop juste : au moins un son
-    }
-    for (int frame = 0; frame < 18; frame++) {
-        g.fillScreen(frame % 2 ? BAD : SUN);
-        for (int i = 0; i < 24; i++) {
-            const float a = i * TWO_PI / 24;
-            const int r = 20 + frame * 6 + esp_random() % 30;
-            g.fillTriangle(120, 67, 120 + r * cosf(a - .08f), 67 + r * sinf(a - .08f), 120 + r * cosf(a + .08f),
-                           67 + r * sinf(a + .08f), i % 2 ? LIGHT : THEME);
-        }
-        g.show();
-        delay(60);
-    }
-    while (M5Cardputer.Speaker.isPlaying()) delay(5);
-}
-
 // La bombe en gros pixels ; les etincelles au bout de la meche changent a chaque image
 void drawBomb(Canvas& g, int wobble, int frame, const String& note = String()) {
     constexpr int S = 6, TOP = 27;
@@ -225,52 +196,61 @@ void drawBomb(Canvas& g, int wobble, int frame, const String& note = String()) {
 
 // ------------------------------------------------------- labyrinthe a bille
 
-constexpr int COLS = 14, ROWS = 8, CELL = 16, LEFT = 7, TOP = 2;
-constexpr int ART = 3;  // un point des dessins (bille, trou)
-constexpr int PIXEL = 2, MIDDLE = CELL / 2 + 1;  // un point du dessin ; centre d'une case, murs compris
+// Un niveau plus grand que l'ecran, qui defile avec la bille ; une fleche indique la sortie
+constexpr int COLS = 12, ROWS = 9, CELLS = COLS * ROWS;
+constexpr int CELL = 44, WALL = 8;  // une case avec un de ses murs ; epaisseur des murs
+constexpr int LEVEL_W = COLS * CELL + WALL, LEVEL_H = ROWS * CELL + WALL;
+constexpr int BALL = 8, HOLE = 11, HOLES = 7;  // rayons en pixels ; nombre de trous
 constexpr uint8_t EAST = 1, SOUTH = 2;  // murs d'une case
-constexpr float BALL = 5.6f;
+// Les cinq couleurs libres de la palette
+constexpr uint8_t FLOOR = 11, MORTAR = 12, BRICK = 13, BRICK_LIGHT = 14, BRICK_DARK = 15;
+
+// Le milieu du couloir d'une case
+constexpr int centre(int cell) { return WALL + cell * CELL + (CELL - WALL) / 2; }
 
 struct Maze {
     uint8_t walls[ROWS][COLS];
     bool hole[ROWS][COLS];
 
-    // Parcours en profondeur : un seul chemin entre deux cases, donc toujours faisable
+    // Un seul chemin entre deux cases, donc toujours faisable. Le parcours repart parfois d'une case plus
+    // ancienne : plus d'embranchements et de culs-de-sac ou se tromper
     void build() {
-        uint16_t stack[ROWS * COLS];
-        int16_t from[ROWS * COLS];
+        uint8_t open[CELLS];
+        int16_t from[CELLS];
         for (auto& row : walls) {
             for (auto& cell : row) cell = EAST | SOUTH;
         }
         memset(hole, 0, sizeof(hole));
         for (auto& f : from) f = -1;
-        int top = 0;
-        stack[top++] = 0;
+        int count = 0;
+        open[count++] = 0;
         from[0] = 0;
-        while (top) {
-            const int at = stack[top - 1], x = at % COLS, y = at / COLS;
-            int next[4], count = 0;
-            if (x && from[at - 1] < 0) next[count++] = at - 1;
-            if (x < COLS - 1 && from[at + 1] < 0) next[count++] = at + 1;
-            if (y && from[at - COLS] < 0) next[count++] = at - COLS;
-            if (y < ROWS - 1 && from[at + COLS] < 0) next[count++] = at + COLS;
-            if (!count) {
-                top--;
+        while (count) {
+            const int pick = esp_random() % 5 ? count - 1 : esp_random() % count;
+            const int at = open[pick], x = at % COLS, y = at / COLS;
+            int next[4], ways = 0;
+            if (x && from[at - 1] < 0) next[ways++] = at - 1;
+            if (x < COLS - 1 && from[at + 1] < 0) next[ways++] = at + 1;
+            if (y && from[at - COLS] < 0) next[ways++] = at - COLS;
+            if (y < ROWS - 1 && from[at + COLS] < 0) next[ways++] = at + COLS;
+            if (!ways) {
+                memmove(open + pick, open + pick + 1, --count - pick);
                 continue;
             }
-            const int to = next[esp_random() % count];
+            const int to = next[esp_random() % ways];
             const int first = min(at, to);
             walls[first / COLS][first % COLS] &= abs(to - at) == 1 ? ~EAST : ~SOUTH;
             from[to] = at;
-            stack[top++] = to;
+            open[count++] = to;
         }
-        bool way[ROWS * COLS] = {false};
-        for (int at = ROWS * COLS - 1; at; at = from[at]) way[at] = true;
-        way[0] = true;
-        // Les trous sont hors du chemin, pres de lui pour qu'ils genent
-        for (int placed = 0, tries = 0; placed < 9 && tries < 600; tries++) {
-            const int at = esp_random() % (ROWS * COLS), x = at % COLS, y = at / COLS;
-            if (way[at] || hole[y][x] || (x < 2 && y < 2)) continue;
+        // Les trous : au fond de culs-de-sac, jamais sur le bon chemin
+        bool kept[CELLS] = {false};  // le chemin, et les cases qui menent plus loin
+        for (int at = CELLS - 1; at; at = from[at]) kept[at] = true;
+        kept[0] = kept[1] = kept[COLS] = true;
+        for (int at = 1; at < CELLS; at++) kept[from[at]] = true;
+        for (int placed = 0, tries = 0; placed < HOLES && tries < 900; tries++) {
+            const int at = esp_random() % CELLS, x = at % COLS, y = at / COLS;
+            if (kept[at] || hole[y][x]) continue;
             hole[y][x] = true;
             placed++;
         }
@@ -294,44 +274,101 @@ struct Maze {
     }
 
     void collide(float& x, float& y, float& vx, float& vy) const {
-        const int cx = (x - LEFT - 1) / CELL, cy = (y - TOP - 1) / CELL;
+        const int cx = x / CELL, cy = y / CELL;
         for (int r = max(0, cy - 1); r <= min(ROWS - 1, cy + 1); r++) {
             for (int c = max(0, cx - 1); c <= min(COLS - 1, cx + 1); c++) {
-                const float left = LEFT + 1 + c * CELL, top = TOP + 1 + r * CELL;
-                if (walls[r][c] & EAST) push(x, y, vx, vy, left + CELL, top, left + CELL, top + CELL);
-                if (walls[r][c] & SOUTH) push(x, y, vx, vy, left, top + CELL, left + CELL, top + CELL);
+                const int left = c * CELL, top = r * CELL;
+                if (walls[r][c] & EAST) push(x, y, vx, vy, left + CELL, top, left + CELL + WALL, top + CELL + WALL);
+                if (walls[r][c] & SOUTH) push(x, y, vx, vy, left, top + CELL, left + CELL + WALL, top + CELL + WALL);
             }
         }
-        const float right = LEFT + 1 + COLS * CELL, bottom = TOP + 1 + ROWS * CELL;
-        x = constrain(x, LEFT + 1 + BALL, right - BALL);
-        y = constrain(y, TOP + 1 + BALL, bottom - BALL);
+        x = constrain(x, float(WALL + BALL), float(LEVEL_W - WALL - BALL));
+        y = constrain(y, float(WALL + BALL), float(LEVEL_H - WALL - BALL));
     }
 
-    // Un petit dessin en gros pixels, coin en haut a gauche
-    static void sprite(Canvas& g, const char* const* art, int rows, int left, int top, int size, uint8_t ink = THEME) {
-        for (int r = 0; r < rows; r++) {
-            for (int c = 0; art[r][c]; c++) {
-                if (art[r][c] == '#') g.fillRect(left + c * size, top + r * size, size, size, ink);
+    static void palette(Canvas& g) {
+        static const uint32_t INKS[] = {0x1C1A24, 0x50423A, 0xAA4A2C, 0xD67046, 0x6E2C1C};
+        for (int i = 0; i < 5; i++) g.setPaletteColor(FLOOR + i, INKS[i]);
+    }
+
+    // Un pan de mur en briques, en coordonnees du niveau : les rangees se suivent d'un mur a l'autre
+    static void bricks(Canvas& g, int x, int y, int w, int h, int camX, int camY) {
+        const int x0 = max(x, camX), y0 = max(y, camY), x1 = min(x + w, camX + 240), y1 = min(y + h, camY + 135);
+        if (x0 >= x1 || y0 >= y1) return;
+        g.fillRect(x0 - camX, y0 - camY, x1 - x0, y1 - y0, MORTAR);
+        for (int row = y0 / 4; row * 4 < y1; row++) {
+            const int shift = (row & 1) * 6;
+            for (int left = (x0 + shift) / 12 * 12 - shift; left < x1; left += 12) {
+                const int from = max(left, x0), to = min(left + 11, x1);
+                if (from >= to) continue;
+                for (int line = 0; line < 3; line++) {
+                    const int at = row * 4 + line;
+                    if (at < y0 || at >= y1) continue;
+                    g.drawFastHLine(from - camX, at - camY, to - from,
+                                    line == 0 ? BRICK_LIGHT : line == 1 ? BRICK : BRICK_DARK);
+                }
+            }
+        }
+    }
+
+    // Tous les murs visibles, pour leur ombre puis pour leurs briques
+    template <class Wall>
+    void eachWall(int camX, int camY, Wall wall) const {
+        wall(0, 0, LEVEL_W, WALL);
+        wall(0, LEVEL_H - WALL, LEVEL_W, WALL);
+        wall(0, 0, WALL, LEVEL_H);
+        wall(LEVEL_W - WALL, 0, WALL, LEVEL_H);
+        for (int r = max(0, camY / CELL - 1); r <= min(ROWS - 1, (camY + 135) / CELL); r++) {
+            for (int c = max(0, camX / CELL - 1); c <= min(COLS - 1, (camX + 240) / CELL); c++) {
+                if (walls[r][c] & EAST) wall((c + 1) * CELL, r * CELL, WALL, CELL + WALL);
+                if (walls[r][c] & SOUTH) wall(c * CELL, (r + 1) * CELL, CELL + WALL, WALL);
             }
         }
     }
 
     void draw(Canvas& g, float x, float y) const {
-        g.fillScreen(BACK);
-        g.fillRect(LEFT, TOP, COLS * CELL + PIXEL, PIXEL, THEME);
-        g.fillRect(LEFT, TOP, PIXEL, ROWS * CELL + PIXEL, THEME);
-        for (int r = 0; r < ROWS; r++) {
-            for (int c = 0; c < COLS; c++) {
-                const int left = LEFT + c * CELL, top = TOP + r * CELL;
-                if (walls[r][c] & EAST) g.fillRect(left + CELL, top, PIXEL, CELL + PIXEL, THEME);
-                if (walls[r][c] & SOUTH) g.fillRect(left, top + CELL, CELL + PIXEL, PIXEL, THEME);
-                if (hole[r][c]) sprite(g, HOLE_ART, 4, left + 3, top + 3, ART, GREY);
+        // La vue suit la bille, sans sortir du niveau
+        const int camX = constrain(int(x) - 120, 0, LEVEL_W - 240), camY = constrain(int(y) - 67, 0, LEVEL_H - 135);
+        g.fillScreen(FLOOR);
+        for (int r = camY / 23; r * 23 < camY + 135; r++) {  // le grain du sol, qui montre le defilement
+            for (int c = camX / 29; c * 29 < camX + 240; c++) {
+                g.fillRect(c * 29 + (r * 17 + c * 7) % 23 - camX, r * 23 + (c * 13 + r * 5) % 19 - camY, 2, 2, BACK);
             }
         }
-        sprite(g, FLAG_ART, 5, LEFT + (COLS - 1) * CELL + 3, TOP + (ROWS - 1) * CELL + 3, PIXEL);  // l'arrivee
-        // La bille avance de point en point, sur la meme grille que les murs
-        sprite(g, MARBLE_ART, 4, LEFT + PIXEL * lroundf((x - 6 - LEFT) / PIXEL), TOP + PIXEL * lroundf((y - 6 - TOP) / PIXEL), ART, BAD);
+        eachWall(camX, camY, [&](int wx, int wy, int w, int h) { g.fillRect(wx + 3 - camX, wy + 3 - camY, w, h, BACK); });
+        eachWall(camX, camY, [&](int wx, int wy, int w, int h) { bricks(g, wx, wy, w, h, camX, camY); });
+        for (int r = 0; r < ROWS; r++) {
+            for (int c = 0; c < COLS; c++) {
+                if (!hole[r][c]) continue;
+                g.fillCircle(centre(c) - camX, centre(r) - camY, HOLE, GREY);
+                g.fillCircle(centre(c) - camX, centre(r) - camY, HOLE - 2, BACK);
+            }
+        }
+        const int goalX = centre(COLS - 1) - camX, goalY = centre(ROWS - 1) - camY;
+        for (int i = 0; i < 6; i++) {  // l'arrivee en damier
+            for (int j = 0; j < 6; j++) g.fillRect(goalX - 15 + i * 5, goalY - 15 + j * 5, 5, 5, (i + j) % 2 ? BACK : LIGHT);
+        }
+        const int bx = int(x) - camX, by = int(y) - camY;
+        g.fillCircle(bx + 2, by + 3, BALL, BACK);
+        g.fillCircle(bx, by, BALL, BRICK_DARK);
+        g.fillCircle(bx, by, BALL - 1, BAD);
+        g.fillCircle(bx - 3, by - 3, 2, LIGHT);
+        if (goalX < 8 || goalX > 231 || goalY < 8 || goalY > 126) arrow(g, goalX, goalY);
         g.show();
+    }
+
+    // Sortie hors de l'ecran : une fleche suit le bord, dans sa direction
+    static void arrow(Canvas& g, int goalX, int goalY) {
+        const float dx = goalX - 120, dy = goalY - 67;
+        const float k = min(dx ? 108 / fabsf(dx) : 1e9f, dy ? 56 / fabsf(dy) : 1e9f);
+        const float ax = 120 + dx * k, ay = 67 + dy * k, angle = atan2f(dy, dx);
+        auto px = [&](float r, float t) { return int(lroundf(ax + r * cosf(angle + t))); };
+        auto py = [&](float r, float t) { return int(lroundf(ay + r * sinf(angle + t))); };
+        for (int side = -1; side <= 1; side += 2) {
+            g.fillTriangle(px(12, 0), py(12, 0), px(10, side * 2.5f), py(10, side * 2.5f), px(3, PI), py(3, PI), SUN);
+            g.drawLine(px(12, 0), py(12, 0), px(10, side * 2.5f), py(10, side * 2.5f), BACK);
+            g.drawLine(px(10, side * 2.5f), py(10, side * 2.5f), px(3, PI), py(3, PI), BACK);
+        }
     }
 };
 
@@ -505,15 +542,17 @@ void runMarbleMaze() {
     Canvas g;
     if (!g.ok) return noMemory("Marble Maze");
     static const char* const RULES[] = {"Tilt to roll the marble", "to the checkered square.",
-                                        "Holes send you back.", "Hold it still, then Enter."};
-    if (!intro("MARBLE MAZE", RULES, 4)) return;
+                                        "Holes send you back.", "The arrow points to the exit.",
+                                        "Hold it still, then Enter."};
+    if (!intro("MARBLE MAZE", RULES, 5)) return;
     std::unique_ptr<Maze> maze(new (std::nothrow) Maze);
     std::unique_ptr<Rolling> sound(new (std::nothrow) Rolling);
     if (!maze || !sound) return noMemory("Marble Maze");
     Rolling& rolling = *sound;
+    Maze::palette(g);
     for (;;) {
         maze->build();
-        float zx = 0, zy = 0, x = LEFT + MIDDLE, y = TOP + MIDDLE, vx = 0, vy = 0;
+        float zx = 0, zy = 0, x = centre(0), y = centre(0), vx = 0, vy = 0;
         slope(zx, zy);  // la tenue du depart est le plat
         const uint32_t start = millis();
         uint32_t last = micros();
@@ -528,26 +567,25 @@ void runMarbleMaze() {
             last = micros();
             for (int step = 0; step < 5; step++) {  // petits pas : aucun mur traverse
                 const float h = dt / 5;
-                vx += (constrain(sx - zx, -22.0f, 22.0f) * 14 - vx * 1.6f) * h;
-                vy += (constrain(sy - zy, -22.0f, 22.0f) * 14 - vy * 1.6f) * h;
+                vx += (constrain(sx - zx, -22.0f, 22.0f) * 18 - vx * 1.6f) * h;
+                vy += (constrain(sy - zy, -22.0f, 22.0f) * 18 - vy * 1.6f) * h;
                 x += vx * h;
                 y += vy * h;
                 maze->collide(x, y, vx, vy);
             }
-            const int c = (x - LEFT - 1) / CELL, r = (y - TOP - 1) / CELL;
-            const float dx = x - (LEFT + c * CELL + MIDDLE), dy = y - (TOP + r * CELL + MIDDLE);
-            if (maze->hole[r][c] && dx * dx + dy * dy < 22) {
+            const int c = min(COLS - 1, int(x) / CELL), r = min(ROWS - 1, int(y) / CELL);
+            const float dx = x - centre(c), dy = y - centre(r);
+            if (maze->hole[r][c] && dx * dx + dy * dy < 81) {
                 maze->draw(g, x, y);  // la boule au fond du trou pendant l'explosion
                 if (!boxSound("Bomb")) beep(180, 250);
                 last = micros();
                 falls++;
-                x = LEFT + MIDDLE;
-                y = TOP + MIDDLE;
+                x = y = centre(0);
                 vx = vy = 0;
             }
             rolling.feed(sqrtf(vx * vx + vy * vy));
             maze->draw(g, x, y);
-            if (c == COLS - 1 && r == ROWS - 1) break;
+            if (c == COLS - 1 && r == ROWS - 1 && dx * dx + dy * dy < 200) break;  // sur le damier
             delay(8);
         }
         if (!boxSound("Magic")) beep(1800, 200);
@@ -594,7 +632,7 @@ void runTightrope() {
             drawRope(g, angle + (angle > 0 ? 0.14f : -0.14f) * fall, fall * fall, wind, held);
             delay(30);
         }
-        if (!boxSound("Sad trombone")) beep(200, 400);
+        if (!boxSound("Bomb")) beep(200, 400);
         const int score = held;
         if (!again("Fallen !", String(tr("You held")) + " : " + String(score) + " s", String(tr("Best")) + " : " + String(best("ropeBest", score)) + " s")) {
             return;

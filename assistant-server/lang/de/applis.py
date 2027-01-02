@@ -8,7 +8,7 @@ APPS = [('Web Radio', r'web ?radio|radio', 'das Radio'), ('Music Player', r'musi
         ('Relax', r'entspannung', 'die Entspannung'), ('Car Travel', r'autofahrt', 'die Autofahrt'),
         ('Keyboard', r'tastatur|keyboard', 'die Tastatur'), ('Air Mouse', r'(?:air )?maus', 'die Maus'),
         ('ShortCut', r'tastenkürzel|shortcuts?', 'die Tastenkürzel'), ('Gamepad', r'gamepad|controller', 'das Gamepad'),
-        ('Spirit Level', r'wasserwaage', 'die Wasserwaage'), ('TV Remote', r'(?:tv[- ]?)?fernbedienung', 'die Fernbedienung'),
+        ('Spirit Level', r'wasserwaage', 'die Wasserwaage'), ('Vault', r'tresor|passw[oö]rter', 'den Tresor'), ('TaskList', r'task ?list|aufgabenlisten?', 'die Aufgabenliste'), ('Torch', r'taschenlampe', 'die Taschenlampe'), ('TV Remote', r'(?:tv[- ]?)?fernbedienung', 'die Fernbedienung'),
         ('QR Code', r'qr[- ]?code', 'den QR-Code'), ('Notepad', r'notizblock|notizen', 'den Notizblock'),
         ('Calculator', r'taschenrechner|rechner', 'den Taschenrechner'), ('Converter', r'umrechner', 'den Umrechner'),
         ('Dice', r'würfel', 'die Würfel'), ('Alarm', r'wecker|alarm', 'den Wecker'), ('Countdown', r'timer|countdown', 'den Timer'),
@@ -21,7 +21,20 @@ APPS = [('Web Radio', r'web ?radio|radio', 'das Radio'), ('Music Player', r'musi
         ('Brick Breaker', r'brick ?breaker', 'Brick Breaker'), ('Echo', r'echo(?:[- ]spiel)?|simon', 'das Echo-Spiel'),
         ('Vocalize', r'singspiel|vocalize', 'Vocalize'), ('Reflex Duel', r'reflexduell', 'das Reflexduell'),
         ('Word Rain', r'wortregen', 'den Wortregen'), ('Moo Box', r'muh[- ]?box', 'die Muhbox'),
-        ('Fireworks', r'feuerwerk', 'das Feuerwerk'), ('Weather', r'wetter', 'das Wetter')]
+        ('Minesweeper', r'minensucher|minesweeper', 'den Minensucher'), ('Hangman', r'galgenmann|galgenmännchen', 'Galgenmännchen'), ('Mystery Word', r'rätselwort|wordle', 'das Rätselwort'), ('Numbers & Letters', r'zahlen (?:und|&) buchstaben', 'Zahlen und Buchstaben'),
+        ('Fireworks', r'feuerwerk', 'das Feuerwerk'), ('News', r'nachrichten|rss[- ]feeds?|feeds?', 'die Nachrichten'),
+        ('Weather', r'wetter', 'das Wetter'),
+        ('GPS', r'gps', 'das GPS'),
+        ('Speedometer', r'tacho(?:meter)?', 'den Tacho'),
+        ('GPS Track', r'(?:gps[- ])?routen?', 'die Routen'),
+        ('Find Back', r'zurückfinden', 'Zurückfinden'),
+        ('Geocaching', r'geocaching', 'das Geocaching'),
+        ('Zone Alert', r'zonenalarm', 'den Zonenalarm'),
+        ('Sun Clock', r'sonne(?:nuhr)?|sonnenaufgang', 'die Sonnenzeiten'),
+        ('Radio Analyzer', r'funkanaly(?:sator|zer)|spektrumanalysator', 'den Funkanalysator'),
+        ('MeshChat', r'mesh ?chat|メッシュチャット', 'MeshChat'),
+        ('BLE Scanner', r'ble[- ]?scanner|bluetooth[- ]?scanner|tracker finden|airtag finden|trackersuche|ger[äa]t (?:auslesen|lesen)|geräteauslesen', 'den BLE-Scanner'),
+        ('BLE Radar', r'ble[- ]?radar|bluetooth[- ]?radar', 'das BLE-Radar')]
 STRICT = {'Dice', 'Pomodoro'}
 LEAD = r"^\W*(?:(?:ok|okay|hey|pixel|bitte|kannst du|könntest du)\W+)*"
 THE = r"(?:(?:mir|mal|bitte) )*(?P<app>(?:die )?app )?(?:(?:der|die|das|den|dem|ein|eine|einen|meine|meinen) )?"

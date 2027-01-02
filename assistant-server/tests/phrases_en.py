@@ -212,3 +212,6 @@ OPEN = 'Open'
 
 # Caractères
 CASES += [[case] for case in [('Be grumpy', 'grumpy'), ('Pixel, be a pirate', 'pirate'), ('Talk like a butler', 'service'), ('Be rude', 'bloody'), ('Be technical', 'register'), ('Be normal again', 'old self'), ('What is a butler?', None), ('Explain this technique', None), ('Coach mode', 'champ')]]
+
+# les flux de l'appli News
+CASES += [[('Read my news', 'order=app=News;read')]]

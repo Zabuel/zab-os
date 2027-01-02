@@ -13,6 +13,10 @@
 #include "player.h"
 #include "widgets.h"
 
+#ifndef ZAB_CAPTURE
+#define ZAB_CAPTURE 0
+#endif
+
 using namespace Game;
 
 namespace {
@@ -89,7 +93,8 @@ void flash(Canvas& g, bool letters, char item, int ms, const String& note) {
 // ----------------------------------------------------------------- Vocalize
 
 constexpr int MOST = 8, RATE = 16000, BLOCK = 1024;
-constexpr uint32_t SINGING = 3000;  // ms pour chanter une note
+constexpr uint32_t NOTE_MS = 1500;   // temps donne a chaque note de la suite
+constexpr uint32_t SETTLE_MS = 400;  // debut de note non compte : la voix change de hauteur
 const char* const SHARPS[] = {"C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"};
 const char* const FLATS[] = {"C", "Db", "D", "Eb", "E", "F", "Gb", "G", "Ab", "A", "Bb", "B"};
 constexpr int NATURALS[] = {0, 2, 4, 5, 7, 9, 11};
@@ -153,63 +158,159 @@ bool chooseSinging(Canvas& g, int& level, int& count) {
     }
 }
 
-// La hauteur a atteindre (au milieu) et celle qu'on chante, a un ton et demi pres
-void drawPitch(Canvas& g, const String& title, const String& name, const std::vector<std::pair<uint16_t, float>>& trace,
-               uint32_t elapsed) {
-    constexpr int LEFT = 30, RIGHT = 236, MID = 68, STEP = 15;  // STEP : points d'ecran par demi-ton
+// La suite a chanter, d'une seule traite
+struct Tune {
+    int count;
+    int note[MOST];
+    String name[MOST];
+};
+
+struct Sung {
+    uint32_t at;  // ms depuis le debut de la prise
+    float away;   // ecart en demi-tons avec la note attendue a cet instant
+};
+
+// Les reperes en escalier : une case par note, chacune a sa hauteur (Do en bas, Si en haut), et les
+// points chantes par rapport au repere de leur case. "current" : la note attendue (-1 : aucune)
+constexpr int STAIR_LEFT = 14, STAIR_RIGHT = 238;
+
+float columnWidth(const Tune& tune) { return float(STAIR_RIGHT - STAIR_LEFT) / tune.count; }
+int columnX(const Tune& tune, int i) { return STAIR_LEFT + int(i * columnWidth(tune)); }
+float stairY(float semitones) { return 99 - semitones * 5.9f; }
+
+void drawStairs(Canvas& g, const String& title, const Tune& tune, const std::vector<Sung>& trace, int current) {
     g.fillScreen(BACK);
     g.setTextColor(LIGHT);
     g.drawString(title, 4, 0);
-    g.fillRect(LEFT, MID - STEP / 4, RIGHT - LEFT, STEP / 2 + 1, GOOD);  // juste
-    g.fillRect(LEFT, MID, RIGHT - LEFT, 1, LIGHT);
-    for (int half = -3; half <= 3; half++) {
-        if (!half) continue;
-        for (int x = LEFT; x < RIGHT; x += 6) g.drawPixel(x, MID - half * STEP, GREY);
+    const int width = columnWidth(tune);
+    for (int i = 0; i < tune.count; i++) {
+        const int x = columnX(tune, i), y = stairY(tune.note[i]);
+        if (i) {
+            for (int dot = 18; dot < 110; dot += 5) g.drawPixel(x, dot, GREY);
+        }
+        g.fillRect(x + 2, y - 4, width - 4, 9, REST);  // juste
+        g.fillRect(x + 2, y, width - 4, 1, current < 0 || i == current ? LIGHT : GREY);
+        g.setTextColor(i == current ? THEME : LIGHT);
+        g.drawCentreString(tune.name[i], x + width / 2, 15);
     }
-    g.setTextColor(GOOD);
-    g.drawString(name, 3, MID - 8);
-    g.setTextColor(GREY);
-    g.drawString("+", 12, MID - 2 * STEP - 8);
-    g.drawString("-", 13, MID + 2 * STEP - 8);
-    for (const auto& point : trace) {
-        const float away = constrain(point.second, -3.0f, 3.0f);
-        const int x = LEFT + point.first * (RIGHT - LEFT - 5) / SINGING, y = MID - away * STEP;
-        g.fillRect(x, y - 2, 5, 5, fabsf(away) < 0.25f ? LIGHT : fabsf(away) < 1 ? SUN : BAD);  // juste : blanc sur la bande verte
+    for (const Sung& point : trace) {
+        const int i = min(int(point.at / NOTE_MS), tune.count - 1);
+        const float away = constrain(point.away, -3.0f, 3.0f);
+        const int dot = width > 60 ? 5 : 3;
+        const int x = columnX(tune, i) + 3 + int(point.at - i * NOTE_MS) * (width - 6 - dot) / int(NOTE_MS);
+        const int y = stairY(tune.note[i] + away);
+        g.fillRect(x, y - dot / 2, dot, dot, fabsf(away) < 0.25f ? LIGHT : fabsf(away) < 1 ? SUN : BAD);
     }
-    if (!trace.empty()) {
-        const float away = trace.back().second;
-        g.setTextColor(fabsf(away) < 0.25f ? GOOD : SUN);
-        g.drawCentreString(tr(fabsf(away) < 0.25f ? N_("In tune !") : away > 0 ? N_("Too high") : N_("Too low")), 120, 115);
-    } else {
-        g.setTextColor(GREY);
-        g.drawCentreString(tr("Now !"), 120, 115);
-    }
-    g.fillRect(0, 133, 240 - min(elapsed, SINGING) * 240 / SINGING, 2, THEME);  // le temps qui reste
-    g.show();
 }
 
-// Ecart en demi-tons entre ce qu'on chante (a n'importe quelle octave) et la note
-float listen(Canvas& g, int16_t* block, int note, const String& title, const String& name, bool& heard) {
-    std::vector<std::pair<uint16_t, float>> trace;  // l'instant et l'ecart de chaque mesure
-    const uint32_t start = millis();
-    drawPitch(g, title, name, trace, 0);
-    for (uint32_t elapsed = 0; elapsed < SINGING; elapsed = millis() - start) {
+void drawStatus(Canvas& g, const char* text, uint8_t ink) {
+    g.setTextColor(ink);
+    g.drawCentreString(tr(text), 120, 116);
+}
+
+// Ecoute toute la suite en une prise (a n'importe quelle octave) ; false si on part
+bool listen(Canvas& g, int16_t* block, const Tune& tune, const String& title, std::vector<Sung>& trace) {
+    const uint32_t total = tune.count * NOTE_MS, start = millis();
+    for (uint32_t elapsed = 0; elapsed < total; elapsed = millis() - start) {
+        if (leaving(CardputerWifi::readKeys())) return false;
+#if ZAB_CAPTURE
+        // Capture : une voix factice qui suit la note a chanter, avec un leger vibrato (jamais
+        // parfaitement juste, pour une capture vivante) plutot qu'un micro silencieux
+        delay(BLOCK * 1000 / RATE);
+        const uint32_t now = millis() - start, at = now;
+        const float hz = frequency(tune.note[min(now, total - 1) / NOTE_MS]) * powf(2.0f, sinf(now * 0.01f) * 0.15f / 12);
+#else
         if (!M5Cardputer.Mic.record(block, BLOCK, RATE)) continue;
         while (M5Cardputer.Mic.isRecording()) delay(1);
+        // L'instant mesure est le milieu du bloc qui vient d'etre enregistre
+        constexpr uint32_t HALF = BLOCK * 500 / RATE;
+        const uint32_t now = millis() - start, at = now > HALF ? now - HALF : 0;
         float level = 0;
         const float hz = Pitch::detect(block, BLOCK, RATE, 180, level);
-        if (hz >= 70) {
-            const float away = 12 * log2f(hz / frequency(note));
-            trace.push_back({uint16_t(millis() - start), away - 12 * roundf(away / 12)});
+#endif
+        if (hz >= 70 && at < total) {
+            const float away = 12 * log2f(hz / frequency(tune.note[at / NOTE_MS]));
+            trace.push_back({at, away - 12 * roundf(away / 12)});
         }
-        drawPitch(g, title, name, trace, millis() - start);
+        const int current = min(now, total - 1) / NOTE_MS;
+        drawStairs(g, title, tune, trace, current);
+        // Le mot ne juge que la note en cours
+        if (!trace.empty() && int(trace.back().at / NOTE_MS) == current) {
+            const float away = trace.back().away;
+            drawStatus(g, fabsf(away) < 0.25f ? N_("In tune !") : away > 0 ? N_("Too high") : N_("Too low"),
+                       fabsf(away) < 0.25f ? GOOD : SUN);
+        } else {
+            drawStatus(g, N_("Now !"), GREY);
+        }
+        g.fillRect(0, 133, 240 - min(now, total) * 240 / total, 2, THEME);  // le temps qui reste
+        g.show();
     }
-    heard = trace.size() >= 4;
-    if (!heard) return 6;
+    return true;
+}
+
+// L'ecart retenu pour la note i (valeur du milieu) ; false si elle n'a pas ete entendue
+bool gapOf(const std::vector<Sung>& trace, int i, float& away) {
     std::vector<float> found;
-    for (const auto& point : trace) found.push_back(point.second);
+    for (const Sung& point : trace) {
+        if (point.at >= i * NOTE_MS + SETTLE_MS && point.at < (i + 1) * NOTE_MS) found.push_back(point.away);
+    }
+    if (found.size() < 3) return false;
     std::sort(found.begin(), found.end());
-    return found[found.size() / 2];
+    away = found[found.size() / 2];
+    return true;
+}
+
+// Le trace reste affiche, avec une note sur 20 et l'ecart sous chaque repere
+// La note sur 20
+float markOf(const Tune& tune, const std::vector<Sung>& trace) {
+    float total = 0;
+    for (int i = 0; i < tune.count; i++) {
+        float away;
+        // 20 a moins d'un cinquieme de demi-ton, 0 a deux demi-tons
+        if (gapOf(trace, i, away)) total += constrain((2.0f - fabsf(away)) / 1.8f * 20, 0.0f, 20.0f);
+    }
+    return total / tune.count;
+}
+
+// La note seule, au milieu, qui ondule jusqu'a Entree ; false si on part
+bool showMark(float mark) {
+    const String text = String(mark, 1) + " / 20";
+    M5Cardputer.Display.fillScreen(BLACK);
+    const uint32_t shown = millis();
+    for (;;) {
+        CardputerWifi::waveLine(text, 58, Player::color());
+        const CardputerWifi::Keys keys = CardputerWifi::readKeys();
+        if (leaving(keys)) return false;
+        if (keys.enter && millis() - shown > 600) return true;  // le temps de lacher les touches
+        delay(40);
+    }
+}
+
+void drawResult(Canvas& g, const String& title, const Tune& tune, const std::vector<Sung>& trace) {
+    float away[MOST];
+    bool heard[MOST];
+    for (int i = 0; i < tune.count; i++) {
+        heard[i] = gapOf(trace, i, away[i]);
+    }
+    drawStairs(g, title, tune, trace, -1);
+    const int width = columnWidth(tune);
+    for (int i = 0; i < tune.count; i++) {
+        String said = "-";  // rien entendu
+        uint8_t ink = BAD;
+        if (heard[i] && fabsf(away[i]) < 0.25f) {
+            said = tr("in tune");
+            if (g.textWidth(said) > width - 2) said = "OK";
+            ink = GOOD;
+        } else if (heard[i]) {
+            const String cents = String(away[i] > 0 ? "+" : "-") + String(int(fabsf(away[i]) * 100));
+            said = cents + " cents";
+            if (g.textWidth(said) > width - 2) said = cents;
+            ink = fabsf(away[i]) < 1 ? SUN : BAD;
+        }
+        g.setTextColor(ink);
+        g.drawCentreString(said, columnX(tune, i) + width / 2, 118);
+    }
+    g.show();
 }
 
 }  // namespace
@@ -301,7 +402,8 @@ void runVocalize() {
     Widgets::openApp();
     Canvas g;
     if (!g.ok) return noMemory("Vocalize");
-    static const char* const RULES[] = {"Listen to the notes,", "then sing them one by one.",
+    g.setPaletteColor(REST, 0x004B28U);  // la bande "juste", vert sombre
+    static const char* const RULES[] = {"Listen to the notes,", "then sing them all in a row.",
                                         "Left or Right : the level", "Up or Down : how many notes",
                                         "Any octave. Mark out of 20."};
     if (!intro("VOCALIZE", RULES, 5)) return;
@@ -310,47 +412,45 @@ void runVocalize() {
     int level = 0, count = PLAIN_NOTES[0];
     for (;;) {
         if (!chooseSinging(g, level, count)) return;
-        int note[MOST];
-        String name[MOST];
+        Tune tune;
+        tune.count = count;
         for (int i = 0; i < count; i++) {
-            do note[i] = level == 2 ? esp_random() % 12 : NATURALS[esp_random() % 7];
-            while (i && note[i] == note[i - 1]);
-            name[i] = (esp_random() % 2 ? SHARPS : FLATS)[note[i]];
+            do tune.note[i] = level == 2 ? esp_random() % 12 : NATURALS[esp_random() % 7];
+            while (i && tune.note[i] == tune.note[i - 1]);
+            tune.name[i] = (esp_random() % 2 ? SHARPS : FLATS)[tune.note[i]];
         }
         for (int i = 0; i < count; i++) {
-            card(String(tr("Listen")) + " " + String(i + 1) + " / " + String(count), name[i], "", Player::color());
-            beep(frequency(note[i]), 1000);
+            card(String(tr("Listen")) + " " + String(i + 1) + " / " + String(count), tune.name[i], "", Player::color());
+            beep(frequency(tune.note[i]), 1000);
             if (!wait(1300)) return;
         }
-        float total = 0;
-        String detail;
-        for (int i = 0; i < count; i++) {
-            const String title = String(tr("Sing")) + " " + String(i + 1) + " / " + String(count) + " : " + name[i];
-            card(String(tr("Sing")) + " " + String(i + 1) + " / " + String(count), name[i], N_("Now !"), GREEN);
-            if (!wait(600)) return;
-            // Micro et haut-parleur ne marchent pas ensemble
-            M5Cardputer.Speaker.end();
-            const bool mic = M5Cardputer.Mic.begin();
-            bool heard = false;
-            float away = 6;
-            if (mic) {
-                Player::applyMicGain();
-                away = listen(g, block.get(), note[i], title, name[i], heard);
-                M5Cardputer.Mic.end();
-            }
-            M5Cardputer.Speaker.begin();
-            Player::applySettings();
-            // 20 a moins d'un cinquieme de demi-ton, 0 a deux demi-tons
-            const float mark = heard ? constrain((2.0f - fabsf(away)) / 1.8f * 20, 0.0f, 20.0f) : 0;
-            total += mark;
-            detail += String(int(roundf(mark))) + (i < count - 1 ? "  " : "");
-            const String said = !heard ? String(tr("No voice heard"))
-                                       : fabsf(away) < 0.25f ? String(tr("In tune !"))
-                                                             : String(tr(away > 0 ? N_("Too high") : N_("Too low"))) + " : " +
-                                                                   String(int(fabsf(away) * 100)) + " cents";
-            card(String(tr("Note")) + " " + name[i], String(int(roundf(mark))), said, mark >= 14 ? GREEN : mark >= 8 ? YELLOW : RED);
-            if (!wait(1500)) return;
+        String title = String(tr("Sing")) + " : ";
+        for (int i = 0; i < count; i++) title += String(i ? " - " : "") + tune.name[i];
+        if (g.textWidth(title) > 232) title = tr("Sing");
+        std::vector<Sung> trace;
+        // Micro et haut-parleur ne marchent pas ensemble
+        M5Cardputer.Speaker.end();
+        const bool mic = M5Cardputer.Mic.begin();
+        bool stay = true;
+        if (mic) {
+            Player::applyMicGain();
+            drawStairs(g, title, tune, trace, 0);
+            drawStatus(g, N_("Get ready..."), GREY);
+            g.show();
+            stay = wait(1000) && listen(g, block.get(), tune, title, trace);
+            M5Cardputer.Mic.end();
         }
-        if (!again(String(tr("Mark")) + " : " + String(total / count, 1) + " / 20", detail)) return;
+        M5Cardputer.Speaker.begin();
+        Player::applySettings();
+        if (!stay) return;
+        if (!showMark(markOf(tune, trace))) return;
+        drawResult(g, title, tune, trace);  // puis le detail, note par note
+        if (!wait(600)) return;  // le temps de lacher les touches
+        for (;;) {
+            const CardputerWifi::Keys keys = CardputerWifi::readKeys();
+            if (leaving(keys)) return;
+            if (keys.enter) break;
+            delay(10);
+        }
     }
 }

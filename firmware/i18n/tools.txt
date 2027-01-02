@@ -4,7 +4,6 @@ Memory full : can't pair|Mémoire pleine : échec|Memoria llena : sin enlace|Spe
 Pair \"ZAB Input\" on the PC|Appairez \"ZAB Input\" au PC|Enlaza \"ZAB Input\" en el PC|\"ZAB Input\" am PC koppeln|PCで \"ZAB Input\" を接続
 Pair \"ZAB Input\"|Appairez \"ZAB Input\"|Enlaza \"ZAB Input\"|\"ZAB Input\" koppeln|\"ZAB Input\" を接続
 Plug the USB cable|Branchez le câble USB|Conecta el cable USB|USB-Kabel anschließen|USBケーブルを挿してください
-Fn + Esc : Restart|Fn + Esc : Reboot|Fn + Esc : Reiniciar|Fn + Esc : Neustart|Fn + Esc : 再起動
 Connected|Connecté|Conectado|Verbunden|接続しました
 Waiting...|En attente...|Esperando...|Warten...|待機中...
 PC layout|Clavier du PC|Teclado del PC|PC-Layout|PCの配列
@@ -35,7 +34,6 @@ Opt : Windows key|Opt : Touche Windows|Opt : Tecla Windows|Opt : Windows-Taste|O
 Fn + Opt : Dark screen|Fn + Opt : Écran noir|Fn + Opt : Pantalla negra|Fn + Opt : Bildschirm aus|Fn + Opt : 画面を消す
 Fn + ; . , / : Arrows|Fn + ; . , / : Flèches|Fn + ; . , / : Flechas|Fn + ; . , / : Pfeile|Fn + ; . , / : 矢印
 Fn + 1 ... = : F1 to F12|Fn + 1 ... = : F1 à F12|Fn + 1 ... = : F1 a F12|Fn + 1 ... = : F1 bis F12|Fn + 1 ... = : F1~F12
-Fn + Esc : Quit (restart)|Fn + Esc : Quitter (redémarre)|Fn + Esc : Salir (reinicia)|Fn + Esc : Ende (Neustart)|Fn + Esc : 終了 (再起動)
 Fn + Del : Delete|Fn + Del : Supprimer|Fn + Del : Suprimir|Fn + Del : Entfernen|Fn + Del : 削除
 Fn + e r a c u : French accents|Fn + e r a c u : Accents français|Fn + e r a c u : Acentos franc.|Fn + e r a c u : Franz. Akzente|Fn + e r a c u : 仏語の文字
 Fn + L : FR / US layout|Fn + L : Clavier FR / US|Fn + L : Teclado FR / US|Fn + L : Layout FR / US|Fn + L : FR / US 配列
@@ -65,7 +63,6 @@ Hold a click : Drag|Clic maintenu : Glisser|Mantener clic : Arrastrar|Klick halt
 Up / Down : Scroll|Haut / Bas : Défiler|Arriba / Abajo : Desplazar|Hoch / Runter : Scrollen|Up / Down : スクロール
 Left / Right : Side scroll|Gauche / Droite : Défiler|Izq / Der : Desplazar|Links / Rechts : Scrollen|Left / Right : 横スクロール
 - / = : Speed|- / = : Vitesse|- / = : Velocidad|- / = : Tempo|- / = : 速さ
-Esc : Restart|Esc : Redémarrer|Esc : Reiniciar|Esc : Neustart|Esc : 再起動
 AIR MOUSE|SOURIS AÉRIENNE|RATÓN AÉREO|LUFTMAUS|エアマウス
 Bluetooth|Bluetooth|Bluetooth|Bluetooth|Bluetooth
 USB|USB|USB|USB|USB
@@ -90,11 +87,9 @@ S : Screen capture|S : Capture d'écran|S : Captura de pantalla|S : Bildschirmfo
 [ / ] : Previous / Next slide|[ / ] : Diapo préc. / suiv.|[ / ] : Diapo ant. / sig.|[ / ] : Folie zurück / vor|[ / ] : 前 / 次のスライド
 Enter : Next slide|Enter : Diapo suivante|Enter : Diapo siguiente|Enter : Nächste Folie|Enter : 次のスライド
 Opt : Dark screen|Opt : Écran noir|Opt : Pantalla negra|Opt : Bildschirm aus|Opt : 画面を消す
-Esc : Quit (restart)|Esc : Quitter (redémarre)|Esc : Salir (reinicia)|Esc : Ende (Neustart)|Esc : 終了 (再起動)
 # Cle USB, niveau, charge
 The PC sees the SD card|Le PC voit la carte SD|El PC ve la tarjeta SD|Der PC sieht die SD-Karte|PCがSDカードを認識します
 Eject it on the PC, then|Éjectez-la sur le PC, puis|Expúlsala en el PC y luego|Am PC auswerfen, dann|PCで取り出してから
-Esc : Restart the Cardputer|Esc : Redémarrer|Esc : Reiniciar|Esc : Neu starten|Esc : Cardputerを再起動
 No exit while the PC writes|Pas de sortie pendant l'écriture|No salir mientras escribe|Nicht beenden beim Schreiben|PC書込み中は終了できません
 USB DRIVE|CLÉ USB|MEMORIA USB|USB-LAUFWERK|USBドライブ
  GB| Go| GB| GB| GB

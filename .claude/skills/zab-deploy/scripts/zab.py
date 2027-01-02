@@ -184,6 +184,8 @@ class Link:
     def command(self, text):
         self.port.write(f'ZAB {text}\n'.encode())
         answer = self.line()
+        while answer.startswith('PONG '):  # reponse en retard : le Cardputer demarrait encore
+            answer = self.line()
         if not answer or answer.startswith('ERR'):
             die(f'{text} : {answer or "pas de reponse"}')
         return answer

@@ -11,3 +11,7 @@
 #define ZAB_MOOBOX "/zab/moobox"
 #define ZAB_NOTEPAD "/zab/notepad"
 #define ZAB_ASSISTANT "/zab/assistant"
+#define ZAB_NEWS "/zab/news"
+#define ZAB_TASKS "/zab/tasks"
+#define ZAB_VAULT "/zab/vault"
+#define ZAB_LOG "/zab/log"

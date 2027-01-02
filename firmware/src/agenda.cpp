@@ -5,6 +5,7 @@
 #include <algorithm>
 
 #include "dates.h"
+#include "reminders.h"
 #include "storage.h"
 
 namespace Agenda {
@@ -45,7 +46,8 @@ std::vector<Entry> load(bool* ok) {
             JsonDocument o;
             if (deserializeJson(o, file)) break;
             const Entry e{o["id"] | 0u,     o["name"].as<String>(), o["year"] | 0,        o["month"] | 0,
-                          o["day"] | 0,     o["time"] | -1,         o["yearly"] | false, o["google"] | false};
+                          o["day"] | 0,     o["time"] | -1,         o["yearly"] | false, o["google"] | false,
+                          o["span"] | uint16_t(0), o["end"] | int16_t(0), o["alarm"] | uint8_t(0)};
             if (e.month >= 1 && e.month <= 12 && e.day >= 1 && e.day <= 31) entries.push_back(e);
             const char next = nextChar(file);
             if (next == ']') good = true;
@@ -75,6 +77,9 @@ bool save(const std::vector<Entry>& entries) {
         o["time"] = e.minutes;
         o["yearly"] = e.yearly;
         if (e.google) o["google"] = true;
+        if (e.span) o["span"] = e.span;
+        if (e.end) o["end"] = e.end;
+        if (e.alarm) o["alarm"] = e.alarm;
         if (i) written = file.print(',') > 0;
         written = written && serializeJson(o, file) > 0;
     }
@@ -85,6 +90,7 @@ bool save(const std::vector<Entry>& entries) {
         return false;
     }
     SD.remove(SAVED);
+    Reminders::invalidate();  // les alarmes du jour ont peut-etre change
     return SD.rename(WRITING, SAVED);
 }
 
@@ -96,6 +102,18 @@ bool add(Entry entry) {
     for (const Entry& e : entries) entry.id = max(entry.id, e.id + 1);
     entries.push_back(entry);
     return save(entries);
+}
+
+bool update(const Entry& entry) {
+    bool ok;
+    std::vector<Entry> entries = load(&ok);
+    if (!ok) return false;
+    for (Entry& e : entries) {
+        if (e.id != entry.id) continue;
+        e = entry;
+        return save(entries);
+    }
+    return false;
 }
 
 bool remove(uint32_t id) {
@@ -110,7 +128,27 @@ bool remove(uint32_t id) {
     return false;
 }
 
+// Le numero du jour ou un evenement annuel commence cette annee-la
+static long yearlyStart(const Entry& e, int year) {
+    return Dates::dayNumber(year, e.month, min(e.day, Dates::monthDays(year, e.month)));
+}
+
 bool fallsOn(const Entry& e, int year, int month, int day) {
+    if (startsOn(e, year, month, day)) return true;
+    if (!e.span) return false;
+    const long wanted = Dates::dayNumber(year, month, day);
+    if (!e.yearly) {
+        const long after = wanted - Dates::dayNumber(e.year, e.month, e.day);
+        return after > 0 && after <= e.span;
+    }
+    for (int start = year - 1; start <= year; start++) {  // a cheval sur le Nouvel An
+        const long after = wanted - yearlyStart(e, start);
+        if (after > 0 && after <= e.span) return true;
+    }
+    return false;
+}
+
+bool startsOn(const Entry& e, int year, int month, int day) {
     if (!e.yearly) return e.year == year && e.month == month && e.day == day;
     return e.month == month && min(e.day, Dates::monthDays(year, month)) == day;
 }
@@ -119,7 +157,13 @@ long daysUntil(const Entry& e) {
     const tm now = Dates::today();
     const int year = now.tm_year + 1900;
     const long todayNumber = Dates::dayNumber(year, now.tm_mon + 1, now.tm_mday);
-    if (!e.yearly) return Dates::dayNumber(e.year, e.month, e.day) - todayNumber;
+    if (!e.yearly) {
+        const long left = Dates::dayNumber(e.year, e.month, e.day) - todayNumber;
+        return left < 0 && left + e.span >= 0 ? 0 : left;  // en cours : c'est aujourd'hui
+    }
+    const long since = todayNumber - yearlyStart(e, year - 1);
+    if (since >= 0 && since <= e.span) return 0;
+    if (todayNumber >= yearlyStart(e, year) && todayNumber - yearlyStart(e, year) <= e.span) return 0;
     for (int next = year;; next++) {
         const long left =
             Dates::dayNumber(next, e.month, min(e.day, Dates::monthDays(next, e.month))) - todayNumber;

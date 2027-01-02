@@ -15,6 +15,7 @@ void runCountdown();
 void runPomodoro();
 void runWorldClock();
 void runWeather();
+void runNews();
 void runSpiritLevel();
 void runSoundMeter();
 void runRemote();
@@ -29,6 +30,10 @@ void runKeyboard();
 void runAirMouse();
 void runQrCode();
 void runDice();
+void runMinesweeper();
+void runHangman();
+void runMysteryWord();
+void runNumbersLetters();
 void runPassBomb();
 void runMarbleMaze();
 void runTightrope();
@@ -48,7 +53,24 @@ void runNotepad();
 void runCalculator();
 void runConverter();
 void runMorse();
+void runTorch();
+void runTaskList();
+void runVault();
 void runCalendar();
+// Cap LoRa (gpsapps.cpp)
+void runGps();
+void runSpeedometer();
+void runGpsTrack();
+void runFindBack();
+void runGeocaching();
+void runZoneAlert();
+void runSunClock();
+void runRadioAnalyzer();
+void runMeshChat();
+bool meshChatInstalled();  // un programme attend dans une autre partition
+// Modules > BLE (ble.cpp)
+void runBleScan();
+void runBleRadar();
 // Renvoie le nom de l'appli du menu qu'on lui a demande d'ouvrir, sinon nullptr
 const char* runAssistant();
 

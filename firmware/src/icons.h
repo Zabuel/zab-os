@@ -18,6 +18,14 @@ void countdownIcon(lgfx::LGFXBase& g, int x, int y, uint16_t ink, uint16_t paper
 void pomodoroIcon(lgfx::LGFXBase& g, int x, int y, uint16_t ink, uint16_t paper);
 void globeIcon(lgfx::LGFXBase& g, int x, int y, uint16_t ink, uint16_t paper);
 void weatherIcon(lgfx::LGFXBase& g, int x, int y, uint16_t ink, uint16_t paper);
+void newsIcon(lgfx::LGFXBase& g, int x, int y, uint16_t ink, uint16_t paper);
+void taskListIcon(lgfx::LGFXBase& g, int x, int y, uint16_t ink, uint16_t paper);
+void organizerFolderIcon(lgfx::LGFXBase& g, int x, int y, uint16_t ink, uint16_t paper);
+void brainFolderIcon(lgfx::LGFXBase& g, int x, int y, uint16_t ink, uint16_t paper);
+void actionFolderIcon(lgfx::LGFXBase& g, int x, int y, uint16_t ink, uint16_t paper);
+void partyFolderIcon(lgfx::LGFXBase& g, int x, int y, uint16_t ink, uint16_t paper);
+void vaultIcon(lgfx::LGFXBase& g, int x, int y, uint16_t ink, uint16_t paper);
+void torchIcon(lgfx::LGFXBase& g, int x, int y, uint16_t ink, uint16_t paper);
 void levelIcon(lgfx::LGFXBase& g, int x, int y, uint16_t ink, uint16_t paper);
 void meterIcon(lgfx::LGFXBase& g, int x, int y, uint16_t ink, uint16_t paper);
 void remoteIcon(lgfx::LGFXBase& g, int x, int y, uint16_t ink, uint16_t paper);
@@ -66,3 +74,23 @@ void echoIcon(lgfx::LGFXBase& g, int x, int y, uint16_t ink, uint16_t paper);
 void vocalizeIcon(lgfx::LGFXBase& g, int x, int y, uint16_t ink, uint16_t paper);
 void duelIcon(lgfx::LGFXBase& g, int x, int y, uint16_t ink, uint16_t paper);
 void rainIcon(lgfx::LGFXBase& g, int x, int y, uint16_t ink, uint16_t paper);
+// Modules et Cap LoRa
+void gpsIcon(lgfx::LGFXBase& g, int x, int y, uint16_t ink, uint16_t paper);
+void speedometerIcon(lgfx::LGFXBase& g, int x, int y, uint16_t ink, uint16_t paper);
+void trackIcon(lgfx::LGFXBase& g, int x, int y, uint16_t ink, uint16_t paper);
+void findIcon(lgfx::LGFXBase& g, int x, int y, uint16_t ink, uint16_t paper);
+void treasureIcon(lgfx::LGFXBase& g, int x, int y, uint16_t ink, uint16_t paper);
+void zoneIcon(lgfx::LGFXBase& g, int x, int y, uint16_t ink, uint16_t paper);
+void sunIcon(lgfx::LGFXBase& g, int x, int y, uint16_t ink, uint16_t paper);
+void modulesFolderIcon(lgfx::LGFXBase& g, int x, int y, uint16_t ink, uint16_t paper);
+void loraFolderIcon(lgfx::LGFXBase& g, int x, int y, uint16_t ink, uint16_t paper);
+void analyzerIcon(lgfx::LGFXBase& g, int x, int y, uint16_t ink, uint16_t paper);
+void meshChatIcon(lgfx::LGFXBase& g, int x, int y, uint16_t ink, uint16_t paper);
+void mineIcon(lgfx::LGFXBase& g, int x, int y, uint16_t ink, uint16_t paper);
+void hangmanIcon(lgfx::LGFXBase& g, int x, int y, uint16_t ink, uint16_t paper);
+void mysteryIcon(lgfx::LGFXBase& g, int x, int y, uint16_t ink, uint16_t paper);
+void lettersIcon(lgfx::LGFXBase& g, int x, int y, uint16_t ink, uint16_t paper);
+// Modules > BLE
+void bleFolderIcon(lgfx::LGFXBase& g, int x, int y, uint16_t ink, uint16_t paper);
+void bleScanIcon(lgfx::LGFXBase& g, int x, int y, uint16_t ink, uint16_t paper);
+void bleRadarIcon(lgfx::LGFXBase& g, int x, int y, uint16_t ink, uint16_t paper);

@@ -77,6 +77,7 @@ Tape tapeOf(const String& text) {
 struct Options {
     int wpm;
     bool sound, loop, led;
+    bool flash;  // mode 2 : tout l'ecran passe du noir au blanc, a la place du ruban
 };
 
 // La LED est alimentee par la broche du retroeclairage : hachee en dessous de
@@ -192,6 +193,7 @@ void drawHelpScreen() {
         "Fn + S : Sound",
         "Fn + L : Loop",
         "Fn + G : LED",
+        "Fn + M : Flash screen",
         "Fn + C : Clear",
         "Fn + Aa : Close",
         "Esc : Menu",
@@ -201,7 +203,8 @@ void drawHelpScreen() {
 
 void loopUi() {
     String text = Config::getString("morse", "SOS");
-    Options options{constrain(Config::getInt("morseSpeed", DEFAULT_WPM), MIN_WPM, MAX_WPM), true, true, true};
+    Options options{constrain(Config::getInt("morseSpeed", DEFAULT_WPM), MIN_WPM, MAX_WPM), true, true, true,
+                    Config::getInt("morseFlash", 0) != 0};
     Tape tape = tapeOf(text);
     float at = 0;  // position sur le ruban, en unites
     uint32_t moved = 0, drawn = 0, noted = 0;
@@ -210,11 +213,11 @@ void loopUi() {
     bool looped = false;  // le ruban a deja fait un tour
     bool playing = false, help = false, redraw = true, lit = false;
 
-    // Le signal : l'ecran s'inverse, la LED s'allume
+    // Le signal : la LED s'allume ; en mode flash, tout l'ecran passe aussi au blanc
     auto light = [&](bool on) {
         if (on == lit) return;
         lit = on;
-        M5Cardputer.Display.invertDisplay(on);
+        if (options.flash) M5Cardputer.Display.fillScreen(on ? WHITE : BLACK);  // le ruban, lui, ne change pas
         if (options.led) setLed(on);
     };
     auto stop = [&]() {
@@ -259,12 +262,12 @@ void loopUi() {
                     if (c == ';' || c == '.') {
                         volume = constrain(volume + (c == ';' ? 10 : -10), 0, 100);
                         applySettings();
-                        if (playing && options.led) powerLed(true);
+                        if (playing && (options.led || options.flash)) powerLed(true);
                         note = String(tr("VOL")) + " : " + String(volume);
                         noted = millis();
                     } else {
                         options.wpm = constrain(options.wpm + (c == '/' ? 1 : -1), MIN_WPM, MAX_WPM);
-                        drawHeading(options);
+                        if (!playing || !options.flash) drawHeading(options);
                     }
                 } else if (!fn || arrow) {
                     if (!playing && text.length() < MAX_TEXT && (c == ' ' || *codeOf(c))) {
@@ -286,8 +289,13 @@ void loopUi() {
                     light(false);
                     options.led = !options.led;
                     setLed(false);
-                    powerLed(playing && options.led);
+                    powerLed(playing && (options.led || options.flash));
                     say("LED", options.led);
+                } else if (c == 'm' || c == 'M') {
+                    stop();
+                    options.flash = !options.flash;
+                    Config::set("morseFlash", options.flash);
+                    say(N_("Flash screen"), options.flash);
                 } else if ((c == 'c' || c == 'C') && !playing) {
                     text = "";
                     redraw = true;
@@ -298,7 +306,8 @@ void loopUi() {
                 if (!tape.marks.empty()) {
                     Config::set("morse", text);
                     playing = true;
-                    powerLed(options.led);
+                    powerLed(options.led || options.flash);
+                    if (options.flash) M5Cardputer.Display.fillScreen(BLACK);
                     at = -3;  // le premier symbole arrive juste
                     moved = millis();
                     beeped = -1;
@@ -336,7 +345,7 @@ void loopUi() {
                 if (options.sound) M5Cardputer.Speaker.tone(TONE_HZ, (mark.start + mark.units - at) * 1200 / options.wpm);
             }
             light(on >= 0);
-            if (index != shown) {
+            if (index != shown && !options.flash) {
                 shown = index;
                 drawText(text, index);
             }
@@ -351,7 +360,7 @@ void loopUi() {
                 drawHeading(options);
                 drawBand(text, tape, tape.length - 7 - (232 - MARKER) / float(UNIT), false, note, false);
                 drawText(text, -1);
-            } else if (playing && millis() - drawn >= 30) {
+            } else if (playing && !options.flash && millis() - drawn >= 30) {
                 drawn = millis();
                 drawBand(text, tape, at, options.loop, note, true, looped);
             } else if (!playing && (stale || (note.length() && noted != drawn))) {

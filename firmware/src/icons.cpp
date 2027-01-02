@@ -101,12 +101,89 @@ void weatherIcon(lgfx::LGFXBase& g, int x, int y, uint16_t ink, uint16_t paper) 
     g.fillRect(x - 12, y + 10, 24, 11, ink);
 }
 
+// Un journal : le titre, la photo et ses colonnes
+void newsIcon(lgfx::LGFXBase& g, int x, int y, uint16_t ink, uint16_t paper) {
+    g.fillRoundRect(x - 23, y - 20, 40, 42, 4, ink);
+    g.fillRoundRect(x + 15, y - 10, 9, 32, 3, ink);  // le pli de droite
+    g.fillRect(x + 15, y - 8, 2, 27, paper);
+    g.fillRect(x - 17, y - 14, 28, 7, paper);
+    g.fillRect(x - 17, y - 2, 12, 11, paper);
+    for (int i = 0; i < 3; i++) g.fillRect(x - 2, y - 2 + i * 4, 13, 2, paper);
+    for (int i = 0; i < 2; i++) g.fillRect(x - 17, y + 13 + i * 4, 28, 2, paper);
+}
+
 void levelIcon(lgfx::LGFXBase& g, int x, int y, uint16_t ink, uint16_t paper) {
     g.fillRoundRect(x - 24, y - 12, 48, 24, 6, ink);
     g.fillRoundRect(x - 14, y - 6, 28, 12, 6, paper);
     g.fillCircle(x, y, 4, ink);  // la bulle, entre ses reperes
     g.fillRect(x - 7, y - 6, 2, 12, ink);
     g.fillRect(x + 6, y - 6, 2, 12, ink);
+}
+
+// Liste a cocher : une feuille, deux lignes cochees et une a faire
+void taskListIcon(lgfx::LGFXBase& g, int x, int y, uint16_t ink, uint16_t paper) {
+    g.fillRoundRect(x - 20, y - 22, 40, 45, 5, ink);
+    for (int i = 0; i < 3; i++) {
+        const int top = y - 15 + i * 12;
+        g.fillRect(x - 14, top, 8, 8, paper);
+        if (i < 2) g.fillRect(x - 12, top + 2, 4, 4, ink);
+        g.fillRect(x - 2, top + 3, 16, 3, paper);
+    }
+}
+
+// Organiseur : un carnet a anneaux
+void organizerFolderIcon(lgfx::LGFXBase& g, int x, int y, uint16_t ink, uint16_t paper) {
+    g.fillRoundRect(x - 17, y - 22, 38, 45, 5, ink);
+    g.fillRect(x - 11, y - 22, 3, 45, paper);
+    for (int i = 0; i < 4; i++) g.fillRoundRect(x - 23, y - 16 + i * 10, 10, 4, 2, ink);
+    g.fillRect(x - 2, y - 13, 17, 9, paper);
+}
+
+// Reflexion : une ampoule
+void brainFolderIcon(lgfx::LGFXBase& g, int x, int y, uint16_t ink, uint16_t paper) {
+    g.fillCircle(x, y - 7, 16, ink);
+    g.fillRect(x - 8, y + 3, 16, 12, ink);
+    g.fillRect(x - 8, y + 10, 16, 2, paper);
+    g.fillRoundRect(x - 6, y + 17, 12, 6, 3, ink);
+    g.drawWideLine(x - 5, y - 8, x, y, 1.5f, paper);
+    g.drawWideLine(x, y, x + 5, y - 8, 1.5f, paper);
+}
+
+// Adresse : une cible
+void actionFolderIcon(lgfx::LGFXBase& g, int x, int y, uint16_t ink, uint16_t paper) {
+    g.fillCircle(x, y, 23, ink);
+    g.fillCircle(x, y, 17, paper);
+    g.fillCircle(x, y, 11, ink);
+    g.fillCircle(x, y, 5, paper);
+}
+
+// Entre amis : deux personnes
+void partyFolderIcon(lgfx::LGFXBase& g, int x, int y, uint16_t ink, uint16_t paper) {
+    g.fillCircle(x + 11, y - 11, 8, ink);
+    g.fillRoundRect(x, y + 1, 23, 20, 9, ink);
+    g.fillCircle(x - 9, y - 8, 12, paper);
+    g.fillRoundRect(x - 25, y + 3, 32, 22, 12, paper);
+    g.fillCircle(x - 9, y - 8, 10, ink);
+    g.fillRoundRect(x - 23, y + 5, 28, 18, 9, ink);
+}
+
+// Coffre : un cadenas
+void vaultIcon(lgfx::LGFXBase& g, int x, int y, uint16_t ink, uint16_t paper) {
+    g.fillArc(x, y - 7, 15, 9, 180, 360, ink);
+    g.fillRect(x - 15, y - 7, 6, 8, ink);
+    g.fillRect(x + 10, y - 7, 6, 8, ink);
+    g.fillRoundRect(x - 21, y - 1, 43, 25, 5, ink);
+    g.fillCircle(x, y + 8, 4, paper);
+    g.fillRect(x - 1, y + 9, 3, 9, paper);
+}
+
+// Lampe torche et son faisceau
+void torchIcon(lgfx::LGFXBase& g, int x, int y, uint16_t ink, uint16_t paper) {
+    g.fillRoundRect(x - 24, y - 6, 22, 12, 3, ink);
+    g.fillRect(x - 16, y - 3, 6, 3, paper);  // le bouton
+    g.fillTriangle(x - 4, y - 7, x + 6, y - 13, x + 6, y + 12, ink);
+    g.fillTriangle(x - 4, y - 7, x - 4, y + 6, x + 6, y + 12, ink);
+    for (int i = -1; i <= 1; i++) g.drawWideLine(x + 12, y + i * 7, x + 23, y + i * 14, 1.6f, ink);
 }
 
 // Barres de niveau
@@ -548,4 +625,170 @@ void languageIcon(lgfx::LGFXBase& g, int x, int y, uint16_t ink, uint16_t paper)
     g.fillRoundRect(x - 6, y - 5, 29, 20, 5, ink);
     g.fillTriangle(x + 8, y + 13, x + 18, y + 13, x + 19, y + 22, ink);
     for (int i = 0; i < 3; i++) g.fillRect(x + i * 8 - 1, y + 3, 4, 4, paper);
+}
+
+// Repere de carte
+void gpsIcon(lgfx::LGFXBase& g, int x, int y, uint16_t ink, uint16_t paper) {
+    g.fillCircle(x, y - 7, 14, ink);
+    g.fillTriangle(x - 12, y, x + 12, y, x, y + 21, ink);
+    g.fillCircle(x, y - 7, 5, paper);
+}
+
+// Cadran et aiguille
+void speedometerIcon(lgfx::LGFXBase& g, int x, int y, uint16_t ink, uint16_t paper) {
+    g.fillArc(x, y + 3, 20, 16, 160, 380, ink);
+    for (int i = 0; i < 3; i++) g.drawLine(x + i - 1, y + 3, x + 10 + i, y - 9, ink);
+    g.fillCircle(x, y + 3, 4, ink);
+}
+
+// Un parcours entre deux points
+void trackIcon(lgfx::LGFXBase& g, int x, int y, uint16_t ink, uint16_t paper) {
+    const int p[][2] = {{-16, 16}, {-4, 4}, {-12, -8}, {6, -4}, {15, -16}};
+    for (int i = 0; i < 4; i++) {
+        for (int d = -1; d <= 1; d++) {
+            g.drawLine(x + p[i][0], y + p[i][1] + d, x + p[i + 1][0], y + p[i + 1][1] + d, ink);
+        }
+    }
+    g.fillCircle(x - 16, y + 16, 4, ink);
+    g.fillCircle(x + 15, y - 16, 4, ink);
+}
+
+// Fleche de direction
+void findIcon(lgfx::LGFXBase& g, int x, int y, uint16_t ink, uint16_t paper) {
+    g.fillTriangle(x + 14, y - 16, x - 18, y + 4, x - 4, y + 5, ink);
+    g.fillTriangle(x + 14, y - 16, x - 4, y + 5, x + 1, y + 19, ink);
+}
+
+// Coffre au tresor
+void treasureIcon(lgfx::LGFXBase& g, int x, int y, uint16_t ink, uint16_t paper) {
+    g.fillRoundRect(x - 19, y - 16, 38, 14, 6, ink);
+    g.fillRect(x - 19, y, 38, 17, ink);
+    g.fillRect(x - 3, y - 5, 6, 11, paper);
+}
+
+// Cercles de la zone surveillee
+void zoneIcon(lgfx::LGFXBase& g, int x, int y, uint16_t ink, uint16_t paper) {
+    g.fillCircle(x, y, 22, ink);
+    g.fillCircle(x, y, 19, paper);
+    g.fillCircle(x, y, 13, ink);
+    g.fillCircle(x, y, 10, paper);
+    g.fillCircle(x, y, 4, ink);
+}
+
+// Soleil et ses rayons
+void sunIcon(lgfx::LGFXBase& g, int x, int y, uint16_t ink, uint16_t paper) {
+    g.fillCircle(x, y, 9, ink);
+    for (int a = 0; a < 360; a += 45) {
+        const float u = sinf(a * DEG_TO_RAD), v = cosf(a * DEG_TO_RAD);
+        for (int d = 0; d <= 1; d++) g.drawLine(x + 13 * u + d, y - 13 * v, x + 20 * u + d, y - 20 * v, ink);
+    }
+}
+
+// Une puce et ses pattes
+void modulesFolderIcon(lgfx::LGFXBase& g, int x, int y, uint16_t ink, uint16_t paper) {
+    g.fillRoundRect(x - 15, y - 15, 31, 31, 4, ink);
+    for (int k = -9; k <= 5; k += 7) {
+        g.fillRect(x + k, y - 23, 4, 8, ink);
+        g.fillRect(x + k, y + 16, 4, 8, ink);
+        g.fillRect(x - 23, y + k, 8, 4, ink);
+        g.fillRect(x + 16, y + k, 8, 4, ink);
+    }
+    g.fillRect(x - 6, y - 6, 13, 13, paper);
+}
+
+// Antenne et ses ondes
+void loraFolderIcon(lgfx::LGFXBase& g, int x, int y, uint16_t ink, uint16_t paper) {
+    g.fillTriangle(x - 2, y - 8, x - 11, y + 22, x - 6, y + 22, ink);
+    g.fillTriangle(x - 2, y - 8, x + 2, y - 8, x - 6, y + 22, ink);
+    g.fillTriangle(x + 2, y - 8, x + 11, y + 22, x + 6, y + 22, ink);
+    g.fillTriangle(x + 2, y - 8, x - 2, y - 8, x + 6, y + 22, ink);
+    g.fillRect(x - 5, y + 9, 11, 3, ink);
+    g.fillCircle(x, y - 11, 4, ink);
+    for (int r = 13; r <= 21; r += 8) {
+        g.fillArc(x, y - 11, r, r - 3, 140, 220, ink);
+        g.fillArc(x, y - 11, r, r - 3, 320, 400, ink);
+    }
+}
+
+// Barres de l'analyseur radio
+void analyzerIcon(lgfx::LGFXBase& g, int x, int y, uint16_t ink, uint16_t paper) {
+    const int tall[] = {12, 21, 40, 27, 15};
+    for (int i = 0; i < 5; i++) g.fillRect(x - 19 + i * 9, y + 20 - tall[i], 6, tall[i], ink);
+}
+
+// Un circuit d'ou part une fleche : un autre programme
+void meshChatIcon(lgfx::LGFXBase& g, int x, int y, uint16_t ink, uint16_t paper) {
+    for (int i = -12; i <= 12; i += 8) {  // les pattes
+        g.fillRect(x + i - 2, y - 23, 4, 7, ink);
+        g.fillRect(x + i - 2, y + 17, 4, 7, ink);
+        g.fillRect(x - 23, y + i - 2, 7, 4, ink);
+        g.fillRect(x + 17, y + i - 2, 7, 4, ink);
+    }
+    g.fillRoundRect(x - 17, y - 17, 35, 35, 4, ink);
+    for (int d = -2; d <= 2; d++) g.drawLine(x - 9 + d, y + 9 + d, x + 6 + d, y - 6 + d, paper);
+    g.fillTriangle(x - 3, y - 10, x + 10, y - 10, x + 10, y + 3, paper);
+}
+
+// Une ligne un peu epaisse : le trait plus son voisin de chaque cote
+static void thick(lgfx::LGFXBase& g, int x0, int y0, int x1, int y1, uint16_t ink) {
+    for (int d = -1; d <= 1; d++) {
+        g.drawLine(x0 + d, y0, x1 + d, y1, ink);
+        g.drawLine(x0, y0 + d, x1, y1 + d, ink);
+    }
+}
+
+// Le rune Bluetooth : le trait vertical haut-bas, et le zigzag haut-droite-centre-droite-bas
+// qui le traverse (c'est ce zigzag sur le trait droit qui fait les deux triangles du vrai logo)
+static void bleRune(lgfx::LGFXBase& g, int x, int y, uint16_t ink, float k) {
+    const float pts[][2] = {{0, -16}, {9, -8}, {0, 0}, {9, 8}, {0, 16}};
+    int px[5], py[5];
+    for (int i = 0; i < 5; i++) px[i] = x + pts[i][0] * k, py[i] = y + pts[i][1] * k;
+    thick(g, px[0], py[0], px[4], py[4], ink);
+    for (int i = 0; i < 4; i++) thick(g, px[i], py[i], px[i + 1], py[i + 1], ink);
+}
+
+void bleFolderIcon(lgfx::LGFXBase& g, int x, int y, uint16_t ink, uint16_t paper) { bleRune(g, x, y, ink, 1.3f); }
+
+// Le rune, et les ondes d'un balayage, comme loraFolderIcon
+void bleScanIcon(lgfx::LGFXBase& g, int x, int y, uint16_t ink, uint16_t paper) {
+    bleRune(g, x - 10, y, ink, 0.8f);
+    for (int r = 12; r <= 19; r += 7) g.fillArc(x + 6, y, r, r - 3, 235, 325, ink);
+}
+
+// Un cercle, un secteur balaye (le radar), et deux appareils detectes
+void bleRadarIcon(lgfx::LGFXBase& g, int x, int y, uint16_t ink, uint16_t paper) {
+    g.drawCircle(x, y, 20, ink);
+    g.drawCircle(x, y, 13, ink);
+    g.fillArc(x, y, 20, 0, -20, 46, ink);
+    g.fillCircle(x - 8, y - 9, 2, ink);
+    g.fillCircle(x + 7, y + 6, 2, ink);
+}
+
+// Un sprite de 16 x 16 sur les 48 de l'icone : 'k' dans la couleur, 'w' dans la couleur du fond
+static void pixelIcon(lgfx::LGFXBase& g, int x, int y, const char* const* art, uint16_t ink, uint16_t paper) {
+    for (int row = 0; row < 16; row++) {
+        for (int col = 0; col < 16; col++) {
+            if (art[row][col] != '.') g.fillRect(x - 24 + col * 3, y - 24 + row * 3, 3, 3, art[row][col] == 'w' ? paper : ink);
+        }
+    }
+}
+
+void mineIcon(lgfx::LGFXBase& g, int x, int y, uint16_t ink, uint16_t paper) {
+    static const char* const ART[] = {".......kk.......", ".......kk.......", "..kk..kkkk..kk..", "..kkkkkkkkkkkk..", "...kkkkkkkkkk...", "...kwwkkkkkkk...", "..kkwwkkkkkkkk..", "kkkkkkkkkkkkkkkk", "kkkkkkkkkkkkkkkk", "..kkkkkkkkkkkk..", "...kkkkkkkkkk...", "...kkkkkkkkkk...", "..kkkkkkkkkkkk..", "..kk..kkkk..kk..", ".......kk.......", ".......kk......."};
+    pixelIcon(g, x, y, ART, ink, paper);
+}
+
+void hangmanIcon(lgfx::LGFXBase& g, int x, int y, uint16_t ink, uint16_t paper) {
+    static const char* const ART[] = {"................", "..kkkkkkkkkkk...", "..kkkkkkkkkkk...", "..kk.k....k.....", "..kkk....kkk....", "..kk....kkkkk...", "..kk....kkkkk...", "..kk.....kkk....", "..kk......k.....", "..kk....kkkkk...", "..kk......k.....", "..kk......k.....", "..kk.....k.k....", "..kk....k...k...", "kkkkkk..........", "kkkkkkkkkkkkkk.."};
+    pixelIcon(g, x, y, ART, ink, paper);
+}
+
+void mysteryIcon(lgfx::LGFXBase& g, int x, int y, uint16_t ink, uint16_t paper) {
+    static const char* const ART[] = {"................", "kkkkk.kkkkk.....", "kkkkk.kwwwk.....", "kkkkk.kwwwk.....", "kkkkk.kwwwk.....", "kkkkk.kkkkk.....", "................", "......kkkkk.....", ".....kk...kk....", ".........kk.....", "........kk......", ".......kk.......", ".......kk.......", "................", ".......kk.......", "................"};
+    pixelIcon(g, x, y, ART, ink, paper);
+}
+
+void lettersIcon(lgfx::LGFXBase& g, int x, int y, uint16_t ink, uint16_t paper) {
+    static const char* const ART[] = {"kkkkkkkk........", "kkkwwkkk........", "kkwkkwkk........", "kkwkkwkk........", "kkwwwwkk........", "kkwkkwkk........", "kkwkkwkk........", "kkkkkkkk........", "........kkkkkkkk", "........kkkwwkkk", "........kkwwwkkk", "........kkkwwkkk", "........kkkwwkkk", "........kkkwwkkk", "........kkwwwwkk", "........kkkkkkkk"};
+    pixelIcon(g, x, y, ART, ink, paper);
 }

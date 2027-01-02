@@ -134,3 +134,47 @@ Help|Aide|Ayuda|Hilfe|ヘルプ
 Del, nothing typed : Back|Del, rien saisi : Retour|Del, sin texto : Volver|Del, leer : Zurück|Del (未入力) : 戻る
 Esc : Skip|Esc : Passer|Esc : Omitir|Esc : Überspringen|Esc : スキップ
 (erases the saved networks)|(efface les réseaux)|(borra las redes)|(löscht die Netze)|(保存したWi-Fiは消えます)
+Torch|Torche|Linterna|Taschenlampe|懐中電灯
+Organizer|Organiseur|Organizador|Planer|手帳
+Internet|Internet|Internet|Internet|ネット
+Brain|Réflexion|Ingenio|Köpfchen|頭脳
+Action|Adresse|Destreza|Geschick|アクション
+Party|Entre amis|Entre amigos|Gesellig|みんなで
+Shopping|Courses|Compras|Einkauf|買い物
+No list|Aucune liste|Ninguna lista|Keine Liste|リストがありません
+Empty list|Liste vide|Lista vacía|Leere Liste|リストは空です
+New list :|Nouvelle liste :|Nueva lista :|Neue Liste :|新しいリスト :
+New item :|Nouvel élément :|Nuevo elemento :|Neuer Eintrag :|新しい項目 :
+Delete this list ?|Supprimer cette liste ?|¿ Borrar esta lista ?|Diese Liste löschen ?|このリストを削除しますか ?
+Delete this item ?|Supprimer cet élément ?|¿ Borrar este elemento ?|Diesen Eintrag löschen ?|この項目を削除しますか ?
+N : New list|N : Nouvelle liste|N : Nueva lista|N : Neue Liste|N : 新しいリスト
+N : New item|N : Nouvel élément|N : Nuevo elemento|N : Neuer Eintrag|N : 新しい項目
+Space : Check|Espace : Cocher|Espacio : Marcar|Leertaste : Abhaken|スペース : チェック
+Up / Down : Choose|Haut / Bas : Choisir|Arriba / Abajo : Elegir|Hoch / Runter : Wählen|上下 : 選ぶ
+TaskList|TaskList|TaskList|TaskList|TaskList
+Vault|Coffre|Cofre|Tresor|金庫
+VAULT|COFFRE|COFRE|TRESOR|金庫
+Passphrase :|Phrase secrète :|Frase secreta :|Passphrase :|パスフレーズ :
+Opening...|Ouverture...|Abriendo...|Öffnen...|開いています...
+No vault on the card|Pas de coffre sur la carte|No hay cofre en la tarjeta|Kein Tresor auf der Karte|カードに金庫がありません
+Wrong passphrase|Phrase incorrecte|Frase incorrecta|Falsche Passphrase|パスフレーズが違います
+Vault too big|Coffre trop gros|Cofre demasiado grande|Tresor zu groß|金庫が大きすぎます
+Damaged vault|Coffre abîmé|Cofre dañado|Tresor beschädigt|金庫が壊れています
+Typing...|Saisie...|Escribiendo...|Eingabe...|入力中...
+Caps Lock is on|Majuscules verrouillées|Bloq Mayús activado|Feststelltaste ist aktiv|Caps Lockがオンです
+User name + password|Identifiant + mot de passe|Usuario + contraseña|Benutzer + Passwort|ユーザー名とパスワード
+User name|Identifiant|Usuario|Benutzer|ユーザー名
+Password|Mot de passe|Contraseña|Passwort|パスワード
+2FA code|Code 2FA|Código 2FA|2FA-Code|2FAコード
+Type : Search|Taper : Chercher|Teclear : Buscar|Tippen : Suchen|入力 : 検索
+Enter : Open / Type|Entrée : Ouvrir / Saisir|Intro : Abrir / Escribir|Enter : Öffnen / Eingeben|Enter : 開く / 入力
+L : User name only|L : Identifiant seul|L : Solo usuario|L : Nur Benutzer|L : ユーザー名のみ
+P : Password only|P : Mot de passe seul|P : Solo contraseña|P : Nur Passwort|P : パスワードのみ
+T : 2FA code|T : Code 2FA|T : Código 2FA|T : 2FA-Code|T : 2FAコード
+Locks after 1 minute|Se ferme après 1 minute|Se cierra tras 1 minuto|Sperrt nach 1 Minute|1分後にロック
+File : /zab/vault|Fichier : /zab/vault|Archivo : /zab/vault|Datei : /zab/vault|ファイル : /zab/vault
+Then open Vault first|Puis ouvre d'abord le Coffre|Luego abre primero el Cofre|Dann zuerst den Tresor öffnen|先に金庫を開いてください
+Type the passphrase|Tape la phrase secrète|Escribe la frase secreta|Passphrase eingeben|パスフレーズを入力
+Fn + V : Show / Hide|Fn + V : Voir / Cacher|Fn + V : Ver / Ocultar|Fn + V : Zeigen / Verbergen|Fn + V : 表示 / 非表示
+Fn + Esc : Menu|Fn + Esc : Menu|Fn + Esc : Menú|Fn + Esc : Menü|Fn + Esc : メニュー
+Tab : Tab on the PC|Tab : Tab sur le PC|Tab : Tab en el PC|Tab : Tab am PC|Tab : PCでTab

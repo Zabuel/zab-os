@@ -2,17 +2,26 @@
 #include "i18n.h"
 #include "gamepadmap.h"
 
+#ifndef ZAB_CAPTURE
+#define ZAB_CAPTURE 0
+#endif
+
+#if !ZAB_USB_ONLY && !ZAB_CAPTURE
 #include <BLE2902.h>
 #include <BLEDevice.h>
 #include <BLEHIDDevice.h>
 #include <BLESecurity.h>
 #include <nvs.h>
+#endif
 #include <esp_bt.h>
 #include <Arduino.h>
 #include <string.h>
 
 namespace {
 
+bool released = false;
+
+#if !ZAB_USB_ONLY && !ZAB_CAPTURE
 // Un seul appareil pour les deux applis : la pile ne garde qu'une cle par PC,
 // deux appareils differents s'ecraseraient leur appairage.
 // Clavier standard (rapport 1) et souris trois boutons a deux molettes (rapport 2)
@@ -43,7 +52,6 @@ BLECharacteristic* pointer = nullptr;
 BLECharacteristic* pad = nullptr;
 BLECharacteristic* consumer = nullptr;
 volatile bool linked = false;
-bool released = false;
 volatile uint8_t authError = 0, linkError = 0;
 volatile uint32_t changed = 0;
 
@@ -78,6 +86,7 @@ class Events : public BLEServerCallbacks {
         changed++;
     }
 };
+#endif
 
 }  // namespace
 
@@ -88,6 +97,8 @@ void release() {
 }
 
 bool available() { return !released; }
+
+#if !ZAB_USB_ONLY && !ZAB_CAPTURE
 
 void mouse(uint8_t buttons, int8_t x, int8_t y, int8_t wheel, int8_t pan) {
     if (!linked) return;
@@ -186,5 +197,22 @@ void begin(const char* name) {
     advertising->addServiceUUID(hid->hidService()->getUUID());
     advertising->start();
 }
+
+#else  // USB seulement (rien ne part en Bluetooth) ou capture (simule "appaire" sans l'etre, voir hidusb.cpp)
+
+void mouse(uint8_t, int8_t, int8_t, int8_t, int8_t) {}
+bool connected() { return ZAB_CAPTURE; }
+void gamepad(const uint8_t*) {}
+uint32_t changes() { return 0; }
+void media(uint16_t) {}
+bool unpaired(const char*) { return false; }
+void report(char* text, int size) {
+    if (size) text[0] = 0;
+}
+void forget() {}
+void send(uint8_t, const uint8_t[6]) {}
+void begin(const char*) {}
+
+#endif
 
 }  // namespace BleLink

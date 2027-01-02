@@ -7,14 +7,78 @@
 - `tools/` : les scripts qui fabriquent les sons.
 - `firmware/lib/CardputerWifi/` : réseaux Wi-Fi enregistrés sur la carte SD.
 - `flasher/` : application Windows qui écrit un `.bin` par le port COM.
+- `installer/` : [Zab-OS Installer](#personnaliser-zab-os--zab-os-installer), pour composer son firmware application par application.
+
+## Personnaliser zab-os : Zab-OS Installer
+
+**Zab-OS Installer** (`installer/`) est l'application Windows qui sert à **personnaliser zab-os, générer le
+firmware et l'envoyer au Cardputer ADV branché en USB**, sans jamais toucher à M5Launcher. Le firmware ne
+contient que les applications choisies, ce qui le garde petit, et le catalogue peut grandir sans que tout
+doive tenir en même temps dans la partition.
+
+![Zab-OS Installer : le catalogue en tuiles avec les captures, le panier et la jauge de taille](documentation/screens/installer.png)
+
+### Comment ça marche
+
+1. **Choisir.** Les applications sont présentées en tuiles, avec leurs captures d'écran (en carrousel quand il y
+   en a plusieurs), leur description et ce qu'elles demandent (serveur sur le PC, Cap LoRa, Wi-Fi). La recherche,
+   les sections, le filtre « Cochées / Décochées » et « Tout cocher / décocher » aident à faire son choix.
+   `Language` et `Wi-Fi Setup` sont toujours inclus.
+2. **Visualiser en arborescence.** L'onglet « Arborescence » montre, directement dans l'application, le même
+   arbre que celui du [menu de zab-os](#arborescence-du-menu) : une icône verte a au moins une application
+   cochée en dessous, jaune si aucune ne l'est. Cliquer sur l'icône d'une application la coche ou la décoche ;
+   cliquer sur celle d'un dossier fait de même pour toutes ses applications. Les autres onglets et les
+   compteurs se mettent à jour aussitôt.
+
+   ![Zab-OS Installer : l'onglet Arborescence, applications vertes (cochées) ou jaunes (décochées)](documentation/screens/installer-arbre.png)
+3. **Surveiller la taille.** Le panier liste la sélection et la jauge estime le firmware, sur les 3,01 Mo de la
+   partition zab-os.
+4. **Garder un pack.** « Enregistrer le pack » conserve la sélection sous un nom, à recharger plus tard (le menu
+   « Pack » liste les packs déjà enregistrés).
+5. **Compiler.** « Compiler sans installer » donne la taille exacte. « Compiler et installer » envoie aussi le
+   firmware au Cardputer branché en USB (hors du mode USB Drive) : seule la partition zab-os est réécrite.
+
+À titre d'exemple, tout coché donne 2,81 Mo, et presque rien environ 1,28 Mo. Le Bluetooth pèse à lui seul près
+de 0,6 Mo : il n'est inclus que si une application l'emploie. La case **« USB seulement »** retire le Bluetooth
+du clavier, de la souris, de la manette et des raccourcis.
+
+### L'installer
+
+Il faut Windows, [PlatformIO](https://platformio.org/) (chaque sélection est recompilée) et un Cardputer ADV
+avec M5Launcher. Rien d'autre à télécharger pour l'application, compilée avec le compilateur C# de Windows :
+
+```
+installer\build.cmd
+installer\ZabOSInstaller.exe
+```
+
+Le bouton « Raccourci sur le bureau » crée l'icône de lancement.
+
+### Sans l'interface, et pour les développeurs
+
+- `python tools/zab_builder.py list` liste les applications ;
+  `python tools/zab_builder.py build --apps "Dice,Weather" [--usb-only] [--install]` compile une sélection
+  (`--profile packs/<nom>.json` pour un pack, `--all` pour tout).
+- `tools/zab_mcp.py` (déclaré dans `.mcp.json`) : serveur MCP pour un assistant de code, qui compile et mesure
+  des sélections sans rien installer.
+- Une nouvelle application s'entre dans le menu avec `ONLY(Nom, runNom)`, plus `HAS_Nom` dans
+  `firmware/src/appflags.h`. Sa taille est dans `catalog/sizes.json`, ses liens dans `catalog/extra.json` et ses
+  captures dans `catalog/screens/<nom du menu>/`.
+- `python tools/import_screens.py D:\zab\screenshot` reprend les captures faites avec `G0` sur le Cardputer
+  (dossier `InApp`), en masquant ce qui est personnel.
 
 ## Arborescence du menu
 
-![Arborescence du menu de zab-os : les dossiers en vert, les applications en blanc](documentation/arborescence-menu.png)
+Chaque dossier et chaque application avec sa vraie icône du Cardputer, reliés par des traits qui suivent le
+parcours du menu (captures refaites avec `python tools/capture_apps.py <dossier> --menu`). Vue interactive
+(défilement horizontal) : [documentation/menu-zab-os-arbre.html](documentation/menu-zab-os-arbre.html).
+Le même contenu par niveau, en trois blocs indépendants : [documentation/menu-zab-os-niveaux.html](documentation/menu-zab-os-niveaux.html).
+C'est aussi ce que montre [l'onglet « Arborescence » de Zab-OS Installer](#personnaliser-zab-os--zab-os-installer),
+directement dans l'application.
 
 ## zab-os (`firmware/`)
 
-Un seul firmware avec tout : au démarrage, un menu en tuiles, rangé en dossiers.
+Un seul firmware, avec tout ou avec [les seules applications choisies](#personnaliser-zab-os--zab-os-installer) : au démarrage, un menu en tuiles, rangé en dossiers.
 `←→` choisit, Entrée ouvre un dossier ou lance une appli, `↓` ouvre aussi un dossier (marqué d'une
 petite flèche), `↑` ou Del remonte d'un niveau, Esc revient au premier niveau. `-` / `=` règlent la
 luminosité, `C` change la couleur, `[` / `]` rendent les tuiles du menu plus ou moins transparentes
@@ -45,16 +109,23 @@ Assistant, World Clock, Wi-Fi Transfer et Weather. Elles reviennent dès qu'une 
 | Dossier | Applis |
 |---|---|
 | Audio > Player | Web Radio, Music Player |
-| Audio > Tools | Voice Memo, Sound Meter, Morse |
+| Audio > Tools | Voice Memo, Sound Meter |
 | Audio > Fun | Sound Box, Moo Box |
 | Audio > Guitar | Guitar Tuner, Metronome |
 | Audio > Relaxation | Relax, Car Travel, Fireworks |
-| Tools | Spirit Level, TV Remote, QR Code, Notepad, Calculator, Converter |
-| Tools > PC | Keyboard, Air Mouse, ShortCut, Gamepad |
-| Clock | Alarm, Countdown, Stopwatch, Pomodoro, World Clock, Days Left, Calendar |
-| Game | Dice, PassBomb, Marble Maze, Tightrope, Brick Breaker, Echo, Vocalize, Reflex Duel, Word Rain |
+| (menu principal) | Assistant |
+| Tools | Torch, Spirit Level, Calculator, Converter, QR Code, TV Remote, Morse |
+| Tools > PC | Keyboard, Air Mouse, ShortCut, Vault, Gamepad |
+| Organizer | TaskList, Calendar, Days Left, Notepad |
+| Clock | Alarm, Countdown, Stopwatch, Pomodoro, World Clock |
+| Game > Brain | Mystery Word, Hangman, Numbers & Letters, Minesweeper, Echo |
+| Game > Action | Marble Maze, Tightrope, Brick Breaker, Reflex Duel, Word Rain, Vocalize |
+| Game > Party | Dice, PassBomb |
+| Modules | MeshChat |
+| Modules > BLE | BLE Scanner, BLE Radar |
+| Modules > Cap LoRa | GPS, Speedometer, GPS Track, Find Back, Geocaching, Zone Alert, Sun Clock, Radio Analyzer |
+| Internet | Weather, News |
 | System | Language, Wallpaper, Wi-Fi Setup, Wi-Fi Transfer, USB Drive, Charge |
-| Service | Weather |
 
 Dans les lecteurs, Esc revient au menu. Pour accéder à la carte SD depuis le PC, utilise le mode USB de M5Launcher,
 qui la présente à Windows comme un lecteur.
@@ -168,6 +239,65 @@ arrêt / reprise. Le tempo est retenu.
 après confirmation. `L` affiche la liste : `P` écoute, `D` supprime après confirmation. Les
 fichiers sont des WAV 16 kHz mono dans `/zab/notes/`, environ 2 Mo par minute.
 
+**Volume :** dans les applications qui jouent du son, `Fn + Haut / Bas` ou `Fn + - / +` règlent le volume, même
+quand les flèches seules servent à autre chose (listes des actualités et des mémos, jeux, dés, Car Travel). Une
+petite barre le montre un instant. Seule exception : Morse, où `Fn` sert à taper les signes.
+
+## BLE (Modules > BLE)
+
+Ces applications n'ont besoin d'aucun module : c'est la puce Bluetooth du Cardputer lui-même, en BLE
+(Bluetooth Low Energy, pas le Bluetooth "classique" des écouteurs). Elles n'écoutent que ce que les
+appareils autour annoncent, sans jamais s'y connecter, sauf « Read it », qui s'y connecte quand
+l'appareil l'accepte. Le Bluetooth s'éteint quand on les quitte ; après une application qui n'en a pas
+l'usage, le Cardputer demande à redémarrer pour le retrouver. Dans chacune, `Fn` + `Aa` ouvre l'aide, `Del` revient au menu.
+
+| Appli | Rôle | Touches |
+|---|---|---|
+| BLE Scanner | liste des appareils détectés, triée par force du signal | `Haut / Bas` sélectionne, `Entrée` : Trouver ou Lire |
+| BLE Radar | les appareils détectés autour de soi ; seule la distance (estimée) a un sens, pas l'angle | `Haut / Bas` sélectionne, `Entrée` : Trouver ou Lire |
+| Find it (`Entrée` sur un appareil) | jauge de proximité et bip qui s'accélère en approchant | `Haut / Bas` change d'appareil |
+| Read it (`Entrée` sur un appareil) | se connecte et affiche ce que l'appareil accepte de donner sans appairage (nom, fabricant, modèle, numéro de série, niveau de batterie) | `Haut / Bas` fait défiler |
+
+La distance du radar et de « Find it » est une estimation faite à partir du signal, pas une vraie
+mesure : elle varie avec les obstacles et l'orientation. « Read it » ne fonctionne qu'avec les
+appareils qui exposent ces informations en clair (trackers génériques, bracelets, capteurs...) ; un
+AirTag ou des écouteurs d'une grande marque refusent le plus souvent la connexion.
+
+## MeshChat (Modules > MeshChat)
+
+Un raccourci vers le programme installé avec M5Launcher dans une autre partition, celle de Bruce par exemple.
+L'icône n'apparaît que si un tel programme est là. `Entrée` redémarre le Cardputer dessus ; zab-os ne le modifie pas.
+Pour revenir : éteindre, rallumer, puis choisir zab-os dans M5Launcher.
+
+## Cap LoRa : GPS et radio (Modules > Cap LoRa)
+
+Ces applications demandent le module M5Stack **Cap LoRa-1262** sur un Cardputer **ADV**, dehors ou près d'une
+fenêtre. **Visse l'antenne LoRa avant d'allumer.** Aucune n'émet : elles reçoivent le GPS ou écoutent la radio.
+Dans chacune, `Fn` + `Aa` ouvre l'aide, `C` change la couleur, `Del` revient au menu.
+
+| Appli | Rôle | Touches |
+|---|---|---|
+| GPS | ciel des satellites, latitude, longitude, altitude, précision | |
+| Speedometer | vitesse, distance, durée en mouvement, moyenne, maximum | `R` remet à zéro |
+| GPS Track | parcours enregistré en GPX dans `/zab/tracks/` | `Entrée` démarre et arrête |
+| Find Back | jusqu'à 10 points gardés, flèche et distance | `Entrée` garde, `, /` change, `D` supprime |
+| Geocaching | points en degrés, nommés et gardés dans `/zab/config/zab-geocaches.json` | `N` nouveau, `L` liste, `, /` autre point ; dans la liste : `Entrée` guide, `D` supprime, `R` renomme, `G` coordonnées ; `I` photo aérienne |
+| Zone Alert | sonar quand on sort d'un rayon de 50 m à 2 km | `Entrée` active, `, /` rayon |
+| Sun Clock | heure des satellites, lever et coucher du soleil | |
+| Radio Analyzer | activité de 863 à 870 MHz, spectre ou cascade ; plus le niveau est proche de 0 dBm, plus c'est fort | `Entrée` vue, `, /` curseur, `P` suit le plus fort |
+
+**Photo aérienne (`I`) :** l'image [IGN](https://geoservices.ign.fr) du point, à 100 m, 500 m ou 2 km de large (`;` et `.`),
+avec la cible et ta position. La première ouverture demande le Wi-Fi ; les images sont ensuite gardées dans
+`/zab/geocaches/`. Les coordonnées du point sont envoyées à l'IGN pour obtenir l'image. Couverture surtout française.
+
+Le Cardputer n'a pas de boussole : la flèche n'est juste qu'en marchant. À l'arrêt, elle est orientée par
+rapport au nord. GPS Track et Zone Alert s'arrêtent quand on quitte l'application.
+
+## Écran de lancement
+
+Au démarrage, un coucher de soleil rétro s'affiche trois secondes avec, en bas à droite, « Aide : Fn+Aa » dans la
+langue choisie. N'importe quelle touche le passe.
+
 ## Écran éteint
 
 La touche `Opt` éteint l'écran pour économiser la batterie, sur tous les écrans, sans arrêter la
@@ -217,6 +347,66 @@ l'arrête. La durée du compte à rebours et le choix du Pomodoro sont retenus.
 L'heure vient d'un serveur NTP et la météo d'[open-meteo.com](https://open-meteo.com), qui reçoit le
 nom cherché et les coordonnées de la ville. Le sonomètre n'est pas étalonné : ses décibels sont
 indicatifs.
+
+## News (Internet > Actualités)
+
+Des flux RSS ou Atom. La première page liste les flux enregistrés : `N` en ajoute un (son adresse, vérifiée en
+le lisant, puis son nom, proposé d'après le flux), `D` le supprime avec son cache, `Entrée` l'ouvre. Les articles
+vont du plus récent au plus ancien ; `Entrée` affiche le texte, `R` recharge le flux, `Fn + Aa` donne l'aide.
+
+Le Cardputer télécharge les flux lui-même et les garde dans `/zab/news/` : sans réseau, on relit la dernière
+version. Il en lit au plus 700 Ko et 50 articles, dans un flux en UTF-8, ISO-8859-1 ou Windows-1252.
+
+`L` fait lire l'article par Pixel (`Del` arrête, `,` et `/`, ou `Fn +` flèches, règlent le volume). Il faut pour cela le **serveur de
+l'assistant sur le PC** : il va chercher la page de l'article pour le lire en entier, et s'en tient au résumé du
+flux quand la page est illisible. À la voix : « Pixel, ouvre les actualités » ou « lis mes actualités » (les
+titres récents des quatre premiers flux).
+
+## TaskList
+
+`Organizer > TaskList` : des listes d'éléments à cocher, gardées dans `/zab/tasks/lists.txt`. Écran des listes : `;` `.` choisir,
+`Entrée` ouvrir, `N` nouvelle liste, `D` supprimer (avec confirmation). Dans une liste : `Espace` cocher ou décocher, `N` ajouter,
+`D` supprimer (avec confirmation), `Del` revenir. Les éléments cochés descendent en bas. `Fn + Aa` affiche l'aide.
+
+Pixel y tient la liste de courses (`ajoute du lait à la liste de courses`) : la liste « Courses » est créée au besoin. L'ancienne liste
+du Notepad (`/zab/notepad/courses.txt`) est reprise une fois puis renommée `courses.bak`.
+
+## Coffre de mots de passe (Tools > PC > Vault)
+
+Les identifiants de Bitwarden, chiffrés sur la carte et tapés sur le PC par le Cardputer vu comme un clavier (USB ou Bluetooth).
+
+**Gérer le coffre sur le PC** : **Zab-OS Coffre**. Le construire une fois avec `coffre\build.cmd` (compilateur livré avec
+Windows), lancer `coffre\ZabOSCoffre.exe`, puis « Raccourci sur le bureau ». Il faut Python avec le paquet `cryptography`.
+
+- **Ouvrir un export Bitwarden** (JSON « protégé par mot de passe ») et cocher les éléments à emporter.
+- **Lire le coffre du Cardputer** (phrase secrète) : ce qui y est déjà est coché, les saisies à la main sont gardées et un mot
+  de passe changé dans Bitwarden est marqué « modifié ».
+- **Ajouter, Modifier, Supprimer** : des entrées à la main, avec ou sans Bitwarden.
+- **Envoyer au Cardputer** : par le câble, zab-os sur son menu principal. Seul le coffre chiffré (AES-256-GCM, clé tirée d'une
+  phrase d'au moins 14 caractères sans accents) est écrit dans `/zab/vault/`. Pense ensuite à supprimer l'export.
+
+Le transfert par le câble demande PlatformIO ; sans lui, le fichier chiffré peut être enregistré et copié à la main.
+
+**Sur le Cardputer** : taper la phrase secrète, puis quelques lettres pour filtrer la liste (`;` `.` choisir, `Entrée` ouvrir).
+Cliquer dans le champ du PC, puis `Entrée` tape identifiant, `Tab`, mot de passe, `Entrée` ; `L` l'identifiant seul, `P` le mot de
+passe seul, `T` le code 2FA, `Tab` envoie la touche Tab pour changer de champ. `Fn + Opt` règle la disposition du PC (FR ou US), `Fn + Aa` affiche l'aide. Sur l'écran de la phrase, `Fn + V` l'affiche ou la cache. Le coffre se referme
+après une minute sans touche. Un caractère absent du clavier du PC est envoyé par code Alt (Windows seulement). Le Cardputer ne
+voit pas l'écran du PC : il ne détecte pas un faux site, et garde Bitwarden comme référence.
+
+## Journal des plantages
+
+Si le Cardputer redémarre tout seul après un plantage, la raison, l'appli ouverte et la pile d'appels sont ajoutées à
+`/zab/log/crash.txt` au démarrage suivant. Les adresses se traduisent avec `xtensa-esp32s3-elf-addr2line` et le `firmware.elf`
+de la même version.
+
+## Le port USB
+
+Les applis USB partagent un seul périphérique (clavier, souris, manette, multimédia et un lecteur de carte vide en dehors de
+`USB Drive`) : les quitter débranche ce périphérique et rend le port série, sans redémarrer. En Bluetooth, elles redémarrent.
+
+## Torch
+
+`Tools > Torch` : l'écran devient blanc à la luminosité maximale. `Del` ou `Esc` sort et rend la luminosité d'avant.
 
 ## TV Remote
 
@@ -367,7 +557,7 @@ Il joue aussi : pierre feuille ciseaux, devine le nombre, boule magique (« est-
 dé, pile ou face, blague du jour et horoscope. Quand il pose une question en mode écoute, on répond
 sans redire « Pixel ».
 
-Il gère aussi des rappels à heure fixe, un pomodoro, une liste de courses (note `courses` du Notepad),
+Il gère aussi des rappels à heure fixe, un pomodoro, une liste de courses (liste « Courses » de TaskList),
 des traductions, des compliments ou des clashs, et change de voix (robot, géant, souris, fantôme) jusqu'à
 « voix normale ». Rappels et pomodoro ne parlent que dans l'application Assistant, PC allumé. Posé à plat
 sur le dos, il s'endort ; reprends-le ou appuie sur une touche pour le réveiller.
@@ -412,6 +602,18 @@ Il sait aussi :
 
 L'application **Calendar** (menu Clock) montre un mois, les évènements d'un jour et ceux à venir ; elle les
 garde dans `/zab/config/zab-calendar.json` sur la carte.
+
+`N` ouvre le formulaire d'un nouvel évènement : titre, date et heure de début et de fin (on ne tape que les
+chiffres), toute la journée, chaque année et alarme. `Haut / Bas` change de champ, `Espace` bascule un
+interrupteur, `Entrée` enregistre, `Del` efface (sur un titre vide : abandon), `Fn` + `.` met un point dans le titre.
+
+Dans la liste d'un jour ou des évènements à venir, `Entrée` ouvre le même formulaire pour modifier l'évènement, et
+`D` le supprime après confirmation (`,` / `/` pour choisir, « Non » d'office). Un rendez-vous Google modifié devient
+local et n'est plus remplacé à la synchronisation ; supprimé, ou renommé ou déplacé, son original revient alors.
+
+L'alarme sonne 1 heure, 30, 15 ou 5 minutes avant le début, au choix (aucun délai coché : à l'heure de début) ;
+pour une journée entière, à 9 h. Elle s'affiche par-dessus l'application en cours. Elle ne sonne que si le
+Cardputer est allumé sur zab-os et connaît l'heure ; une alarme passée pendant qu'il était éteint n'est pas rejouée.
 
 <p>
   <img src="documentation/screens/calendar.png" width="240" alt="Calendar">
@@ -470,12 +672,14 @@ les rafraîchit ; ils sont gardés dans
 
 Tape un message (lettres, chiffres, ponctuation) : il s'écrit sur la dernière ligne et ses points et
 traits se posent sur le ruban au centre. Entrée le joue : le ruban défile de droite à gauche, chaque
-symbole sonne en passant au repère, les couleurs de l'écran s'inversent pendant le bip et la LED RGB
-s'allume. Del arrête. Flèches haut / bas : volume ; gauche / droite : vitesse (8 mots par minute au
+symbole sonne en passant au repère et
+la LED RGB s'allume. Del arrête. Flèches haut / bas : volume ; gauche / droite : vitesse (8 mots par minute au
 départ). `Fn` + ces touches tape `;` `.` `,` `/`.
 `Fn + S` son, `Fn + L` répétition, `Fn + G` LED, `Fn + C` efface, `Fn + Aa` aide. Son, répétition et
 LED sont actifs à chaque lancement. La LED partageant l'alimentation du rétroéclairage, l'écran passe
 à pleine luminosité pendant la lecture, et elle ne s'allume pas écran éteint.
+
+`Fn + M` change de mode : au lieu du ruban, tout l'écran passe du noir au blanc, à la luminosité maximale, au rythme du code. Le dernier mode choisi est gardé.
 
 ## Batterie
 
@@ -518,7 +722,7 @@ enregistré, `Fn + Aa` l'aide (`Fn + Aa` pendant la saisie).
   <img src="documentation/screens/dice.png" width="240" alt="Dice">
 </p>
 
-De 1 à 6 dés (haut / bas), Entrée ou Espace pour lancer. Chaque dé tourne en 3D, ralentit, affiche sa
+De 1 à 8 dés (haut / bas), Entrée ou Espace pour lancer. Chaque dé tourne en 3D, ralentit, affiche sa
 valeur puis rejoint le bandeau du bas ; le total s'affiche à droite. `C` change la couleur, partagée
 avec le reste de `zab-os`.
 
@@ -544,13 +748,20 @@ Chaque jeu affiche ses règles puis démarre avec Entrée ; `Del` ou `Esc` revie
 | Jeu | Principe |
 |---|---|
 | PassBomb | Une mèche de durée secrète brûle, on se passe le Cardputer. `Fn + Opt` règle la durée minimale et maximale (20 s à 2 min 30). Pendant la partie : haut / bas le volume, gauche / droite la luminosité, `Opt` l'écran, `Fn + Aa` l'aide. |
-| Marble Maze | On incline pour mener la bille à la case en damier, sans tomber dans les trous. Labyrinthe tiré au hasard, toujours faisable. |
+| Marble Maze | On incline pour mener la bille à la case en damier, sans tomber dans les trous. Labyrinthe en briques plus grand que l'écran, qui défile avec la bille ; une flèche au bord indique la direction de la sortie. Tiré au hasard, toujours faisable, avec des culs-de-sac. |
 | Tightrope | On incline à gauche ou à droite pour garder le funambule debout malgré le vent. Meilleur temps gardé. |
 | Brick Breaker | Casse-briques en 10 niveaux : `Ctrl` ou flèche gauche, `Espace` ou flèche droite, ou en inclinant. 3 balles. Des bonus tombent : **G** glue (la balle colle à la raquette, seule `Entrée` la relance), **M** mitraillette (10 tirs avec `Entrée`), **I** gauche et droite inversées, **B** trois balles. |
 | Echo | Une suite à répéter qui s'allonge : 4 couleurs (touches `D` `F` `G` `H`) ou des lettres au clavier. |
-| Vocalize | Des notes à écouter puis à chanter une à une (octave libre), avec un visualiseur de hauteur : note sur 20. Facile (1 note) et moyen (3) sans dièse ni bémol, difficile (5) avec toutes ; `←→` le niveau, `↑↓` le nombre de notes. |
-| Reflex Duel | Deux joueurs, `Ctrl` et `Espace` : le premier au signal marque, un départ trop tôt donne le point à l'autre. |
+| Vocalize | Des notes à écouter puis à chanter à la suite, en une seule prise (octave libre, 1,5 s par note) : un repère en escalier par note, le tracé de la voix, puis la note sur 20, seule au milieu de l'écran et ondulante ; `Entrée` montre ensuite l'écart de chaque note. Facile (1 note) et moyen (3) sans dièse ni bémol, difficile (5) avec toutes ; `←→` le niveau, `↑↓` le nombre de notes. |
+| Reflex Duel | Deux joueurs, `Ctrl` et `Espace` : le premier au signal marque, un départ trop tôt donne le point à l'autre. Cinq scènes en plein écran, au choix avec `←→` ou au hasard à chaque manche : western, la claque en gros plan, samouraï, tarte à la crème, le dernier gâteau. `Fn` + `Aa` affiche les touches et la règle, y compris pendant la partie (la manche est alors rejouée). |
 | Word Rain | Des mots tombent, dans la langue choisie : les taper avant qu'ils touchent le sol. Trois vitesses. |
+| Minesweeper | Démineur en pixel art, grille de 16 × 9 et 25 mines : `;` `,` `.` `/` pour se déplacer, `Entrée` dévoile, `F` pose un drapeau. Le premier coup est sûr ; une mine fait exploser comme dans PassBomb. |
+| Hangman | Pendu : le mot est tiré de `/zab/words/hangman-<langue>.txt` (100 mots par langue), 7 erreurs au maximum. |
+| Mystery Word | Trouver un mot de 5 lettres en 6 essais (`/zab/words/mystery-<langue>.txt`) : vert, bien placée ; jaune, présente ailleurs. À la validation, chaque lettre est encadrée et prend sa couleur au moment de son bip. Une petite musique salue le mot trouvé. |
+| Numbers & Letters | Au choix : « Le compte est bon » (6 jetons, un nombre à atteindre, la solution à la fin, 2 minutes) ou « Des lettres » (le plus long mot avec 9 lettres en 45 secondes, sans vérification par dictionnaire). |
+
+Les listes de mots sont dans [`sdcard/zab/words`](sdcard/zab/words), à copier dans `/zab/words/` sur la carte (en japonais, les mots sont en romaji).
+Ces quatre jeux s'ouvrent directement, sans écran de règles : `Fn + Aa` affiche l'aide.
 
 <p>
   <img src="documentation/screens/moo-box.png" width="240" alt="Moo Box">
@@ -569,7 +780,7 @@ canard ou cochon, au choix avec les flèches). La boîte à meuh lit `/zab/moobo
 Le Cardputer comme manette de jeu, en USB ou en Bluetooth (`ZAB Input`) : 52 touches font 52 boutons,
 `;` `.` `,` `/` font la croix, et pencher l'appareil bouge le stick (`Fn + T` pour l'arrêter, `Fn + C`
 pour recentrer). L'écran montre le numéro des boutons enfoncés, à reporter dans le jeu. `Fn + Opt`
-éteint ou rallume l'écran (on peut jouer écran éteint), `Fn + Aa` l'aide, `Fn + Esc` redémarre. Les jeux qui n'acceptent qu'une manette Xbox
+éteint ou rallume l'écran (on peut jouer écran éteint), `Fn + Aa` l'aide, `Fn + Esc` quitte. Les jeux qui n'acceptent qu'une manette Xbox
 demandent une correspondance (Steam par exemple).
 
 ## ShortCut (Tools > PC)
@@ -581,7 +792,7 @@ demandent une correspondance (Steam par exemple).
 Des raccourcis pour le PC, en USB ou en Bluetooth (`ZAB Input`) : lecture / pause (`Espace`), piste
 précédente et suivante (`,` `/`), volume (`;` `.`), son coupé (`M`), micro (`K`, Win+Alt+K, selon les
 applications), micro Teams (`T`), verrouillage (`L`), bureau (`D`), capture (`S`), diapos (`[` `]` ou
-Entrée). `Fn + Aa` l'aide, `C` la couleur, `P` oublie les appairages, `Opt` éteint l'écran, `Esc` redémarre.
+Entrée). `Fn + Aa` l'aide, `C` la couleur, `P` oublie les appairages, `Opt` éteint l'écran, `Esc` quitte.
 
 ## Air Mouse
 
@@ -598,7 +809,7 @@ Le Cardputer comme souris, en USB ou en Bluetooth (`ZAB Input`). `M` change de m
   redéfinit. Entrée ou Espace = clic gauche, `Ctrl` = clic droit, touche tenue pour glisser. Les flèches
   font défiler (haut / bas et gauche / droite), `-` / `=` règle la vitesse.
 
-`Opt` éteint l'écran sans arrêter la souris, Esc redémarre le Cardputer.
+`Opt` éteint l'écran sans arrêter la souris, Esc quitte (en USB sans redémarrer).
 
 ## Keyboard
 
@@ -624,7 +835,7 @@ sur la touche soit celui qui sort ; le choix est retenu.
 | Fn + Opt | éteint l'écran |
 | Fn + Aa | aide |
 
-`Fn + Esc` quitte : le Cardputer redémarre. L'écran n'affiche pas ce qui est tapé. Tant que
+`Fn + Esc` quitte (en Bluetooth, le Cardputer redémarre). L'écran n'affiche pas ce qui est tapé. Tant que
 l'application attend en Bluetooth, n'importe quel appareil proche peut s'appairer et recevoir ce que
 tu tapes : vérifie que c'est bien le tien qui affiche la connexion.
 
@@ -691,7 +902,7 @@ garder, `Del` pour annuler.
 ## USB Drive
 
 La carte SD apparaît dans Windows comme une clé USB (le Wi-Fi est coupé). Éjecte le lecteur sur le PC
-avant de quitter. Esc redémarre le Cardputer, et il est refusé tant que le PC écrit. Le débit est
+avant de quitter. Esc quitte, et il est refusé tant que le PC écrit. Le débit est
 modeste (USB 1.1, carte lue en SPI).
 
 ## Wi-Fi Setup

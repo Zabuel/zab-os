@@ -108,7 +108,7 @@ void drawHelpScreen() {
         "P : Forget pairings",
         "Opt : Dark screen",
         "Del : Close this help",
-        "Esc : Quit (restart)",
+        "Esc : Menu",
     };
     drawHelp(LINES, sizeof(LINES) / sizeof(LINES[0]), 0);
 }
@@ -178,7 +178,7 @@ void runShortCut() {
     openApp();
     CardputerWifi::beginSD();
     const std::vector<String> links = {"USB", "Bluetooth"};
-    const int choice = CardputerWifi::selectFromList("ShortCut", links, 0);
+    const int choice = BLE_HID ? CardputerWifi::selectFromList("ShortCut", links, 0) : 0;  // sans Bluetooth : pas de choix a faire
     if (choice < 0) return;
     WiFi.disconnect(true);
     WiFi.mode(WIFI_OFF);
@@ -190,7 +190,7 @@ void runShortCut() {
     M5Cardputer.Display.fillScreen(BLACK);
     M5Cardputer.Display.setFont(&Fonts::small);
     if (ble) BleLink::begin("ZAB Input");
-    else UsbLink::beginShortcuts();
+    else UsbLink::begin();
     loopUi(ble);
-    restartFromUsb();  // ni l'USB ni le Bluetooth ne s'arretent proprement
+    UsbLink::leave(ble);
 }

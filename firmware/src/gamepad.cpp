@@ -18,6 +18,10 @@
 #include "widgets.h"
 #include "screenshot.h"
 
+#ifndef ZAB_CAPTURE
+#define ZAB_CAPTURE 0
+#endif
+
 namespace {
 
 using namespace Player;
@@ -137,7 +141,7 @@ void drawHelpScreen() {
         "Fn + Opt : Screen on / off",
         "Fn + P : Forget pairings",
         "Fn + Aa : Close this help",
-        tr("Fn + Esc : Restart"),
+        tr("Fn + Esc : Menu"),
     };
     drawHelp(LINES, sizeof(LINES) / sizeof(LINES[0]), 0, false);
 }
@@ -162,6 +166,16 @@ void loopUi(bool ble) {
     while (true) {
         M5Cardputer.update();
         Screenshot::poll();
+#if ZAB_CAPTURE
+        // Cette boucle lit le clavier directement : l'Esc du pilotage (qui ne passe que par
+        // readKeys(), jamais appelee ici) ne l'atteindrait sinon jamais
+        if (CardputerWifi::escInjected()) {
+            const State rest;
+            send(rest.report);
+            delay(50);
+            return;
+        }
+#endif
         const std::vector<Point2D_t> pressed = keyboard.keyList();
         if (pressed.empty()) armed = true;  // l'Entree du menu ne compte pas
 
@@ -270,7 +284,7 @@ void runGamepad() {
     openApp();
     CardputerWifi::beginSD();
     const std::vector<String> links = {"USB", "Bluetooth"};
-    const int choice = CardputerWifi::selectFromList("Gamepad", links, 0);
+    const int choice = BLE_HID ? CardputerWifi::selectFromList("Gamepad", links, 0) : 0;  // sans Bluetooth : pas de choix a faire
     if (choice < 0) return;
     WiFi.disconnect(true);
     WiFi.mode(WIFI_OFF);
@@ -282,7 +296,7 @@ void runGamepad() {
     M5Cardputer.Display.fillScreen(BLACK);
     M5Cardputer.Display.setFont(&Fonts::small);
     if (ble) BleLink::begin("ZAB Input");
-    else UsbLink::beginGamepad();
+    else UsbLink::begin();
     loopUi(ble);
-    restartFromUsb();  // ni l'USB ni le Bluetooth ne s'arretent proprement
+    UsbLink::leave(ble);
 }

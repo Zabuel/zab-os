@@ -97,3 +97,6 @@ CASES += [[case] for case in [('Interpreta francés', 'español y el francés')]
 
 # Caractères
 CASES += [[case] for case in [('Sé gruñón', 'gruñón'), ('Pixel, ponte pirata', 'pirata'), ('Habla como un mayordomo', 'servicio'), ('Sé grosero', 'formalidades'), ('Modo entrenador', 'campeón'), ('Sé técnico', 'léxico'), ('Vuelve a ser normal', 'de siempre'), ('¿Qué es un mayordomo?', None), ('Explícame esta técnica', None)]]
+
+# les flux de l'appli News
+CASES += [[('Lee mis noticias', 'order=app=News;read')]]

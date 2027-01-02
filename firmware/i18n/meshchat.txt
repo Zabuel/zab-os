@@ -1,0 +1,13 @@
+# Modules > MeshChat : raccourci vers un autre programme
+MeshChat|MeshChat|MeshChat|MeshChat|MeshChat
+Restart on MeshChat ?|Redémarrer sur MeshChat ?|¿Reiniciar en MeshChat ?|Mit MeshChat neu starten ?|MeshChatで再起動しますか ?
+To come back to zab-os :|Pour revenir à zab-os :|Para volver a zab-os :|Zurück zu zab-os :|zab-osに戻るには :
+switch off, then on,|éteindre puis rallumer,|apagar y encender,|aus- und einschalten,|電源を切って入れ直し、
+pick zab-os in M5Launcher|choisir zab-os dans M5Launcher|elegir zab-os en M5Launcher|zab-os in M5Launcher wählen|M5Launcherでzab-osを選ぶ
+Enter : Start MeshChat|Entrée : Lancer MeshChat|Enter : Abrir MeshChat|Enter : MeshChat starten|Enter : MeshChatを起動
+Needs a program installed|Il faut un programme installé|Hace falta un programa|Nötig : ein Programm,|別のプログラムが必要です
+with M5Launcher|avec M5Launcher|instalado con M5Launcher|mit M5Launcher installiert|M5Launcherで入れたもの
+in another partition|dans une autre partition|en otra partición|in einer anderen Partition|別のパーティションに
+zab-os is not changed|zab-os n'est pas modifié|zab-os no cambia|zab-os bleibt unverändert|zab-osは変わりません
+Not installed|Non installé|No instalado|Nicht installiert|未インストール
+Cannot start it|Démarrage impossible|No se puede iniciar|Start nicht möglich|起動できません

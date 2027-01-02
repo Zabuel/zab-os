@@ -29,6 +29,8 @@ int best(const char* key, int score);  // meilleur score, mis a jour sur la cart
 bool slope(float& x, float& y);
 
 void beep(int frequency, int ms);
+// Le bruit et l'eclair d'une explosion
+void bang(Canvas& g);
 // Trait epais en couleur de palette
 void thick(Canvas& g, int x0, int y0, int x1, int y1, int radius, uint8_t ink);
 // Message quand la memoire manque

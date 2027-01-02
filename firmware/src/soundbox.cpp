@@ -220,6 +220,8 @@ void loopUi(const std::vector<Clip>& clips, Voice& voice) {
                 if (code == ';') showHelp(helpLine - 1);
                 if (code == '.') showHelp(helpLine + 1);
                 if (code == KEY_BACKSPACE) closeHelp = true;
+            } else if (state.fn && volumeKey(code)) {
+                // Fn + - / + : le volume, pas le son de ces touches
             } else if (code == ';' || code == '.') {
                 handleCommonKey(code);
             } else if (code == KEY_ENTER) {  // toutes les autres touches ont un son

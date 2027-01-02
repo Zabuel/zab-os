@@ -6,6 +6,7 @@
 //   ZAB PUT <n> <fichier> "GO", puis n octets par blocs, chacun suivi de "ACK"
 #include "seriallink.h"
 #include "carsound.h"
+#include "pilot.h"
 
 #include <Arduino.h>
 #include <CardputerWifi.h>
@@ -124,6 +125,9 @@ void poll() {
     line.trim();
     if (!line.startsWith("ZAB ")) return;
     line = line.substring(4);
+#if ZAB_CAPTURE
+    if (Pilot::handle(line)) return;
+#endif
     if (line == "PING") {
         char sha[17];
         esp_ota_get_app_elf_sha256(sha, sizeof(sha));

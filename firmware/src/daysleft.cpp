@@ -122,7 +122,7 @@ Next help() {
 }
 
 void drawEvent(const std::vector<Event>& events, int index) {
-    CardputerWifi::buffered(0, 0, 240, 135, [&]() {
+    CardputerWifi::bufferedScreen([&]() {
         auto& lcd = CardputerWifi::gfx();
         const int ox = CardputerWifi::dx(), oy = CardputerWifi::dy();
         lcd.fillScreen(BLACK);
@@ -177,7 +177,7 @@ Next typeName(String& name) {
     while (true) {
         if (redraw) {
             redraw = false;
-            CardputerWifi::buffered(0, 0, 240, 135, [&]() {
+            CardputerWifi::bufferedScreen([&]() {
                 auto& lcd = CardputerWifi::gfx();
                 const int ox = CardputerWifi::dx(), oy = CardputerWifi::dy();
                 lcd.fillScreen(BLACK);
@@ -226,7 +226,7 @@ Next typeDate(Event& e) {
     while (true) {
         if (redraw) {
             redraw = false;
-            CardputerWifi::buffered(0, 0, 240, 135, [&]() {
+            CardputerWifi::bufferedScreen([&]() {
                 auto& lcd = CardputerWifi::gfx();
                 const int ox = CardputerWifi::dx(), oy = CardputerWifi::dy();
                 lcd.fillScreen(BLACK);
@@ -311,7 +311,7 @@ Next addEvent(std::vector<Event>& events, int& added) {
 }
 
 void drawList(const std::vector<Event>& events, int selected, int first) {
-    CardputerWifi::buffered(0, 0, 240, 135, [&]() {
+    CardputerWifi::bufferedScreen([&]() {
         auto& lcd = CardputerWifi::gfx();
         const int ox = CardputerWifi::dx(), oy = CardputerWifi::dy();
         lcd.fillScreen(BLACK);

@@ -27,3 +27,14 @@ sdcard/zab/notepad/
 sdcard/zab/screenshot/
 assistant-server/state.json
 assistant-server/cache_tv.zip
+# Selection d'applications ecrite le temps d'une compilation
+firmware/src/selection.h
+firmware/src/selection.lock
+# Zab-OS Installer
+installer/*.exe
+installer/selection.json
+
+# Coffres et exports de mots de passe : jamais dans le depot
+*.zvault
+bitwarden*.json
+coffre/*.exe

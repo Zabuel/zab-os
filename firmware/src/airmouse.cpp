@@ -166,7 +166,7 @@ void drawHelpScreen() {
         "Left / Right : Side scroll",
         "- / = : Speed",
         "Opt : Screen off",
-        "Esc : Restart",
+        "Esc : Menu",
     };
     drawHelp(LINES, sizeof(LINES) / sizeof(LINES[0]), 0);
 }
@@ -324,7 +324,7 @@ void runAirMouse() {
     openApp();
     CardputerWifi::beginSD();
     const std::vector<String> links = {"USB", "Bluetooth"};
-    const int choice = CardputerWifi::selectFromList("Air Mouse", links, 0);
+    const int choice = BLE_HID ? CardputerWifi::selectFromList("Air Mouse", links, 0) : 0;  // sans Bluetooth : pas de choix a faire
     if (choice < 0) return;
     if (!M5.Imu.isEnabled()) CardputerWifi::showAndWait("Air Mouse", "No motion sensor found");
     WiFi.disconnect(true);
@@ -337,7 +337,7 @@ void runAirMouse() {
     M5Cardputer.Display.fillScreen(BLACK);
     M5Cardputer.Display.setFont(&Fonts::small);
     if (link.ble) BleLink::begin("ZAB Input");
-    else UsbLink::beginMouse();
+    else UsbLink::begin();
     loopUi(link);
-    restartFromUsb();  // ni l'USB ni le Bluetooth ne s'arretent proprement
+    UsbLink::leave(link.ble);
 }

@@ -1,0 +1,13 @@
+{
+  "required": ["Language", "Wi-Fi Setup"],
+  "recommended": ["USB Drive"],
+  "needs": {
+    "pc": ["Assistant", "News"],
+    "cap_lora": ["GPS", "Speedometer", "GPS Track", "Find Back", "Geocaching", "Zone Alert", "Sun Clock", "Radio Analyzer"],
+    "other_partition": ["MeshChat"]
+  },
+  "renamed": {"Find a Tracker": "BLE Scanner", "Read a Device": "BLE Scanner"},
+  "links": {
+    "Assistant": ["Wi-Fi Setup"]
+  }
+}

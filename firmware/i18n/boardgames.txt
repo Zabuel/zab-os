@@ -1,0 +1,37 @@
+Minesweeper|Démineur|Buscaminas|Minensucher|マインスイーパー
+Hangman|Pendu|Ahorcado|Galgenmann|ハングマン
+Mystery Word|Mot mystère|Palabra oculta|Rätselwort|ミステリーワード
+Numbers & Letters|Chiffres & Lettres|Cifras y letras|Zahlen & Buchstaben|数字と文字
+HANGMAN|PENDU|HORCA|GALGEN|ハングマン
+MYSTERY|MOT MYSTERE|PALABRA|RÄTSEL|ミステリー
+LETTERS|LETTRES|LETRAS|BUCHSTABEN|文字
+NUMBERS|CHIFFRES|CIFRAS|ZAHLEN|数字
+letters|lettres|letras|Buchstaben|文字
+Lost !|Perdu !|¡Perdiste !|Verloren !|負け !
+Your word|Ton mot|Tu palabra|Dein Wort|あなたの単語
+Word list missing|Liste de mots absente|Falta la lista|Wortliste fehlt|単語リストがありません
+; , . / : move|; , . / : déplacer|; , . / : mover|; , . / : bewegen|; , . / : 移動
+Enter : reveal|Entrée : dévoiler|Enter : descubrir|Enter : aufdecken|Enter : 開く
+F : flag|F : drapeau|F : bandera|F : Flagge|F : 旗
+The first move is safe|Le premier coup est sûr|La primera es segura|Der erste Zug ist sicher|最初の一手は安全
+Del / Esc : quit|Del / Esc : quitter|Del / Esc : salir|Del / Esc : beenden|Del / Esc : 終了
+Find the hidden word|Trouve le mot caché|Encuentra la palabra|Finde das Wort|隠れた単語を当てる
+Type the letters|Tape les lettres|Escribe las letras|Buchstaben tippen|文字を入力
+7 mistakes at most|7 erreurs au maximum|7 errores como máximo|Höchstens 7 Fehler|ミスは7回まで
+Enter at the end : again|Entrée à la fin : rejouer|Enter al final : otra|Am Ende Enter : neu|終了後 Enter : もう一度
+Find the word of 5 letters|Trouve le mot de 5 lettres|Palabra de 5 letras|Wort mit 5 Buchstaben|5文字の単語を当てる
+Enter : confirm|Entrée : valider|Enter : confirmar|Enter : bestätigen|Enter : 決定
+Green : right place|Vert : bien placée|Verde : bien puesta|Grün : richtiger Platz|緑 : 正しい位置
+Yellow : elsewhere|Jaune : ailleurs|Amarillo : en otro sitio|Gelb : anderswo|黄 : 別の位置
+Del : erase|Del : effacer|Del : borrar|Del : löschen|Del : 消去
+Esc : quit|Esc : quitter|Esc : salir|Esc : beenden|Esc : 終了
+Reach the number in 2 min|Atteins le nombre en 2 min|Llega al número en 2 min|Ziel in 2 min erreichen|2分で目標の数に
+Type 25x4 then Enter|Tape 25x4 puis Entrée|Escribe 25x4 y Enter|25x4 tippen, dann Enter|25x4 と入力して Enter
++ - x / : operations|+ - x / : opérations|+ - x / : operaciones|+ - x / : Rechenarten|+ - x / : 演算
+Del : erase / undo|Del : effacer / annuler|Del : borrar / deshacer|Del : löschen / zurück|Del : 消去 / 元に戻す
+Longest word in 45 s|Le plus long mot en 45 s|Palabra más larga en 45 s|Längstes Wort in 45 s|45秒で一番長い単語
+Type the word|Tape le mot|Escribe la palabra|Wort tippen|単語を入力
+No dictionary : be honest|Sans dictionnaire : sois juste|Sin diccionario : sé justo|Ohne Wörterbuch : sei fair|辞書なし : 正直に
+, / : choose the game|, / : choisir le jeu|, / : elegir juego|, / : Spiel wählen|, / : ゲームを選ぶ
+Enter : start|Entrée : commencer|Enter : empezar|Enter : starten|Enter : 開始
+Help : Fn+Aa|Aide : Fn+Aa|Ayuda : Fn+Aa|Hilfe : Fn+Aa|ヘルプ : Fn+Aa

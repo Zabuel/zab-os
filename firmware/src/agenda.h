@@ -7,6 +7,9 @@
 
 namespace Agenda {
 
+// Alarme active, puis les delais avant le debut (aucun : a l'heure de debut)
+constexpr uint8_t ALARM_ON = 1, ALARM_60 = 2, ALARM_30 = 4, ALARM_15 = 8, ALARM_5 = 16;
+
 constexpr size_t MAX_NAME = 40, KEPT = 300;
 constexpr size_t KEPT_AFTER_IMPORT = KEPT - 50;  // Google laisse de la place pour la saisie
 
@@ -17,6 +20,10 @@ struct Entry {
     int minutes;      // heure en minutes depuis minuit, -1 sans heure
     bool yearly;      // revient chaque annee (anniversaire)
     bool google;      // importe de Google Agenda : remplace a chaque synchronisation
+    // Les champs qui suivent valent 0 pour ce qui ne les renseigne pas (voix, Google, anciens fichiers)
+    uint16_t span;    // jours entre le debut et la fin, 0 : le meme jour
+    int16_t end;      // heure de fin en minutes, si minutes >= 0
+    uint8_t alarm;    // ALARM_... ; 0 : pas d'alarme
 };
 
 // La carte doit etre montee. "ok" passe a false si le fichier n'a pas pu etre lu :
@@ -24,9 +31,12 @@ struct Entry {
 std::vector<Entry> load(bool* ok = nullptr);
 bool save(const std::vector<Entry>& entries);  // false si l'ecriture echoue
 bool add(Entry entry);                         // false si plein ou non ecrit
+bool update(const Entry& entry);               // celui de meme "id" ; false si absent ou non ecrit
 bool remove(uint32_t id);
 
-// La date ou l'evenement tombe cette annee-la (29 fevrier : le 28 sinon)
+// L'evenement commence ce jour-la (29 fevrier : le 28 les autres annees)
+bool startsOn(const Entry& e, int year, int month, int day);
+// Il a lieu ce jour-la, de son debut a sa fin
 bool fallsOn(const Entry& e, int year, int month, int day);
 // Jours d'ici sa prochaine date, negatif s'il est passe
 long daysUntil(const Entry& e);

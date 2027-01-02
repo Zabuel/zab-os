@@ -1,4 +1,4 @@
-// Casse-briques, duel de reflexes et pluie de mots.
+// Casse-briques et pluie de mots.
 #include <math.h>
 #include "fonts_latin.h"
 #include "i18n.h"
@@ -395,77 +395,6 @@ struct Bricks {
     }
 };
 
-// ---------------------------------------------------------------- duel
-
-const char* const COWBOY[] = {
-    "...oooo.....", "...oooo.....", ".oooooooo...", "...ssss.....", "...sksk.....", "...ssss.....", "..tttttt....",
-    ".stttttts...", ".s.tttt.sgg.", ".s.tttt..g..", "...yyyy.....", "...pppp.....", "...p..p.....", "...p..p.....",
-    "...p..p.....", "..oo..oo....",
-};
-constexpr int COWBOY_ROWS = 16;
-
-// La scene : un coucher de soleil, les deux duellistes et le score en etoiles
-// "shot" : le gagnant (0 gauche, 1 droite, -1 personne)
-void duelScene(Canvas& g, const int* points, int shot, const char* word, uint8_t ink, int frame) {
-    g.fillScreen(BACK);
-    g.fillRect(0, 62, 240, 24, JEANS);
-    g.fillRect(0, 86, 240, 22, BAD);
-    g.fillCircle(120, 104, 24, SUN);
-    g.fillRect(0, 108, 240, 27, WOOD);
-    g.fillRect(0, 108, 240, 2, SKIN);
-    for (int x : {62, 176}) {  // deux cactus
-        g.fillRect(x, 90, 5, 20, GOOD);
-        g.fillRect(x - 6, 95, 3, 8, GOOD);
-        g.fillRect(x - 6, 101, 8, 3, GOOD);
-        g.fillRect(x + 8, 92, 3, 8, GOOD);
-        g.fillRect(x + 4, 98, 7, 3, GOOD);
-    }
-    for (int player = 0; player < 2; player++) {
-        const bool down = shot >= 0 && shot != player;
-        const int x = player ? 196 : 8;
-        if (down) art(g, COWBOY, COWBOY_ROWS, player ? 180 : 4, 82, 3, player ? SKY : THEME, player, true);
-        else art(g, COWBOY, COWBOY_ROWS, x, 66, 3, player ? SKY : THEME, player);
-        for (int i = 0; i < 5; i++) {
-            const int sx = player ? 232 - i * 12 : 8 + i * 12;
-            g.fillRect(sx - 1, 4, 3, 9, i < points[player] ? SUN : GREY);
-            g.fillRect(sx - 4, 7, 9, 3, i < points[player] ? SUN : GREY);
-        }
-    }
-    if (shot >= 0 && frame < 6) {  // l'eclair du coup de feu et la balle
-        const int from = shot ? 196 : 40, way = shot ? -1 : 1;
-        g.fillTriangle(from, 92, from + way * (10 + frame * 3), 86, from + way * (10 + frame * 3), 98, SUN);
-        g.fillRect(from + way * frame * 28, 91, 6, 3, LIGHT);
-    }
-    g.setTextColor(LIGHT);
-    g.drawString("Ctrl", 6, 117);
-    g.drawRightString(tr("Space"), 234, 117);
-    Pixels::centred(g, word, 26, strlen(word) > 6 ? 3 : 5, ink);
-}
-
-// Le coup de feu : un claquement sec, puis une detonation grave qui roule
-struct Gunshot {
-    static constexpr int SIZE = 5000, RATE = 11025, CHANNEL = 1;
-    std::unique_ptr<int16_t[]> samples{new (std::nothrow) int16_t[SIZE]};
-    Gunshot() {
-        if (!samples) return;
-        float low = 0, low2 = 0;
-        for (int i = 0; i < SIZE; i++) {
-            const float noise = int(esp_random() % 2001) - 1000;
-            low += 0.12f * (noise - low);
-            low2 += 0.12f * (low - low2);
-            const float crack = noise * 30 * expf(-i / 110.0f), boom = low2 * 150 * expf(-i / 1100.0f);
-            samples[i] = int16_t(constrain(crack + boom, -30000.0f, 30000.0f));
-        }
-    }
-    void fire() {
-        if (samples) M5Cardputer.Speaker.playRaw(samples.get(), SIZE, RATE, false, 1, CHANNEL, true);
-    }
-    ~Gunshot() {  // le son ne doit plus lire le tampon quand il est rendu
-        M5Cardputer.Speaker.stop(CHANNEL);
-        while (M5Cardputer.Speaker.isPlaying(CHANNEL)) delay(1);
-    }
-};
-
 }  // namespace
 
 void runBricks() {
@@ -529,66 +458,6 @@ void runBricks() {
         }
         if (!again(won ? N_("You win !") : N_("Game over"), String(tr("Score")) + " : " + String(game.score),
                    String(tr("Best")) + " : " + String(best("brickBest", game.score)))) {
-            return;
-        }
-    }
-}
-
-void runReflexDuel() {
-    Widgets::openApp();
-    Canvas g;
-    if (!g.ok) return noMemory("Reflex Duel");
-    static const char* const RULES[] = {"Two players, one key each :", "Left : Ctrl    Right : Space",
-                                        "Press first when GO appears.", "Too early : point for the other.",
-                                        "5 points win."};
-    if (!intro("REFLEX DUEL", RULES, 5)) return;
-    Gunshot gun;
-    for (;;) {
-        int points[2] = {0, 0};
-        while (points[0] < 5 && points[1] < 5) {
-            duelScene(g, points, -1, "...", LIGHT, 0);
-            g.show();
-            // Les deux touches doivent etre lachees avant de repartir
-            do {
-                if (leaving(CardputerWifi::readKeys())) return;
-                delay(10);
-            } while (M5Cardputer.Keyboard.keysState().ctrl || M5Cardputer.Keyboard.keysState().space);
-            const uint32_t start = millis(), go = 1500 + esp_random() % 3500;
-            bool shown = false, early = false;
-            int winner = -1;
-            while (winner < 0) {
-                if (leaving(CardputerWifi::readKeys())) return;
-                const bool a = M5Cardputer.Keyboard.keysState().ctrl, b = M5Cardputer.Keyboard.keysState().space;
-                if (!shown && millis() - start >= go) {
-                    shown = true;
-                    duelScene(g, points, -1, "GO!", GOOD, 0);
-                    g.show();
-                    beep(1900, 120);
-                }
-                if (a != b) {
-                    early = !shown;
-                    winner = a != early ? 0 : 1;  // trop tot : le point va a l'autre
-                } else if (a && b) {
-                    break;  // ensemble : on rejoue la manche
-                }
-                delay(1);
-            }
-            if (winner < 0) {
-                duelScene(g, points, -1, "=", SUN, 0);
-                g.show();
-            } else {
-                points[winner]++;
-                gun.fire();
-                for (int frame = 0; frame < 8; frame++) {
-                    duelScene(g, points, winner, early ? "FAIL!" : "BANG!", early ? BAD : SUN, frame);
-                    g.show();
-                    delay(40);
-                }
-            }
-            if (!wait(1200)) return;
-        }
-        if (!again(points[1] >= 5 ? N_("Space wins !") : N_("Ctrl wins !"),
-                   String(points[0]) + "  -  " + String(points[1]))) {
             return;
         }
     }

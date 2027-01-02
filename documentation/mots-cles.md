@@ -100,6 +100,7 @@ Dis « Pixel, ouvre » puis l'un de ces mots (ou le nom affiché dans le menu). 
 | Gamepad | manette, gamepad |
 | QR Code | QR code, code QR |
 | Notepad | bloc-notes, notes, notepad |
+| TaskList | tasklist, liste à cocher, liste de tâches |
 | Calculator | calculatrice, calculette |
 | Converter | convertisseur |
 | Alarm | alarme, réveil |
@@ -115,6 +116,8 @@ Dis « Pixel, ouvre » puis l'un de ces mots (ou le nom affiché dans le menu). 
 | USB Drive | clé USB, USB drive |
 | Charge | charge, recharge, mode charge |
 | Weather | météo |
+| News | actualités, actus, flux, flux RSS ; « lis mes actualités » fait lire les derniers titres |
+| MeshChat | mesh chat, meshchat |
 | PassBomb | pass bomb, patate chaude, bombe |
 | Marble Maze | labyrinthe, labyrinthe à bille |
 | Tightrope | équilibriste, funambule |
@@ -123,8 +126,22 @@ Dis « Pixel, ouvre » puis l'un de ces mots (ou le nom affiché dans le menu). 
 | Vocalize | vocalise, jeu de chant |
 | Reflex Duel | duel, duel de réflexes, réflexes |
 | Word Rain | frappe éclair, pluie de mots |
+| Minesweeper | démineur |
+| Hangman | pendu, jeu du pendu |
+| Mystery Word | mot mystère, motus, wordle, sutom |
+| Numbers & Letters | le compte est bon, des chiffres et des lettres |
 | Moo Box | boîte à meuh |
 | Fireworks | feu d'artifice |
+| Radio Analyzer | analyseur, analyseur radio |
+| BLE Scanner | scanner ble, scanner bluetooth, trouver un tracker, retrouver un tracker, chercheur de tracker, lire un appareil, lecture d'appareil |
+| BLE Radar | radar ble, radar bluetooth |
+| GPS | gps |
+| Speedometer | compteur, compteur de vitesse |
+| GPS Track | traces, traces gps |
+| Find Back | retrouver, retrouver ma voiture |
+| Geocaching | géocaching, géocache |
+| Zone Alert | alerte de zone, alerte zone |
+| Sun Clock | soleil, lever du soleil |
 
 ## Sans mot clé fixe
 

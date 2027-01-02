@@ -55,6 +55,13 @@ uint32_t handleCommonKey(char c);
 // Quand tout ne tient pas, les fleches haut et bas font defiler.
 int drawHelp(const char* const* lines, int count, int first, bool optHint = true,
              const char* title = "HELP");
+// Fn + haut / bas ou Fn + - / + : le volume, dans les applis a son (les fleches seules y servent souvent
+// a autre chose). setFnVolume l'active et renvoie l'etat precedent ; volumeKey prend la touche si elle
+// regle le volume ; tickVolume efface la petite barre une fois lue
+bool setFnVolume(bool on);
+bool fnVolumeOn();
+bool volumeKey(char code);
+void tickVolume();
 // Haut / bas sur la derniere aide affichee ; les autres touches sont ignorees
 void scrollHelp(char c);
 inline bool isPause(char c) { return c == 'p' || c == 'P' || c == ' '; }

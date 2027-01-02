@@ -7,7 +7,12 @@
 #include "fonts_latin.h"
 #include "i18n.h"
 #include "player.h"
+#include "reminders.h"
 #include "screenshot.h"
+
+#ifndef ZAB_CAPTURE
+#define ZAB_CAPTURE 0
+#endif
 
 namespace Background {
 
@@ -65,7 +70,9 @@ bool ring(const char* title, const char* hint, uint16_t ink, uint32_t longest) {
     bool released = false, snooze = false;
     const uint32_t start = millis();
     int beeps = -1;
-    M5Cardputer.Speaker.setVolume(max(Player::volume, 60) * 255 / 100);
+    // Volume plancher pour qu'une vraie sonnerie s'entende ; sans effet en capture, ou le volume choisi
+    // pour les captures (voir "ZAB VOLUME") doit rester respecte, meme tres bas
+    M5Cardputer.Speaker.setVolume((ZAB_CAPTURE ? Player::volume : max(Player::volume, 60)) * 255 / 100);
     while (millis() - start < longest) {
         M5Cardputer.update();
         const bool down = M5Cardputer.Keyboard.isPressed() || digitalRead(0) == LOW;
@@ -115,6 +122,7 @@ void check(Down& timer, const char* title, uint16_t ink) {
 void poll() {
     static bool busy = false;
     Screenshot::poll();
+    Player::tickVolume();
     if (busy) return;
     busy = true;
     check(countdown, N_("Time is up"), ORANGE);
@@ -122,6 +130,10 @@ void poll() {
     if (alarmAt && !alarmShown && time(nullptr) >= alarmAt) {
         alarmAt = 0;
         if (ring(N_("Wake up !"), N_("Space : Snooze"), RED, ALARM_MS)) alarmAt = time(nullptr) + SNOOZE_MIN * 60;
+    }
+    Reminders::Due due;
+    if (Reminders::take(due)) {  // un evenement du calendrier : son nom et son heure
+        ring(due.title, due.at[0] ? due.at : N_("Today"), ORANGE, TIMER_MS);
     }
     busy = false;
 }
@@ -144,6 +156,7 @@ void begin() {
     }
     kept.magic = 0;
     CardputerWifi::setAlways(poll);
+    CardputerWifi::setFnFilter(Player::volumeKey);
 }
 
 void keep() {
@@ -157,7 +170,7 @@ void keep() {
 }
 
 uint32_t nextDue() {
-    uint32_t due = UINT32_MAX;
+    uint32_t due = Reminders::nextDue();
     for (const Down* timer : {&countdown, &pomodoro}) {
         if (timer->clock.running) due = min(due, max(uint32_t(1), timer->left()));
     }

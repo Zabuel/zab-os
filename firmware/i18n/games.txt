@@ -70,11 +70,12 @@ In tune !|Juste !|¡Afinado!|Richtig !|ぴったり！
 Too high|Trop haut|Muy alto|Zu hoch|高すぎ
 Too low|Trop bas|Muy bajo|Zu tief|低すぎ
 Note|Note|Nota|Ton|音
-Mark|Note|Nota|Wertung|点数
 Repeat the sequence : it grows.|Répétez la suite : elle grandit.|Repite la serie : va creciendo.|Folge wiederholen : sie wächst.|順番を繰り返す。だんだん長く
 2 : Letters (type them)|2 : Lettres (à taper)|2 : Letras (escríbelas)|2 : Buchstaben (tippen)|2 : 文字 (入力する)
 Enter : Colors|Enter : Couleurs|Enter : Colores|Enter : Farben|Enter : 色
-then sing them one by one.|puis chantez-les une à une.|y cántalas una a una.|und singe sie einzeln nach.|1つずつ歌おう。
+then sing them all in a row.|puis chantez-les à la suite.|y cántalas seguidas.|und singe alle am Stück nach.|続けて歌おう。
+Get ready...|Préparez-vous...|Prepárate...|Mach dich bereit...|準備して…
+in tune|juste|afinado|richtig|正確
 ECHO|ÉCHO|ECO|ECHO|エコー
 Missed !|Raté !|¡Fallo!|Daneben !|ミス！
 VOCALIZE|VOCALISES|VOCALIZAR|SINGTRAINER|発声練習
@@ -144,3 +145,14 @@ Listen to the notes,|Écoutez les notes,|Escucha las notas,|Hör dir die Töne a
 Left or Right : the level|Gauche, droite : niveau|Izq. o der. : el nivel|Links, rechts : Stufe|左右 : レベル
 Up or Down : how many notes|Haut, bas : nombre|Arriba, abajo : cuántas|Hoch, runter : Anzahl|上下 : 音の数
 Any octave. Mark out of 20.|Toute octave. Note sur 20.|Cualquier octava. De 0 a 20.|Jede Oktave. Note bis 20.|どのオクターブもOK、20点まで
+Western|Western|Western|Western|西部劇
+The slap|La claque|La bofetada|Die Ohrfeige|びんた
+Samurai|Samouraï|Samurái|Samurai|サムライ
+Cream pie|Tarte à la crème|Tartazo|Sahnetorte|パイ投げ
+The last cake|Le dernier gâteau|El último pastel|Der letzte Kuchen|最後のケーキ
+Random|Au hasard|Al azar|Zufall|おまかせ
+FALSE START|FAUX DÉPART|SALIDA FALSA|FEHLSTART|フライング
+Scene : Left / Right, Enter|Scène : gauche / droite, Entrée|Escena : izq / der, Intro|Szene : links / rechts, Enter|場面 : 左右、Enter
+The arrow points to the exit.|La flèche montre la sortie.|La flecha indica la salida.|Der Pfeil zeigt zum Ausgang.|矢印が出口の方向を示す。
+Fn + M : Flash screen|Fn + M : Écran clignotant|Fn + M : Pantalla intermitente|Fn + M : Blinkender Bildschirm|Fn + M : 画面点滅
+Flash screen|Écran clignotant|Pantalla intermitente|Blinkschirm|画面点滅

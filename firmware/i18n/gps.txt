@@ -1,0 +1,92 @@
+# Modules et Cap LoRa (gps.cpp, gpsapps.cpp)
+Modules|Modules|Módulos|Module|モジュール
+Cap LoRa|Cap LoRa|Cap LoRa|Cap LoRa|Cap LoRa
+GPS|GPS|GPS|GPS|GPS
+Speedometer|Compteur|Velocímetro|Tacho|速度計
+SPEEDOMETER|COMPTEUR|VELOCÍMETRO|TACHO|速度計
+GPS Track|Traces|Rutas|Routen|軌跡
+GPS TRACK|TRACES|RUTAS|ROUTEN|軌跡
+Find Back|Retrouver|Volver|Zurückfinden|帰り道
+FIND BACK|RETROUVER|VOLVER|ZURÜCKFINDEN|帰り道
+Geocaching|Géocaching|Geocaching|Geocaching|宝探し
+GEOCACHING|GÉOCACHING|GEOCACHING|GEOCACHING|宝探し
+Zone Alert|Alerte zone|Alerta zona|Zonenalarm|範囲警報
+ZONE ALERT|ALERTE DE ZONE|ALERTA DE ZONA|ZONENALARM|範囲警報
+Sun Clock|Soleil|Sol|Sonne|太陽時計
+SUN CLOCK|SOLEIL|SOL|SONNE|太陽時計
+No GPS module|Pas de GPS|Sin GPS|Kein GPS|GPSなし
+LAT|LAT|LAT|BRT|緯度
+LON|LON|LON|LNG|経度
+ALT|ALT|ALT|HÖHE|高度
+PREC|PRÉC|PREC|GEN|精度
+TIME|DURÉE|TIEMPO|ZEIT|時間
+AVG|MOY|MED|SCHN|平均
+MAX|MAX|MÁX|MAX|最大
+DISTANCE|DISTANCE|DISTANCIA|STRECKE|距離
+POINTS|POINTS|PUNTOS|PUNKTE|地点数
+REC|REC|REC|REC|録画
+RADIUS|RAYON|RADIO|RADIUS|半径
+Latitude|Latitude|Latitud|Breite|緯度
+Longitude|Longitude|Longitud|Länge|経度
+NEW SPOT|NOUVEAU POINT|NUEVO PUNTO|NEUER PUNKT|新しい地点
+Spot|Point|Punto|Punkt|地点
+No spot yet|Aucun point|Sin puntos|Kein Punkt|地点なし
+SD card|Carte SD|Tarjeta SD|SD-Karte|SDカード
+Cannot write|Écriture impossible|No se puede escribir|Kein Schreiben|書き込めません
+North|Nord|Norte|Norden|北
+North-East|Nord-Est|Noreste|Nordost|北東
+East|Est|Este|Osten|東
+South-East|Sud-Est|Sureste|Südost|南東
+South|Sud|Sur|Süden|南
+South-West|Sud-Ouest|Suroeste|Südwest|南西
+West|Ouest|Oeste|Westen|西
+North-West|Nord-Ouest|Noroeste|Nordwest|北西
+Green : GPS|Vert : GPS|Verde : GPS|Grün : GPS|緑 : GPS
+Cyan : GLONASS|Cyan : GLONASS|Cian : GLONASS|Cyan : GLONASS|水色 : GLONASS
+Yellow : BeiDou|Jaune : BeiDou|Amarillo : BeiDou|Gelb : BeiDou|黄色 : BeiDou
+Ring : not received|Cercle : non reçu|Círculo : sin señal|Ring : kein Signal|白丸 : 受信なし
+R : Reset the trip|R : Remettre à zéro|R : Poner a cero|R : Zurücksetzen|R : リセット
+Average : while moving|Moyenne : en mouvement|Media : en marcha|Schnitt : in Fahrt|平均 : 移動中のみ
+Enter : Start or stop|Enter : Démarrer, arrêter|Enter : Empezar, parar|Enter : Start, Stopp|Enter : 開始・停止
+A point every 5 m|Un point tous les 5 m|Un punto cada 5 m|Ein Punkt alle 5 m|5 mごとに記録
+Files : /zab/tracks|Fichiers : /zab/tracks|Archivos : /zab/tracks|Dateien : /zab/tracks|保存先 : /zab/tracks
+Format : GPX|Format : GPX|Formato : GPX|Format : GPX|形式 : GPX
+Leaving stops it|Quitter arrête tout|Salir lo detiene|Beenden stoppt|終了で停止
+Enter : Save this spot|Enter : Garder ce point|Enter : Guardar punto|Enter : Punkt merken|Enter : 地点を保存
+Left / Right : Other spot|Gauche / Droite : Point|Izq / Der : Otro punto|Links / Rechts : Punkt|左 / 右 : 地点
+D : Delete the spot|D : Supprimer le point|D : Borrar el punto|D : Punkt löschen|D : 地点を削除
+Walking : arrow to follow|En marche : suivre la flèche|Andando : sigue la flecha|Gehend : Pfeil folgen|歩行中 : 矢印に従う
+Standing : N is north|À l'arrêt : N = nord|Parado : N = norte|Im Stand : N = Norden|停止中 : Nは北
+Degrees : 48.85837|Degrés : 48.85837|Grados : 48.85837|Grad : 48.85837|度 : 48.85837
+South, West : minus -|Sud, Ouest : moins -|Sur, Oeste : menos -|Süd, West : minus -|南と西 : -をつける
+; or Tab : other field|; ou Tab : autre champ|; o Tab : otro campo|; o. Tab : anderes Feld|; かTab : 次の欄
+Enter : Guide me|Enter : Me guider|Enter : Guiarme|Enter : Führen|Enter : 案内開始
+Del : Back to the fields|Del : Revenir à la saisie|Del : Volver a los campos|Del : Zur Eingabe|Del : 入力に戻る
+Enter : Arm or stop|Enter : Activer, arrêter|Enter : Activar, parar|Enter : An, aus|Enter : 監視の開始・停止
+Left / Right : Radius|Gauche / Droite : Rayon|Izq / Der : Radio|Links / Rechts : Radius|左 / 右 : 半径
+Centre : where you arm it|Centre : là où on l'active|Centro : donde se activa|Mitte : beim Aktivieren|中心 : 開始した場所
+Stay in this app|Rester dans cette appli|No salir de la app|In der App bleiben|このアプリのまま使う
+Time : from satellites|Heure : par satellite|Hora : por satélite|Zeit : per Satellit|時刻 : 衛星から
+Sunrise and sunset : here|Lever, coucher : ici|Amanecer y ocaso : aquí|Sonnenauf-, -untergang : hier|日の出と日の入り : 現在地
+Time zone : as in Alarm|Fuseau : celui du réveil|Zona : la de la alarma|Zeitzone : wie beim Wecker|時間帯 : 目覚ましと同じ
+Radio Analyzer|Analyseur radio|Analizador radio|Funkanalysator|電波解析
+RADIO ANALYZER|ANALYSEUR RADIO|ANALIZADOR RADIO|FUNKANALYSATOR|電波解析
+No radio module|Pas de module radio|Sin módulo de radio|Kein Funkmodul|無線モジュールなし
+Listening only|Écoute seulement|Solo escucha|Nur Empfang|受信のみ
+Enter : Spectrum / history|Enter : Spectre, cascade|Enter : Espectro, historial|Enter : Spektrum, Verlauf|Enter : スペクトルと履歴
+Left / Right : Cursor|Gauche / Droite : Curseur|Izq / Der : Cursor|Links / Rechts : Cursor|左 / 右 : カーソル
+P : Follow the strongest|P : Suivre le plus fort|P : Seguir la más fuerte|P : Stärkstem folgen|P : 最強を追う
+Near 0 : strong signal|Proche de 0 : signal fort|Cerca de 0 : señal fuerte|Nahe 0 : starkes Signal|0に近い : 強い信号
+NAME|NOM|NOMBRE|NAME|名前
+MY SPOTS|MES POINTS|MIS PUNTOS|MEINE PUNKTE|地点一覧
+Delete ?|Supprimer ?|¿Borrar ?|Löschen ?|削除しますか ?
+Delete a spot first|Supprime d'abord un point|Borra antes un punto|Erst einen Punkt löschen|先に地点を削除してください
+N : New spot|N : Nouveau point|N : Nuevo punto|N : Neuer Punkt|N : 新しい地点
+L : List of spots|L : Liste des points|L : Lista de puntos|L : Punkteliste|L : 地点一覧
+List : Enter guides you|Liste : Enter guide|Lista : Enter guía|Liste : Enter führt|一覧 : Enterで案内
+List : R rename|Liste : R renommer|Lista : R renombrar|Liste : R umbenennen|一覧 : Rで名前変更
+List : G coordinates|Liste : G coordonnées|Lista : G coordenadas|Liste : G Koordinaten|一覧 : Gで座標を編集
+I : Aerial photo|I : Photo aérienne|I : Foto aérea|I : Luftbild|I : 航空写真
+Photo : ; . zoom|Photo : ; . zoom|Foto : ; . zoom|Foto : ; . Zoom|写真 : ; . で拡大縮小
+Loading the photo...|Chargement de la photo...|Cargando la foto...|Foto wird geladen...|写真を読み込み中...
+No photo here|Pas de photo ici|Sin foto aquí|Hier kein Foto|ここの写真はありません

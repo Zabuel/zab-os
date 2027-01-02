@@ -3,6 +3,7 @@
 #include "fonts_latin.h"
 
 #include <math.h>
+#include <memory>
 
 #include "config.h"
 #include "player.h"
@@ -42,9 +43,11 @@ void drawRules(const char* title, const char* const* lines, int count) {
     lcd.drawString(tr(title), 6, 2);
     lcd.drawFastHLine(0, 20, 240, 0x3186);
     lcd.setTextColor(WHITE);
-    const int pitch = count > 5 ? 18 : 20;
-    const int top = 21 + (114 - pitch * count) / 2 + 2;  // au milieu de la place
+    const int total = count + (Player::fnVolumeOn() ? 1 : 0);  // plus la ligne du volume
+    const int pitch = total > 6 ? 16 : total > 5 ? 18 : 20;
+    const int top = 21 + (114 - pitch * total) / 2 + 2;  // au milieu de la place
     for (int i = 0; i < count; i++) lcd.drawString(tr(lines[i]), 6, top + i * pitch);
+    if (total > count) lcd.drawString(tr("Fn + Up / Down, - / + : Volume"), 6, top + count * pitch);
     lcd.setTextColor(DARKGREY);
 }
 
@@ -117,6 +120,34 @@ bool slope(float& x, float& y) {
 }
 
 void beep(int frequency, int ms) { M5Cardputer.Speaker.tone(frequency, ms); }
+
+void bang(Canvas& g) {
+    constexpr int COUNT = 8800, RATE = 11025;
+    std::unique_ptr<int16_t[]> noise(new (std::nothrow) int16_t[COUNT]);
+    if (noise) {
+        float low = 0;
+        for (int i = 0; i < COUNT; i++) {
+            low += 0.25f * (int(esp_random() % 60000) - 30000 - low);
+            const float fade = 1.0f - float(i) / COUNT;
+            noise[i] = int16_t(constrain(low * 2.2f * fade * fade, -32000.0f, 32000.0f));
+        }
+        M5Cardputer.Speaker.playRaw(noise.get(), COUNT, RATE, false, 1, 1, true);
+    } else {
+        beep(110, 800);  // memoire trop juste : au moins un son
+    }
+    for (int frame = 0; frame < 18; frame++) {
+        g.fillScreen(frame % 2 ? BAD : SUN);
+        for (int i = 0; i < 24; i++) {
+            const float a = i * TWO_PI / 24;
+            const int r = 20 + frame * 6 + esp_random() % 30;
+            g.fillTriangle(120, 67, 120 + r * cosf(a - .08f), 67 + r * sinf(a - .08f), 120 + r * cosf(a + .08f),
+                           67 + r * sinf(a + .08f), i % 2 ? LIGHT : THEME);
+        }
+        g.show();
+        delay(60);
+    }
+    while (M5Cardputer.Speaker.isPlaying()) delay(5);
+}
 
 void thick(Canvas& g, int x0, int y0, int x1, int y1, int radius, uint8_t ink) {
     const float dx = x1 - x0, dy = y1 - y0, length = sqrtf(dx * dx + dy * dy);

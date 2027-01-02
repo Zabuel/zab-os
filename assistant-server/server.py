@@ -591,7 +591,7 @@ def serve(assistant, host='0.0.0.0'):
                         return self.send_error(400)
                     more = ''
                     with assistant.lock:
-                        if self.headers.get('X-Stream') == '1' and wanted.startswith('notes'):
+                        if self.headers.get('X-Stream') == '1' and wanted.startswith(('notes', 'article', 'headlines')):
                             sound, more = assistant.start_stream(text)
                         else:
                             sound = assistant.speak(text)

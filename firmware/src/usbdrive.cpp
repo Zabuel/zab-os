@@ -4,14 +4,15 @@
 #include <CardputerWifi.h>
 #include <CardputerWifiUI.h>
 #include <SD.h>
-#include <USB.h>
 #include <USBMSC.h>
+
+#include "hidlink.h"
 #include <WiFi.h>
 
 #include "apps.h"
 #include "i18n.h"
 #include "player.h"
-#include "usbport.h"
+#include "config.h"
 #include "widgets.h"
 #include "screenshot.h"
 
@@ -51,13 +52,21 @@ bool onStartStop(uint8_t, bool start, bool loadEject) {
     return true;
 }
 
-// Rend le port USB au controleur d'origine puis redemarre : la pile USB ne
-// sait pas s'arreter, et le systeme de fichiers doit relire la carte
+// Debranche la carte du PC, la remonte et relit les reglages qu'il a pu changer
 void leave(USBMSC& drive) {
     drive.mediaPresent(false);
     delay(500);
+    UsbLink::park();
     SD.end();
-    restartFromUsb();
+    if (CardputerWifi::beginSD()) {
+        I18n::load();
+        Player::loadColor();
+        Player::loadBrightness();
+        CardputerWifi::setPreferred(Config::getString("wifi", ""));
+    }
+    M5Cardputer.Display.setBrightness(Player::brightness * 255 / 100);
+    Screenshot::enable(true);
+    CardputerWifi::clearEscape();
 }
 
 void drawStatus(const String& text, uint16_t tint) {
@@ -83,7 +92,7 @@ void drawScreen() {
 void drawHelpScreen() {
     static const char* const LINES[] = {
         "The PC sees the SD card",     "Eject it on the PC, then",
-        "Esc : Restart the Cardputer", "No exit while the PC writes",
+        "Esc : Menu", "No exit while the PC writes",
         "Del : Close this help",
     };
     Player::drawHelp(LINES, sizeof(LINES) / sizeof(LINES[0]), 0);
@@ -97,11 +106,13 @@ void runUsbDrive() {
         CardputerWifi::showAndWait("No SD card", "Insert a card");
         return;
     }
-    Screenshot::enable(false);  // le PC ecrit sur la carte ; on ne sort d'ici qu'en redemarrant
+    Screenshot::enable(false);  // le PC ecrit sur la carte
     WiFi.disconnect(true);
     WiFi.mode(WIFI_OFF);
 
-    static USBMSC drive;
+    USBMSC& drive = UsbLink::disk();
+    lastRead = lastWrite = 0;
+    ejected = false;
     drive.vendorID("ZAB");
     drive.productID("Cardputer SD");
     drive.productRevision("1.0");
@@ -110,7 +121,7 @@ void runUsbDrive() {
     drive.onStartStop(onStartStop);
     drive.mediaPresent(true);
     drive.begin(SD.numSectors(), SD.sectorSize());
-    USB.begin();
+    UsbLink::begin();
     drawScreen();
 
     String shown;
@@ -133,7 +144,10 @@ void runUsbDrive() {
             }
             if (!Player::isEscape(c)) continue;
             if (writing) refused = now + 2000;
-            else leave(drive);
+            else {
+                leave(drive);
+                return;
+            }
         }
         if (closeHelp) {
             help = false;

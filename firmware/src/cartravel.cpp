@@ -338,6 +338,7 @@ void drawHelpScreen() {
         "N : New trip",
         "Right : Skip to next event",
         "Up / Down : Volume",
+        "Fn + Up / Down, - / + : Volume",
         "- / = : Brightness",
         "W / R / T : Wind / Rain / Thunder",
         "X : Clear sky (next step)",
@@ -752,7 +753,7 @@ void loopUi() {
         // fn agit quand on la relache, si elle n'a servi a rien d'autre
         const bool fn = M5Cardputer.Keyboard.keysState().fn;
         if (fn && !fnHeld) fnAlone = !dark;
-        if (fn && (!keys.word.empty() || keys.del || keys.enter || keys.tab || keys.esc)) fnAlone = false;
+        if (fn && (M5Cardputer.Keyboard.keyList().size() > 1 || !keys.word.empty() || keys.del || keys.enter || keys.tab || keys.esc)) fnAlone = false;
         const bool toggle = !fn && fnHeld && fnAlone && screen == DRIVE;
         fnHeld = fn;
         if (toggle) {

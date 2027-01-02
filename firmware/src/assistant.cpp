@@ -11,8 +11,6 @@
 #include <HTTPClient.h>
 #include <SD.h>
 #include <WiFi.h>
-#include <WiFiUdp.h>
-#include <mbedtls/md.h>
 #include <memory>
 
 #include "agenda.h"
@@ -22,15 +20,22 @@
 #include "config.h"
 #include "face.h"
 #include "faceacts.h"
+#include "pclink.h"
 #include "player.h"
 #include "storage.h"
+#include "tasks.h"
 #include "wav.h"
 
 namespace {
 
 using namespace Player;
+// La liaison avec le PC, partagee avec les applis qui font parler Pixel
+using PcLink::token;
+using PcLink::server;
+using PcLink::sign;
+using PcLink::findServer;
+using PcLink::saved;
 
-const char* TOKEN_PATH = ZAB_ASSISTANT "/token.txt";
 const char* QUESTION_PATH = ZAB_ASSISTANT "/_question.raw";
 const char* ANSWER_PATH = ZAB_ASSISTANT "/_answer.wav";
 const char* PART_PATH = ZAB_ASSISTANT "/_part.wav";  // la suite d'une longue reponse
@@ -49,7 +54,6 @@ constexpr int MEMORY = RING * CHUNK > SAMPLES ? RING * CHUNK : SAMPLES;
 
 int16_t* audio = nullptr;
 char pendingKey = 0;  // touche frappee pendant l'ecoute, traitee ensuite ('\b' : Del)
-String token;
 bool asleep = false;  // on lui a demande de dormir
 String wantedApp;     // appli a ouvrir en sortant
 
@@ -114,70 +118,9 @@ struct Request {
     const char* error = nullptr;
     face::Emotion emotion = face::NEUTRAL;
 };
-IPAddress server;
 bool found = false;
 
-// ---------------------------------------------------------------- signature
-
-String hex(const uint8_t* bytes, int count) {
-    String out;
-    char two[3];
-    for (int i = 0; i < count; i++) {
-        snprintf(two, sizeof(two), "%02x", bytes[i]);
-        out += two;
-    }
-    return out;
-}
-
-// HMAC-SHA256 d'un texte, ou d'un fichier si "file" est donne
-String sign(const String& text, File* file = nullptr) {
-    mbedtls_md_context_t context;
-    mbedtls_md_init(&context);
-    mbedtls_md_setup(&context, mbedtls_md_info_from_type(MBEDTLS_MD_SHA256), 1);
-    mbedtls_md_hmac_starts(&context, reinterpret_cast<const uint8_t*>(token.c_str()), token.length());
-    if (file) {
-        uint8_t piece[512];
-        int got;
-        while ((got = file->read(piece, sizeof(piece))) > 0) mbedtls_md_hmac_update(&context, piece, got);
-        file->seek(0);
-    } else {
-        mbedtls_md_hmac_update(&context, reinterpret_cast<const uint8_t*>(text.c_str()), text.length());
-    }
-    uint8_t digest[32];
-    mbedtls_md_hmac_finish(&context, digest);
-    mbedtls_md_free(&context);
-    return hex(digest, sizeof(digest));
-}
-
 // ------------------------------------------------------------------ reseau
-
-// Cherche le PC par une diffusion, et verifie qu'il connait le code
-bool findServer() {
-    WiFiUDP udp;
-    if (!udp.begin(PORT)) return false;
-    const String nonce = String(esp_random(), HEX) + String(esp_random(), HEX);
-    const String expected = "ZABAI! " + sign(nonce);
-    for (int attempt = 0; attempt < 3; attempt++) {
-        udp.beginPacket(WiFi.broadcastIP(), PORT);
-        udp.print("ZABAI? " + nonce);
-        udp.endPacket();
-        const uint32_t start = millis();
-        while (millis() - start < 700) {
-            if (udp.parsePacket()) {
-                char reply[96] = {};
-                udp.read(reply, sizeof(reply) - 1);
-                if (expected == reply) {
-                    server = udp.remoteIP();
-                    udp.stop();
-                    return true;
-                }
-            }
-            delay(10);
-        }
-    }
-    udp.stop();
-    return false;
-}
 
 face::Emotion emotionFrom(const String& name) {
     if (name == "joie") return face::JOY;
@@ -212,8 +155,7 @@ void fetchReminders(const String& spec) {
     }
 }
 
-// La liste de courses, une note du Notepad : envoyee avec chaque question
-const char* COURSES_PATH = ZAB_NOTEPAD "/courses.txt";
+// La liste de courses (dans TaskList) est envoyee avec chaque question
 constexpr size_t COURSES_MAX = 1500;  // au-dela, elle ne tient plus dans un en-tete
 
 String urlEncode(const String& text) {
@@ -244,14 +186,6 @@ String urlDecode(const String& text) {
 }
 
 // La fin de la note « notes », que le PC lit a voix haute (dans ANSWER_PATH)
-// La carte peut perdre la fin d'un fichier sans le dire : on compare avec la taille annoncee
-bool saved(const char* path, int expected) {
-    File file = SD.open(path, FILE_READ);
-    const bool whole = file && (expected <= 0 || file.size() == size_t(expected));
-    if (file) file.close();
-    return whole;
-}
-
 // Redemande le dernier son au PC, mal ecrit la premiere fois
 void fetchAgain(const char* path) {
     for (int attempt = 0; attempt < 2; attempt++) {
@@ -329,17 +263,8 @@ void send(Request& request) {
     http.setTimeout(60000);
     const char* wanted[] = {"X-Emotion", "X-Follow", "X-Set-Timer", "X-Play", "X-Courses", "X-Do", "X-More"};
     http.collectHeaders(wanted, 7);
-    String courses;
-    File list = SD.open(COURSES_PATH, FILE_READ);
-    const bool fits = !list || list.size() <= COURSES_MAX;
-    if (list) {
-        if (fits) {
-            std::vector<uint8_t> raw(list.size() + 1, 0);
-            list.read(raw.data(), list.size());
-            courses = reinterpret_cast<const char*>(raw.data());
-        }
-        list.close();
-    }
+    const String courses = Tasks::shopping();
+    const bool fits = courses.length() <= COURSES_MAX;
     int code = 0;
     if (http.begin(server.toString(), PORT, "/ask")) {
         http.addHeader("X-Sign", signature);
@@ -376,14 +301,7 @@ void send(Request& request) {
             http.end();
             fetchAgain(ANSWER_PATH);
         }
-        if (updated.length()) {
-            SD.mkdir(ZAB_NOTEPAD);
-            File out = SD.open(COURSES_PATH, FILE_WRITE);
-            if (out) {
-                out.print(urlDecode(updated));
-                out.close();
-            }
-        }
+        if (updated.length()) Tasks::setShopping(urlDecode(updated));
         if (request.timer.length()) {
             http.end();
             fetchReminders(request.timer);
@@ -570,6 +488,7 @@ int drawHelpScreen(int first) {
         "R : Stop the answer",
         "C : Change the color",
         "Up / Down : Volume",
+        "Fn + Up / Down, - / + : Volume",
         "- / = : Brightness",
         "Del : Back",
         "Esc : Return to menu",
@@ -1544,11 +1463,7 @@ const char* runAssistant() {
     }
     setupAudio();  // lit aussi la couleur enregistree
     applySettings();
-    File secret = SD.open(TOKEN_PATH, FILE_READ);
-    token = secret ? secret.readStringUntil('\n') : String();
-    if (secret) secret.close();
-    token.trim();
-    if (token.length() < 16) {
+    if (!PcLink::loadToken()) {
         CardputerWifi::showAndWait("Assistant", N_("No secret code on the card"));
         return nullptr;
     }

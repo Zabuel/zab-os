@@ -350,8 +350,8 @@ bool multicolor() { return colorIndex == COLOR_COUNT - 1; }
 
 uint16_t sectionColor(int which) {
     static const uint8_t INKS[][3] = {{255, 60, 180}, {0, 230, 255}, {80, 255, 60},  {255, 230, 0},
-                                      {255, 110, 30}, {180, 90, 255}, {60, 140, 255}};
-    const uint8_t* c = INKS[which % 7];
+                                      {255, 110, 30}, {255, 70, 70}, {180, 90, 255}, {60, 140, 255}};
+    const uint8_t* c = INKS[which % 8];  // la 6e : Modules
     return M5Cardputer.Display.color565(c[0], c[1], c[2]);
 }
 
@@ -505,6 +505,83 @@ void drawBrightness() {
     lcd.drawRightString(String(brightness) + "%", 200, 70);
     lcd.fillRect(40, 91, 160, 7, DIM);
     lcd.fillRect(40, 91, brightness * 160 / 100, 7, CYAN_UI);
+}
+
+namespace {
+// La barre de volume posee par-dessus l'appli : l'image cachee est gardee pour la remettre
+constexpr int BOX_X = 56, BOX_Y = 114, BOX_W = 128, BOX_H = 19;
+bool fnVolumeAllowed = false;
+std::unique_ptr<lgfx::swap565_t[]> under;  // ce que la barre cache
+uint32_t boxSum = 0, boxUntil = 0;         // boxUntil a 0 : pas de barre
+
+// Somme des points de la barre : si elle a change, l'appli a redessine et il n'y a rien a remettre
+uint32_t boxChecksum() {
+    lgfx::swap565_t line[BOX_W];
+    uint32_t sum = 0;
+    for (int y = 0; y < BOX_H; y++) {
+        M5Cardputer.Display.readRect(BOX_X, BOX_Y + y, BOX_W, 1, line);
+        const uint16_t* points = reinterpret_cast<const uint16_t*>(line);
+        for (int x = 0; x < BOX_W; x++) sum = sum * 31 + points[x];
+    }
+    return sum;
+}
+
+void showVolumeBox() {
+    auto& lcd = M5Cardputer.Display;
+    // Une barre encore intacte : ce qu'elle cache est deja garde
+    if (!boxUntil || boxChecksum() != boxSum) {
+        under.reset(new (std::nothrow) lgfx::swap565_t[BOX_W * BOX_H]);
+        if (under) lcd.readRect(BOX_X, BOX_Y, BOX_W, BOX_H, under.get());
+    }
+    const auto* font = lcd.getFont();
+    const uint32_t ink = lcd.getTextStyle().fore_rgb888, paper = lcd.getTextStyle().back_rgb888;
+    const auto datum = lcd.getTextDatum();
+    lcd.fillRect(BOX_X, BOX_Y, BOX_W, BOX_H, BLACK);
+    lcd.drawRect(BOX_X, BOX_Y, BOX_W, BOX_H, DIM);
+    lcd.setFont(&Fonts::small);
+    lcd.setTextDatum(textdatum_t::top_left);
+    lcd.setTextColor(WHITE);
+    lcd.drawString(tr("VOL"), BOX_X + 6, BOX_Y + 3);
+    lcd.fillRect(BOX_X + 42, BOX_Y + 7, 80, 5, DIM);
+    lcd.fillRect(BOX_X + 42, BOX_Y + 7, volume * 80 / 100, 5, color());
+    lcd.setFont(font);
+    lcd.setTextColor(ink, paper);
+    lcd.setTextDatum(datum);
+    boxSum = boxChecksum();
+    boxUntil = millis() + 1200;
+    if (!boxUntil) boxUntil = 1;
+}
+}  // namespace
+
+bool setFnVolume(bool on) {
+    const bool before = fnVolumeAllowed;
+    fnVolumeAllowed = on;
+    if (!on) {  // on quitte l'appli : l'ecran va changer
+        under.reset();
+        boxUntil = 0;
+    }
+    return before;
+}
+
+bool fnVolumeOn() { return fnVolumeAllowed; }
+
+bool volumeKey(char code) {
+    if (!fnVolumeAllowed) return false;
+    const bool more = code == ';' || code == '=' || code == '+';
+    if (!more && code != '.' && code != '-' && code != '_') return false;
+    // A partir du volume reellement en cours : tous les jeux ne reglent pas celui du lecteur
+    const int now = (M5Cardputer.Speaker.getVolume() * 100 + 127) / 255;
+    volume = constrain(now + (more ? 5 : -5), 0, 100);
+    M5Cardputer.Speaker.setVolume(volume * 255 / 100);
+    showVolumeBox();
+    return true;
+}
+
+void tickVolume() {
+    if (!boxUntil || int32_t(millis() - boxUntil) < 0) return;
+    if (under && boxChecksum() == boxSum) M5Cardputer.Display.pushImage(BOX_X, BOX_Y, BOX_W, BOX_H, under.get());
+    under.reset();
+    boxUntil = 0;
 }
 
 uint32_t handleCommonKey(char c) {

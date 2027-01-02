@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+    "zab-os": {
+      "command": "python",
+      "args": ["tools/zab_mcp.py"],
+      "env": { "PYTHONUTF8": "1" }
+    }
+  }
+}

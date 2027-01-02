@@ -5,19 +5,36 @@
 
 #include <stdint.h>
 
+#include "appflags.h"
+
+// "USB seulement" (tools/zab_builder.py --usb-only) : le clavier, la souris, la manette et les raccourcis ne
+// proposent plus le Bluetooth, et sa pile n'entre pas dans le firmware a cause d'eux
+#ifndef ZAB_USB_ONLY
+#define ZAB_USB_ONLY 0
+#endif
+constexpr bool BLE_HID = !ZAB_USB_ONLY;
+
+class USBMSC;
+
+// Toutes les applis USB partagent un seul peripherique compose (clavier, souris, manette, multimedia et
+// lecteur de carte vide) : une fois demarre, on le debranche et rebranche sans redemarrer
 namespace UsbLink {
-void begin();
+void begin();  // demarre ou rebranche
+// Debranche et rend le port au port serie
+void park();
+// En quittant une appli : park(), ou redemarrage apres le Bluetooth qui ne s'arrete pas proprement
+void leave(bool ble);
+// La carte vue comme une cle : a regler avant begin(), vide le reste du temps
+USBMSC& disk();
 bool connected();
 void send(uint8_t modifiers, const uint8_t keys[6]);
-// Souris, a la place du clavier. "buttons" : 1 gauche, 2 droit ; "wheel" et "pan" : crans verticaux et horizontaux
-void beginMouse();
+// Voyants que le PC demande au clavier : bit 0 verrouillage numerique, bit 1 majuscules ; -1 si pas encore dit
+int lights();
+// Souris. "buttons" : 1 gauche, 2 droit ; "wheel" et "pan" : crans verticaux et horizontaux
 void mouse(uint8_t buttons, int8_t x, int8_t y, int8_t wheel = 0, int8_t pan = 0);
-// Manette, a la place du clavier (rapport decrit dans gamepadmap.h)
-void beginGamepad();
+// Manette (rapport decrit dans gamepadmap.h)
 void gamepad(const uint8_t* report);
-// Raccourcis : clavier et touches multimedia ensemble
-void beginShortcuts();
-void media(uint16_t usage);  // appui puis relachement
+void media(uint16_t usage);  // touche multimedia : appui puis relachement
 }
 
 namespace BleLink {

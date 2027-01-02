@@ -7,6 +7,7 @@ ALONE = [
     # applis
     'Ouvre le métronome', 'Mets la radio', 'Lance la calculatrice', 'Ouvre les dés', 'Lance les dés', 'Ouvre l\'appli pomodoro',
     'Lance un pomodoro', 'Ouvre le bloc-notes s\'il te plaît', 'Va dans la météo', 'Affiche le QR code',
+    'Lis mes actualités', 'Ouvre les actualités',
     # reglages
     'Parle moins fort', 'Parle plus fort', 'Volume à 40', 'Luminosité à 80', 'Baisse la luminosité', 'Monte le son', 'Plus fort !',
     # voix

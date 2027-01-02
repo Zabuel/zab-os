@@ -1,0 +1,20 @@
+# Actualités : flux RSS et lecture par Pixel
+News|Actualités|Noticias|Nachrichten|ニュース
+NEWS|ACTUALITÉS|NOTICIAS|NACHRICHTEN|ニュース
+NEW FEED|NOUVEAU FLUX|NUEVA FUENTE|NEUER FEED|新しいフィード
+No feed|Aucun flux|Sin fuentes|Kein Feed|フィードなし
+Feed address|Adresse du flux|Dirección de la fuente|Adresse des Feeds|フィードのアドレス
+Feed name|Nom du flux|Nombre de la fuente|Name des Feeds|フィードの名前
+Feed found : %d articles|Flux trouvé : %d articles|Hallado : %d artículos|Gefunden : %d Artikel|記事 : %d 件
+Delete this feed ?|Supprimer ce flux ?|¿Borrar esta fuente ?|Feed löschen ?|削除しますか ?
+Invalid address|Adresse invalide|Dirección no válida|Ungültige Adresse|無効なアドレス
+Cannot read the feed|Flux illisible|Fuente ilegible|Feed nicht lesbar|読み込めません
+Too many feeds|Trop de flux|Demasiadas fuentes|Zu viele Feeds|フィードが多すぎます
+N : New feed|N : Nouveau flux|N : Nueva fuente|N : Neuer Feed|N : 追加
+D : Delete the feed|D : Supprimer le flux|D : Borrar la fuente|D : Feed löschen|D : 削除
+; and . : Up, down|; et . : Monter, descendre|; y . : Subir, bajar|; und . : Auf, ab|; と . : 上下
+L : Pixel reads, Del : stop|L : Pixel lit, Del : stop|L : Pixel lee, Del : parar|L : Pixel liest, Del : Stopp|L : 読み上げ, Del : 停止
+Reading : PC server needed|Lecture : serveur PC requis|Lectura : hace falta el PC|Vorlesen : PC-Server nötig|読み上げ : PCサーバー必要
+, and / : Volume|, et / : Volume|, y / : Volumen|, und / : Lautstärke|, と / : 音量
+Feeds : /zab/news|Flux : /zab/news|Fuentes : /zab/news|Feeds : /zab/news|保存 : /zab/news
+Fn + Up / Down, - / + : Volume|Fn + Haut / Bas, - / + : Volume|Fn + Arr. / Abajo, - / + : Volumen|Fn + Auf / Ab, - / + : Lautstärke|Fn + 上 / 下、- / + : 音量

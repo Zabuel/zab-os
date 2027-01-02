@@ -24,6 +24,7 @@ uint16_t accent = YELLOW;
 bool escapeSeen = false;
 void (*idling)() = nullptr;
 void (*everywhere)() = nullptr;
+bool (*fnFilter)(char) = nullptr;
 bool dark = false;
 uint8_t litBrightness = 0;  // a retablir au reveil
 lgfx::LovyanGFX* target = nullptr;  // image en cours de composition
@@ -58,11 +59,12 @@ void drawPinPad(const String& heading, const String& footer, int length, char li
     static const char KEYS[] = "123456789 0 ";
     static const uint16_t INKS[10] = {0x780F, 0xF800, 0xFC00, 0xFFE0, 0x07E0, 0x07FF, 0x35FF, 0x001F, 0xA11F, 0xF81F};
     auto& lcd = gfx();
+    const int oy = dy();  // dessine par bandes : tout est decale du haut de la bande
     lcd.fillScreen(BLACK);
     for (int i = 0; i < 12; i++) {
         const char key = KEYS[i];
         if (key == ' ') continue;
-        const int x = 6 + i % 3 * 40, y = 12 + i / 3 * 28;  // le pave au milieu de la hauteur
+        const int x = 6 + i % 3 * 40, y = 12 + i / 3 * 28 + oy;  // le pave au milieu de la hauteur
         const uint16_t ink = INKS[key - '0'];
         if (key == lit) {
             lcd.fillRoundRect(x, y, 37, 26, 6, ink);
@@ -76,7 +78,8 @@ void drawPinPad(const String& heading, const String& footer, int length, char li
     }
     // Les etoiles du code, centrees dans leur cadre (5 points de marge) : six par ligne, quatre lignes au plus
     // Le cadre en bas a droite, son bas au niveau de la touche 0 ; un long code l'allonge vers le haut
-    constexpr int STAR_W = 14, PITCH = 16, PAD = 5, BOX_X = 131, BOX_W = 104, BOTTOM = 122;
+    constexpr int STAR_W = 14, PITCH = 16, PAD = 5, BOX_X = 131, BOX_W = 104;
+    const int BOTTOM = 122 + oy;
     const int shown = std::min(length, 24), rows = std::max(1, (shown + 5) / 6);
     const int height = rows * PITCH - (PITCH - STAR_W) + 2 * PAD + 2, top = BOTTOM - height;
     // Au-dessus du cadre : le titre, puis s'il y a lieu une precision encore plus haut.
@@ -91,7 +94,7 @@ void drawPinPad(const String& heading, const String& footer, int length, char li
             }
         }
         const int from = below - (cut < 0 ? 16 : 32);
-        if (from < 0) return below;  // plus de place
+        if (from < oy) return below;  // plus de place
         lcd.setTextColor(ink);
         if (cut < 0) {
             lcd.drawCentreString(text, CENTRE, from);
@@ -123,10 +126,11 @@ void drawPinPad(const String& heading, const String& footer, int length, char li
 // Les touches de la saisie du code, ouvertes par H
 void drawPinHelp(const String& footer, bool delCancels) {
     auto& lcd = gfx();
+    const int oy = dy();
     lcd.fillScreen(BLACK);
     lcd.setTextColor(accent);
-    lcd.drawString(T("Help"), 4, 0);
-    int y = 22;
+    lcd.drawString(T("Help"), 4, oy);
+    int y = 22 + oy;
     auto line = [&](const char* text, uint16_t ink = WHITE) {
         lcd.setTextColor(ink);
         lcd.drawString(T(text), 4, y);
@@ -142,7 +146,7 @@ void drawPinHelp(const String& footer, bool delCancels) {
         line(N_("(erases the saved networks)"), DARKGREY);
     }
     lcd.setTextColor(DARKGREY);
-    lcd.drawString(T("Del : Close this help"), 4, 118);
+    lcd.drawString(T("Del : Close this help"), 4, 118 + oy);
 }
 
 // Saisie masquee. Renvoie false si Tab est presse, ou Del sur une saisie vide
@@ -159,7 +163,7 @@ bool enterPin(const String& heading, const String& footer, String& pin, bool del
             redraw = true;
         }
         if (redraw) {
-            buffered(0, 0, 240, 135, [&]() {
+            bufferedScreen([&]() {
                 if (help) {
                     drawPinHelp(footer, delCancels);
                 } else {
@@ -331,34 +335,31 @@ std::unique_ptr<int16_t[]> ringBell() {
 
 bool testSaved() {
     auto& lcd = M5Cardputer.Display;
-    String trying;  // au milieu : le reseau en cours d'essai, remplace par le suivant
-    bool joined = false;  // un reseau a repondu
     std::unique_ptr<int16_t[]> bell;  // gardee tant qu'elle sonne
     const char* title = N_("Searching...");
-    int y = 55;  // au milieu tant qu'il n'y a pas de liste
+    bool ok = false;  // connecte : "OK" fixe remplace le titre, seule info a l'ecran
+    constexpr int Y = 55;  // toujours au milieu : une seule info par ecran
     uint32_t drawn = 0;
     auto animate = [&]() {
-        if (millis() - drawn < 50) return;
+        if (ok || millis() - drawn < 50) return;
         drawn = millis();
-        waveTitle(title, y);
+        waveTitle(title, Y);
     };
     auto draw = [&]() {
         lcd.fillScreen(BLACK);
-        waveTitle(title, y);
-        if (trying.length()) pixelText(lcd, trying, 62, 2, WHITE, false);
-        if (joined) pixelText(lcd, "OK", 62, 3, GREEN, false);  // a la place du nom
+        if (ok) bigLine("OK", Y, GREEN);
+        else waveTitle(title, Y);
     };
     draw();
 
     bool connected = connectSaved(
-        [&](const String& ssid, Attempt attempt) {
-            title = N_("Connecting...");
-            y = 8;
-            if (attempt == Attempt::Testing) trying = ssid.substring(0, 19);
-            if (attempt == Attempt::Ok) {
-                joined = true;
-                trying = "";
+        [&](const String&, Attempt attempt) {
+            if (attempt == Attempt::Testing) {
+                title = N_("Connecting...");
+                ok = false;
             }
+            // Une fois connecte : "OK", sans le nom du reseau
+            if (attempt == Attempt::Ok) ok = true;
             draw();
             if (attempt == Attempt::Ok) bell = ringBell();  // au moment ou "OK" apparait
         },
@@ -367,7 +368,7 @@ bool testSaved() {
             const Keys keys = readKeys();
             return keys.del || keys.esc;
         });
-    if (trying.length() || joined) delay(1000);
+    if (ok) delay(1000);
     while (bell && M5Cardputer.Speaker.isPlaying()) delay(10);
     return connected;
 }
@@ -417,6 +418,21 @@ void buffered(int x, int y, int w, int h, const std::function<void()>& draw) {
     canvas.pushSprite(x, y);
 }
 
+void bufferedScreen(const std::function<void()>& draw) {
+    if (target) {
+        draw();
+        return;
+    }
+    int band = 135;  // rien ne tient : un seul dessin, direct
+    for (int rows : {135, 68, 45, 27, 17}) {  // la plus haute qui tient, avec la marge de buffered()
+        if (heap_caps_get_largest_free_block(MALLOC_CAP_8BIT) >= size_t(240) * rows * 2 + SPARE + 1000) {
+            band = rows;
+            break;
+        }
+    }
+    for (int top = 0; top < 135; top += band) buffered(0, top, 240, min(band, 135 - top), draw);
+}
+
 // Compare les touches physiques et non les caracteres : relacher Shift avant la
 // lettre ne doit pas ajouter un second caractere.
 void wakeScreen() {
@@ -434,12 +450,39 @@ void sleepScreen() {
 
 bool screenAsleep() { return dark; }
 
+namespace {
+Keys injected;
+bool waiting = false;
+bool heldCtrl = false, heldSpace = false;
+}  // namespace
+
+void inject(const Keys& keys) {
+    injected = keys;
+    waiting = true;
+}
+
+void injectHold(bool ctrl, bool space) {
+    heldCtrl = ctrl;
+    heldSpace = space;
+}
+
+bool escInjected() { return waiting && injected.esc; }
+
 Keys readKeys() {
     static std::vector<Point2D_t> previous;
     if (idling) idling();
     if (everywhere) everywhere();
+    if (waiting) {
+        waiting = false;
+        escapeSeen = escapeSeen || injected.esc;
+        return injected;
+    }
     M5Cardputer.update();
     auto& keyboard = M5Cardputer.Keyboard;
+    // Pilotage des captures : une appli qui lit keysState() directement (reflex.cpp...) voit aussi ces
+    // touches-la, tenues depuis le dernier "ZAB HOLD" (sans effet : jamais mises a vrai hors capture)
+    keyboard.keysState().ctrl = keyboard.keysState().ctrl || heldCtrl;
+    keyboard.keysState().space = keyboard.keysState().space || heldSpace;
     const bool upper = keyboard.keysState().shift || keyboard.keysState().ctrl ||
                        keyboard.capslocked();
 
@@ -479,6 +522,7 @@ Keys readKeys() {
             pressed.esc = escapeSeen = true;
             pressed.word.push_back('`');  // les applis la reconnaissent ainsi
         } else if (code >= ' ' && code < 0x7F) {  // ignore Fn, Shift, Ctrl, Alt, Opt
+            if (fn && fnFilter && fnFilter(char(code))) continue;
             pressed.word.push_back(upper ? value.value_second : value.value_first);
         }
     }
@@ -497,6 +541,7 @@ void setIdle(void (*idle)()) { idling = idle; }
 void setTranslator(const char* (*translate)(const char*)) { translator = translate; }
 void setUiFont(const lgfx::IFont* font) { uiFont = font; }
 void setAlways(void (*always)()) { everywhere = always; }
+void setFnFilter(bool (*filter)(char code)) { fnFilter = filter; }
 bool escaped() { return escapeSeen; }
 
 void showAndWait(const String& heading, const String& body) {
@@ -676,6 +721,20 @@ void promptChangePin() {
         }
         return;
     }
+}
+
+void waveLine(const String& text, int y, uint16_t ink) {
+    buffered(0, y - 5, 240, 36, [&]() {
+        gfx().fillRect(0, y - 5 + dy(), 240, 36, BLACK);
+        pixelText(gfx(), text, y, 2, ink, true);
+    });
+}
+
+void bigLine(const String& text, int y, uint16_t ink) {
+    buffered(0, y - 5, 240, 36, [&]() {
+        gfx().fillRect(0, y - 5 + dy(), 240, 36, BLACK);
+        pixelText(gfx(), text, y, 3, ink, false);
+    });
 }
 
 }  // namespace CardputerWifi

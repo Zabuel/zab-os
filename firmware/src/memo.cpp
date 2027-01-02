@@ -447,6 +447,7 @@ int drawHelpScreen(int first) {
         "Up / Down : Select (list)",
         "Up / Down : Volume (play)",
         "Up / Down : Mic gain (home)",
+        "Fn + Up / Down, - / + : Volume",
         "Del : Back",
         "Esc : Return to menu",
     };
