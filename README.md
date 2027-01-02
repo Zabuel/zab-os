@@ -245,6 +245,10 @@ petite barre le montre un instant. Seule exception : Morse, où `Fn` sert à tap
 
 ## BLE (Modules > BLE)
 
+<p>
+  <img src="documentation/screens/ble-radar.png" width="240" alt="BLE Radar">
+</p>
+
 Ces applications n'ont besoin d'aucun module : c'est la puce Bluetooth du Cardputer lui-même, en BLE
 (Bluetooth Low Energy, pas le Bluetooth "classique" des écouteurs). Elles n'écoutent que ce que les
 appareils autour annoncent, sans jamais s'y connecter, sauf « Read it », qui s'y connecte quand
@@ -270,6 +274,24 @@ L'icône n'apparaît que si un tel programme est là. `Entrée` redémarre le Ca
 Pour revenir : éteindre, rallumer, puis choisir zab-os dans M5Launcher.
 
 ## Cap LoRa : GPS et radio (Modules > Cap LoRa)
+
+<p>
+  <img src="documentation/screens/gps.png" width="240" alt="GPS">&nbsp;&nbsp;&nbsp;&nbsp;
+  <img src="documentation/screens/speedometer.png" width="240" alt="Speedometer">&nbsp;&nbsp;&nbsp;&nbsp;
+  <img src="documentation/screens/gps-track.png" width="240" alt="GPS Track">&nbsp;&nbsp;&nbsp;&nbsp;
+  <img src="documentation/screens/find-back.png" width="240" alt="Find Back">
+</p>
+
+<p>
+  <img src="documentation/screens/geocaching.png" width="240" alt="Geocaching">&nbsp;&nbsp;&nbsp;&nbsp;
+  <img src="documentation/screens/zone-alert.png" width="240" alt="Zone Alert">&nbsp;&nbsp;&nbsp;&nbsp;
+  <img src="documentation/screens/sun-clock.png" width="240" alt="Sun Clock">&nbsp;&nbsp;&nbsp;&nbsp;
+  <img src="documentation/screens/radio-analyzer.png" width="240" alt="Radio Analyzer : spectre">
+</p>
+
+<p>
+  <img src="documentation/screens/radio-analyzer-cascade.png" width="240" alt="Radio Analyzer : cascade">
+</p>
 
 Ces applications demandent le module M5Stack **Cap LoRa-1262** sur un Cardputer **ADV**, dehors ou près d'une
 fenêtre. **Visse l'antenne LoRa avant d'allumer.** Aucune n'émet : elles reçoivent le GPS ou écoutent la radio.
@@ -900,6 +922,10 @@ montagnes, grille néon, océan, forêt, ville, manga, course ou heavy metal. `G
 garder, `Del` pour annuler.
 
 ## USB Drive
+
+<p>
+  <img src="documentation/screens/usb-drive.png" width="240" alt="USB Drive">
+</p>
 
 La carte SD apparaît dans Windows comme une clé USB (le Wi-Fi est coupé). Éjecte le lecteur sur le PC
 avant de quitter. Esc quitte, et il est refusé tant que le PC écrit. Le débit est

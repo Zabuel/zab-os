@@ -1,5 +1,9 @@
 // Lecteur USB : la carte SD vue comme une cle par le PC. Pendant ce mode le
 // firmware ne touche plus aux fichiers : le PC lit et ecrit les secteurs.
+#ifndef ZAB_CAPTURE
+#define ZAB_CAPTURE 0
+#endif
+
 #include <M5Cardputer.h>
 #include <CardputerWifi.h>
 #include <CardputerWifiUI.h>
@@ -106,7 +110,13 @@ void runUsbDrive() {
         CardputerWifi::showAndWait("No SD card", "Insert a card");
         return;
     }
+#if ZAB_CAPTURE
+    // Capture d'ecran (tools/capture_apps.py) : le SHOT reste autorise, et UsbLink::begin() (hidusb.cpp)
+    // est deja un no-op dans cette version, donc rien ici ne reconfigure vraiment l'USB ni ne coupe la
+    // liaison serie du pilotage. Le firmware ordinaire, lui, coupe bien les captures (le PC ecrit la carte)
+#else
     Screenshot::enable(false);  // le PC ecrit sur la carte
+#endif
     WiFi.disconnect(true);
     WiFi.mode(WIFI_OFF);
 

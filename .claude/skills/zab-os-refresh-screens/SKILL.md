@@ -101,13 +101,21 @@ mode, ou qui mérite plusieurs captures a besoin d'un scénario dédié (voir le
 ```
 
 (Sans nom d'application, seules celles listées dans `APPS` sont rejouées — pour tout recapturer, donner
-la liste complète de `python tools/zab_builder.py list`, hors `USB Drive` et `MeshChat` qui ne se pilotent
-pas par le câble.) Les captures vont dans `catalog/screens/<Application>/NN.png` : c'est ce que montre le
-carrousel de Zab-OS Installer, sans rien à reporter ailleurs pour cette partie-là.
+la liste complète de `python tools/zab_builder.py list`, hors `MeshChat` qui ne se pilote pas par le câble
+— `USB Drive`, elle, se capture normalement : voir `tools/zab_menu.py`.) Les captures vont dans
+`catalog/screens/<Application>/NN.png` : c'est ce que montre le carrousel de Zab-OS Installer, sans rien
+à reporter ailleurs pour cette partie-là.
 
 Le script signale en fin d'exécution deux captures aux pixels quasi identiques pour une même application :
 souvent un scénario qui n'a pas atteint l'appli (écran d'introduction non refermé, menu USB/Bluetooth) —
 à corriger dans `APPS` plutôt qu'à ignorer.
+
+**Piège Bluetooth (BLE Scanner, BLE Radar) :** `launch()` (`firmware/src/main.cpp`) libère la mémoire
+Bluetooth à l'ouverture de toute application qui ne la demande pas (voir la table juste en dessous). Si une
+autre application passe avant BLE Scanner/BLE Radar dans la même session, leur capture montre l'écran
+« Redémarrage pour Bluetooth » au lieu de l'appli — sans erreur du script, donc sans avertissement. Les
+capturer juste après un redémarrage de zab-os (`ZAB REBOOT` par le câble, ou rebrancher), avant toute autre
+application, ou vérifier l'image obtenue avant de la placer dans le README.
 
 ## 4. Mettre les captures du README à leur place
 

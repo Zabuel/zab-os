@@ -40,6 +40,7 @@ MENU = [
     ('System', ['Language', 'Wallpaper', 'Wi-Fi Setup', 'Wi-Fi Transfer', 'USB Drive', 'Charge']),
 ]
 
-# Jamais pilotees/capturees automatiquement : USB Drive coupe la liaison serie (mode stockage de masse),
-# MeshChat depend d'un programme installe a part (plante si absent)
-SKIPPED = {'USB Drive', 'MeshChat'}
+# Jamais pilotees/capturees automatiquement : MeshChat depend d'un programme installe a part (plante si
+# absent). USB Drive, elle, se capture normalement en version de capture (ZAB_CAPTURE, voir usbdrive.cpp) :
+# son vrai firmware coupe les captures et la liaison serie, celui-la non
+SKIPPED = {'MeshChat'}

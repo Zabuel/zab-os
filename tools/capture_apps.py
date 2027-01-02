@@ -86,6 +86,11 @@ APPS = {
         'Listes': [2, 'shot'],
         'Elements': [1.5, 'enter', 1, 'shot'],
     },
+    # Spectre (vue par defaut), puis cascade/historique (Entree bascule, voir gpsapps.cpp)
+    'Radio Analyzer': {
+        'Spectre': [3, 'shot'],
+        'Cascade': [3, 'enter', 3, 'shot'],
+    },
 }
 
 # MENU et SKIPPED viennent de tools/zab_menu.py (meme arbre utilise par tools/build_menu_views.py) : une
